@@ -1,0 +1,79 @@
+.clip {
+  position: absolute;
+  inset: 0;
+}
+
+.picture {
+  position: absolute;
+  inset: 0;
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: cover;
+  user-select: none;
+}
+
+/* The film is the still's own first frame, so it can just appear. */
+video.picture {
+  opacity: 0;
+  pointer-events: none;
+}
+
+video.picture[data-started] {
+  opacity: 1;
+}
+
+.toggle {
+  position: absolute;
+  inset-block-end: 0.75rem;
+  inset-inline-end: 0.75rem;
+  display: grid;
+  place-items: center;
+  inline-size: 2.75rem;
+  block-size: 2.75rem;
+  padding: 0;
+  border: 3px solid var(--color-ink);
+  border-radius: 999px;
+  background-color: var(--color-snow);
+  color: var(--color-ink);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.toggle svg {
+  inline-size: 1.25rem;
+  block-size: 1.25rem;
+}
+
+.toggle:focus-visible {
+  outline: 3px solid var(--color-focus-ring);
+  outline-offset: 2px;
+}
+
+/* With a mouse it keeps out of the picture until you're over it. */
+@media (hover: hover) {
+  .toggle {
+    opacity: 0;
+  }
+
+  .clip:hover .toggle,
+  .toggle:focus-visible,
+  video:not([data-started]) + .toggle {
+    opacity: 1;
+  }
+
+  .toggle:hover {
+    background-color: var(--color-accent-solid);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .toggle {
+    transition:
+      opacity 200ms ease-out,
+      scale 200ms ease-out;
+  }
+
+  .toggle:active {
+    scale: 0.95;
+  }
+}

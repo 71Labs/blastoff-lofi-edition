@@ -1,0 +1,242 @@
+/*
+  Flat faces, ink outlines, one hard ink shadow. A button's four edges differ a little in width,
+  like a line drawn by hand. Colours come from the tokens in app/globals.css.
+*/
+
+.action {
+  --lift: 5px;
+  position: relative;
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  gap: 0.625rem;
+  min-block-size: 3.25rem;
+  min-inline-size: 0;
+  margin-block-end: 5px;
+  padding: 0.5rem 1.375rem;
+  border-style: solid;
+  border-width: 3px 4px 4px 3px;
+  border-color: var(--color-ink);
+  border-radius: 1.125rem;
+  background-color: var(--face);
+  box-shadow: 0 var(--lift) 0 var(--color-ink);
+  color: var(--color-ink);
+  font: 900 1.1875rem/1.1 var(--font-display);
+  text-align: start;
+  text-decoration: none;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  user-select: none;
+}
+
+.primary {
+  --face: var(--color-accent-solid);
+  --face-hover: var(--color-accent-solid-hover);
+}
+
+.secondary {
+  --face: var(--color-snow);
+  --face-hover: var(--color-snow-hover);
+}
+
+.danger {
+  --face: var(--color-coral);
+  --face-hover: var(--color-coral-hover);
+}
+
+.lg {
+  min-block-size: 4rem;
+  padding-inline: 1.75rem;
+  border-radius: 1.25rem;
+  font-size: 1.625rem;
+}
+
+.block {
+  display: flex;
+  inline-size: 100%;
+}
+
+/* The second is a tap that came before the page's code did (app/layout.tsx): it stays down. */
+.action:active:not(:disabled, [aria-disabled="true"]),
+:global(html[data-early]) .action[data-early] {
+  --lift: 1px;
+  translate: 0 4px;
+}
+
+/* Say why in visible text next to it. */
+.action:is(:disabled, [aria-disabled="true"]) {
+  --face: var(--color-surface-control);
+  color: var(--color-text-muted);
+  cursor: not-allowed;
+}
+
+.icon {
+  display: grid;
+  flex: none;
+  place-items: center;
+  inline-size: 1.1em;
+  block-size: 1.1em;
+}
+
+.icon > :is(svg, img) {
+  inline-size: 100%;
+  block-size: 100%;
+}
+
+.text {
+  display: grid;
+  gap: 0.25rem;
+  min-inline-size: 0;
+}
+
+.label {
+  overflow-wrap: anywhere;
+  text-wrap: balance;
+}
+
+.caption {
+  font: 700 0.8125rem/1.25 var(--font-sans);
+  overflow-wrap: anywhere;
+}
+
+/* A 44 px round control that sits beside the action: back, close, full screen. */
+.chip {
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  inline-size: 2.75rem;
+  block-size: 2.75rem;
+  border: 2.5px solid var(--color-ink);
+  border-radius: 999px;
+  background-color: var(--color-surface-control);
+  color: var(--color-text-primary);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.chip:active {
+  scale: 0.96;
+}
+
+.action:focus-visible,
+.quiet:focus-visible,
+.chip:focus-visible {
+  outline: 3px solid var(--color-focus-ring);
+  outline-offset: 3px;
+}
+
+@media (hover: hover) {
+  .action:hover:not(:disabled, [aria-disabled="true"]) {
+    background-color: var(--face-hover);
+  }
+
+  .chip:hover,
+  .quiet:hover {
+    background-color: var(--color-surface-control-hover);
+  }
+}
+
+/* A way out of a menu, its note under its name. */
+.quiet {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 0.125rem 1rem;
+  align-items: center;
+  inline-size: 100%;
+  padding: 0.75rem 1rem;
+  border: 2.5px solid var(--color-ink);
+  border-radius: 1.125rem;
+  background: var(--color-surface-raised);
+  text-align: start;
+  cursor: pointer;
+}
+
+.quietLabel {
+  font-weight: 700;
+}
+
+.quietNote {
+  grid-row: 2;
+  color: var(--color-text-secondary);
+  font-size: 0.875rem;
+  line-height: 1.4;
+  text-wrap: pretty;
+}
+
+.quietMark {
+  grid-area: 1 / 2 / span 2;
+  inline-size: 1.25rem;
+  block-size: 1.25rem;
+  color: var(--color-text-secondary);
+  rotate: 180deg;
+}
+
+.panel {
+  border: 2.5px solid var(--color-ink);
+  border-radius: 1.25rem;
+  background: var(--color-surface-panel);
+}
+
+.eyebrow {
+  margin: 0;
+  color: var(--color-text-primary);
+  font: 900 1.0625rem/1.15 var(--font-display);
+}
+
+.bar {
+  position: relative;
+  flex: 1;
+  min-inline-size: 2.5rem;
+  block-size: 0.75rem;
+  overflow: hidden;
+  border: 2px solid var(--color-ink);
+  border-radius: 999px;
+  background: var(--color-surface-sunken);
+}
+
+.barFill {
+  position: absolute;
+  inset: 0;
+  background: var(--color-ice);
+  transform: scaleX(var(--share, 0));
+  transform-origin: left center;
+}
+
+:dir(rtl) .barFill {
+  transform-origin: right center;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .action {
+    transition:
+      translate 160ms ease-out,
+      box-shadow 160ms ease-out,
+      background-color 160ms ease-out;
+  }
+
+  .chip,
+  .quiet {
+    transition: scale 160ms ease-out;
+  }
+
+  .quiet:active {
+    scale: 0.98;
+  }
+
+  .barFill {
+    transition: transform 320ms ease-out;
+  }
+
+  :where([data-motion="reduce"]) :is(.action, .chip, .barFill) {
+    transition: none;
+  }
+}
+
+@media (forced-colors: active) {
+  .action,
+  .chip,
+  .panel {
+    border-color: CanvasText;
+  }
+}

@@ -1,0 +1,54 @@
+.figure {
+  display: block;
+  aspect-ratio: 3 / 4;
+  pointer-events: none;
+}
+
+/* Its shadow runs off the picture's right edge: fade it out before it gets there. */
+.figure img {
+  display: block;
+  inline-size: 100%;
+  block-size: 100%;
+  user-select: none;
+  mask-image: linear-gradient(to right, black 80%, transparent 99%);
+  transform-origin: 50% 94%;
+}
+
+/* Breathing: out of step with whoever's beside it. */
+@media (prefers-reduced-motion: no-preference) {
+  .figure img {
+    animation: breathe 3.2s ease-in-out infinite alternate;
+  }
+
+  .figure[data-mood="won"] img {
+    animation: hop 620ms cubic-bezier(0.3, 0, 0.4, 1) infinite alternate;
+  }
+
+  .figure[data-mood="lost"] img {
+    animation-duration: 4.4s;
+  }
+
+  :nth-child(2) > .figure img {
+    animation-delay: -1.4s;
+  }
+
+  :nth-child(3) > .figure img {
+    animation-delay: -2.3s;
+  }
+}
+
+@keyframes breathe {
+  to {
+    transform: scale(0.994, 1.014);
+  }
+}
+
+@keyframes hop {
+  from {
+    transform: scale(1.012, 0.984);
+  }
+
+  to {
+    transform: scale(0.992, 1.02);
+  }
+}

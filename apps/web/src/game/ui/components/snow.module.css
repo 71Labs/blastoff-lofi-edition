@@ -1,0 +1,74 @@
+/* Each sheet is one tile of flakes repeated; it slides by exactly one tile, so the loop has no seam. */
+.snow {
+  position: absolute;
+  inset: 0;
+  display: block;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.snow > span {
+  position: absolute;
+  inset-block: calc(var(--tile) * -1) 0;
+  inset-inline: 0 calc(var(--tile) * -1);
+  background-size: var(--tile) var(--tile);
+}
+
+.snow > :nth-child(1) {
+  --tile: 260px;
+  opacity: 0.55;
+  background-image:
+    radial-gradient(circle at 248px 35px, var(--color-snow) 0.9px, transparent 1.5px),
+    radial-gradient(circle at 24px 66px, var(--color-snow) 1.2px, transparent 1.8px),
+    radial-gradient(circle at 56px 166px, var(--color-snow) 1.3px, transparent 1.9px),
+    radial-gradient(circle at 118px 129px, var(--color-snow) 1.0px, transparent 1.6px),
+    radial-gradient(circle at 214px 25px, var(--color-snow) 0.9px, transparent 1.5px),
+    radial-gradient(circle at 8px 71px, var(--color-snow) 0.9px, transparent 1.5px),
+    radial-gradient(circle at 232px 99px, var(--color-snow) 1.0px, transparent 1.6px);
+}
+
+.snow > :nth-child(2) {
+  --tile: 420px;
+  opacity: 0.8;
+  background-image:
+    radial-gradient(circle at 111px 412px, var(--color-snow) 1.6px, transparent 2.4px),
+    radial-gradient(circle at 259px 160px, var(--color-snow) 1.6px, transparent 2.4px),
+    radial-gradient(circle at 144px 289px, var(--color-snow) 2.1px, transparent 2.9px),
+    radial-gradient(circle at 271px 375px, var(--color-snow) 1.9px, transparent 2.7px),
+    radial-gradient(circle at 63px 31px, var(--color-snow) 2.0px, transparent 2.8px),
+    radial-gradient(circle at 205px 84px, var(--color-snow) 2.4px, transparent 3.2px),
+    radial-gradient(circle at 242px 304px, var(--color-snow) 2.4px, transparent 3.2px);
+}
+
+.snow > :nth-child(3) {
+  --tile: 720px;
+  opacity: 0.9;
+  background-image:
+    radial-gradient(circle at 210px 260px, var(--color-snow) 5.0px, transparent 7.6px),
+    radial-gradient(circle at 105px 545px, var(--color-snow) 5.0px, transparent 7.6px),
+    radial-gradient(circle at 493px 501px, var(--color-snow) 3.4px, transparent 6.0px),
+    radial-gradient(circle at 600px 363px, var(--color-snow) 5.1px, transparent 7.7px),
+    radial-gradient(circle at 115px 380px, var(--color-snow) 3.6px, transparent 6.2px),
+    radial-gradient(circle at 60px 642px, var(--color-snow) 4.2px, transparent 6.8px);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .snow > span {
+    animation: fall 16s linear infinite;
+    will-change: transform;
+  }
+
+  .snow > :nth-child(2) {
+    animation-duration: 13s;
+  }
+
+  .snow > :nth-child(3) {
+    animation-duration: 11s;
+  }
+}
+
+@keyframes fall {
+  to {
+    transform: translate3d(calc(var(--tile) * -1), var(--tile), 0);
+  }
+}

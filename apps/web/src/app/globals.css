@@ -1,0 +1,215 @@
+@import "tailwindcss";
+/*
+  Lofi Chronicles' colours and type, in one place. Night navy and snow, drawn in black ink:
+  flat faces, uneven outlines, one hard shadow. Yeti blue marks you and what's chosen, sun yellow
+  the one thing to press, coral your rivals and danger. Components use these names, never raw
+  colours. Contrast is checked by game/ui/components/design-system.test.mts.
+*/
+@theme {
+  --color-*: initial;
+
+  /* The ink every shape is drawn in, and the brand's four colours. */
+  --color-ink: #070b1c;
+  --color-snow: #f4f9ff;
+  --color-snow-hover: #ffffff;
+  /* Snow in the shade: the ground in the pictures. */
+  --color-snow-shade: #d9e2f7;
+  --color-ice: #7cc4ff;
+  --color-coral: #ff6b5b;
+  --color-coral-hover: #ff877a;
+  --color-text-on-snow-muted: #44547f;
+
+  /* Surfaces, back to front: a clear night in the mountains. */
+  --color-surface-page: #0b1230;
+  --color-surface-scene: #0e1738;
+  /* Behind a picture of the mountains while it loads. */
+  --color-sky: #9accfa;
+  /* Laid over that picture (multiplied) when a battle is lost. */
+  --color-dusk: #7f8fd0;
+  --color-surface-panel: #131d44;
+  --color-surface-raised: #1a2657;
+  --color-surface-control: #22306b;
+  --color-surface-control-hover: #2c3d82;
+  --color-surface-sunken: #080d24;
+  --color-surface-overlay: rgb(11 18 48 / 0.9);
+  --color-scrim: rgb(11 18 48 / 0.76);
+  --color-border-subtle: #34467f;
+  --color-shadow-drop: rgb(4 7 20 / 0.7);
+  --color-meter-empty: #26356f;
+
+  /* Text on those surfaces, and ink on the bright ones. */
+  --color-text-primary: #f4f9ff;
+  --color-text-secondary: #c7d7f5;
+  --color-text-muted: #9fb2df;
+  --color-text-on-accent: #070b1c;
+  --color-accent-text: #8fd0ff;
+
+  /* Sun yellow: the one thing to press, and focus. */
+  --color-accent-solid: #ffd23f;
+  --color-accent-solid-hover: #ffe07a;
+  --color-focus-ring: #ffd23f;
+
+  /* Status. Always beside an icon or a word. */
+  --color-status-success: #63e2ad;
+  --color-status-warning: #ffc552;
+  --color-status-danger: #ff9085;
+
+  /* Sides: you are ice, your rivals coral, here and in the 3D scenes. */
+  --color-team-home: #6fbcff;
+  --color-team-away: #ff6b5b;
+
+  /* The open world's HUD and map. */
+  --color-story-health: #63e2ad;
+  --color-story-stamina: #f4f9ff;
+  --color-story-guardian: #ff6b5b;
+  --color-story-pressure: #7cc4ff;
+  --color-story-vehicle: #f4f9ff;
+  --color-story-trial-best: #ffd23f;
+  --color-story-boss-trail: #ffd9d2;
+  --color-story-boss-armour: #c4e4ff;
+  --color-story-objective: #ffd23f;
+  --color-story-talk: #ffd23f;
+  --color-story-beacon: #8fd0ff;
+  --color-story-medal-gold: #ffd23f;
+  --color-story-medal-silver: #d3deef;
+  --color-story-medal-bronze: #e09a62;
+  --color-story-reel-band: #7cc4ff;
+  --color-story-reel-strain: #ffc552;
+  --color-story-reel-needle: #f4f9ff;
+  --color-story-fish-silhouette: #22306b;
+  --color-story-fish-perch: #9fd36a;
+  --color-story-fish-snapper: #ff8a6b;
+  --color-story-fish-mackerel: #9cc7e8;
+  --color-story-fish-grouper: #c48a5a;
+  --color-story-fish-eel: #5fd6c4;
+  --color-story-fish-tuna: #ffd23f;
+  --color-story-map-car: #f4f9ff;
+  --color-story-map-trial: #ffd23f;
+  --color-story-map-shoal: #6ec3ff;
+  --color-story-map-camp: #ff6b5b;
+  --color-story-map-cleared: #8494bd;
+  --color-story-map-flag: #ffd23f;
+  --color-story-map-secret: #c9a7ff;
+  --color-story-map-fragment: #8ff0ff;
+  --color-story-map-cache: #ffb14a;
+  --color-story-map-crew: #f4f9ff;
+  --color-story-map-sea: #2b6a9e;
+
+  --tracking-display: -0.01em;
+}
+
+/* Gluten (Lofi's own letters): titles, buttons, big numbers. Manrope: everything you read. Silkscreen: the console's pixel type. */
+@theme inline {
+  --font-display: var(--font-gluten), "Arial Rounded MT Bold", system-ui, sans-serif;
+  --font-sans: var(--font-manrope), system-ui, sans-serif;
+}
+
+@layer base {
+  :root {
+    color-scheme: dark;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+    /* Gluten has no italic: never fake one. */
+    font-synthesis: none;
+  }
+
+  html,
+  body {
+    height: 100%;
+    /* No pull-to-refresh or scroll chaining: a flick on a HUD control must not reload the game. */
+    overscroll-behavior: none;
+  }
+
+  body {
+    background-color: var(--color-surface-page);
+    color: var(--color-text-primary);
+    font-family: var(--font-sans);
+    font-weight: 500;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-focus-ring);
+    outline-offset: 2px;
+  }
+
+  a {
+    text-underline-position: from-font;
+    text-decoration-skip-ink: auto;
+  }
+
+  code {
+    overflow-wrap: anywhere;
+  }
+}
+
+/* Press feedback for small buttons. Motion only when allowed. */
+@utility pressable {
+  @media (prefers-reduced-motion: no-preference) {
+    transition-property: scale;
+    transition-duration: 160ms;
+    transition-timing-function: ease-out;
+
+    &:active:not(:disabled, :has(:disabled)) {
+      scale: 0.97;
+    }
+  }
+}
+
+/* Small secondary text: captions, hints, stat labels. */
+@utility sub {
+  font-family: var(--font-sans);
+  font-weight: 600;
+  font-size: 0.8125rem;
+  line-height: 1.2rem;
+}
+
+/* A short label over a value or a group. */
+@utility eyebrow {
+  font-family: var(--font-sans);
+  font-weight: 700;
+  font-size: 0.8125rem;
+  line-height: 1.1rem;
+  color: var(--color-text-muted);
+}
+
+/* A control's or a title's hand-drawn lettering. Size it with text-*. */
+@utility lobby-label {
+  font-family: var(--font-display);
+  font-weight: 900;
+  letter-spacing: -0.005em;
+  line-height: 1.1;
+}
+
+/* Browser selection/callouts must never interrupt a drag, aim or long press in a match. */
+[data-gameplay-surface],
+[data-gameplay-surface] * {
+  -webkit-user-select: none !important;
+  user-select: none !important;
+  -webkit-touch-callout: none;
+  -webkit-user-drag: none;
+}
+[data-gameplay-surface] :is(input, textarea, [contenteditable]:not([contenteditable="false"])),
+[data-gameplay-surface] [contenteditable]:not([contenteditable="false"]) * {
+  -webkit-user-select: text !important;
+  user-select: text !important;
+  -webkit-touch-callout: default;
+}
+
+/*
+  Playing with a pad (PadMenuNavigator sets data-pad-nav while the d-pad moves focus in a menu):
+  whatever holds focus wears a strong ring in sun yellow, over any control's own
+  focus-visible style (unlayered, so it outranks the utilities).
+*/
+html[data-pad-nav] :focus:not(dialog, [tabindex="-1"]) {
+  outline: 3px solid var(--color-focus-ring);
+  outline-offset: 3px;
+  scroll-margin-block: 1rem;
+}
+/* A switch or a radio tile drawn by its label (the input itself visually hidden): ring the label. */
+html[data-pad-nav] label:has(input:is([type="checkbox"], [type="radio"]):focus) {
+  outline: 3px solid var(--color-focus-ring);
+  outline-offset: 3px;
+  scroll-margin-block: 1rem;
+}

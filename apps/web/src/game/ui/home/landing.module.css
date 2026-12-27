@@ -1,0 +1,837 @@
+/* The front page. A full-screen picture, then what the game is on the night, with the match out on the snow. */
+.page {
+  --gutter: max(clamp(1.25rem, 5vw, 6rem), (100% - 100rem) / 2);
+  --heading: var(--color-snow);
+  --quiet: var(--color-text-secondary);
+  overflow-x: clip;
+  background-color: var(--color-surface-page);
+}
+
+.hero {
+  position: relative;
+  display: grid;
+  overflow: hidden;
+  min-block-size: max(100dvh, 34rem);
+  border-block-end: 4px solid var(--color-ink);
+  background-color: var(--color-sky);
+}
+
+.hero picture {
+  display: contents;
+}
+
+.hero source {
+  display: none;
+}
+
+.scene {
+  position: absolute;
+  inset: 0;
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: cover;
+  object-position: 72% 40%;
+  pointer-events: none;
+  user-select: none;
+}
+
+.fullscreen {
+  position: absolute;
+  z-index: 1;
+  inset-block-start: max(1.25rem, env(safe-area-inset-top));
+  inset-inline-end: max(1.25rem, env(safe-area-inset-right));
+}
+
+.copy {
+  position: relative;
+  display: grid;
+  /* His name on the sky, the ways in on the snow, the mountains clear between them. */
+  align-content: space-between;
+  gap: 1rem;
+  padding-block: clamp(2rem, 11dvh, 8rem) clamp(1.75rem, 7dvh, 5rem);
+  padding-inline: max(var(--gutter), env(safe-area-inset-left)) 1.25rem;
+}
+
+.wordmark {
+  margin: 0;
+  color: var(--color-snow);
+  font: 900 clamp(3.25rem, min(7.6vw, 16dvh), 10rem) / 0.86 var(--font-display);
+  letter-spacing: -0.02em;
+  paint-order: stroke fill;
+  -webkit-text-stroke: 0.1em var(--color-ink);
+  text-shadow: 0 0.07em 0 var(--color-ink);
+}
+
+.wordmark span {
+  display: block;
+}
+
+.start {
+  display: grid;
+  gap: clamp(1rem, 2.6dvh, 1.75rem);
+  max-inline-size: min(27rem, 34vw);
+}
+
+.lead {
+  margin: 0;
+  color: var(--color-ink);
+  font-size: clamp(1.125rem, 1.55vw, 1.5rem);
+  font-weight: 800;
+  line-height: 1.35;
+  text-wrap: balance;
+}
+
+.ways {
+  display: grid;
+  gap: 0.875rem;
+  justify-items: start;
+}
+
+/* The sections. Each is a heading, a line under it, and what it's about. */
+.section {
+  padding: clamp(4rem, 9vw, 8rem) var(--gutter) 0;
+}
+
+.section ul,
+.section ol,
+.section dl {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.head {
+  display: grid;
+  gap: 1.25rem;
+  justify-items: start;
+  margin-block-end: clamp(2rem, 4vw, 3.5rem);
+}
+
+.title {
+  max-inline-size: 22ch;
+  margin: 0;
+  color: var(--heading);
+  font: 900 clamp(2.25rem, 5vw, 4.25rem) / 1 var(--font-display);
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+
+.intro {
+  max-inline-size: 60ch;
+  margin: 0;
+  color: var(--quiet);
+  font-size: clamp(1.0625rem, 1.4vw, 1.25rem);
+  font-weight: 600;
+  line-height: 1.55;
+  text-wrap: balance;
+}
+
+.subtitle {
+  margin: 0 0 1.25rem;
+  color: var(--heading);
+  font: 900 clamp(1.5rem, 2.4vw, 2rem) / 1.1 var(--font-display);
+  text-wrap: balance;
+}
+
+.name {
+  margin: 0;
+  color: var(--heading);
+  font: 900 1.375rem/1.15 var(--font-display);
+}
+
+.line {
+  max-inline-size: 44ch;
+  margin: 0.375rem 0 0;
+  color: var(--quiet);
+  font-weight: 600;
+  line-height: 1.5;
+  text-wrap: pretty;
+}
+
+.line strong {
+  color: var(--heading);
+}
+
+.frame {
+  position: relative;
+  overflow: hidden;
+  aspect-ratio: 16 / 9;
+  border: 3px solid var(--color-ink);
+  border-radius: 24px;
+  background-color: var(--color-sky);
+}
+
+.art {
+  object-fit: cover;
+  user-select: none;
+}
+
+/* How he woke up. The ice comes off him as you scroll past. */
+.story {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+  gap: clamp(2rem, 6vw, 6rem);
+  align-items: center;
+}
+
+.prose {
+  display: grid;
+  gap: 1.125rem;
+  max-inline-size: 34rem;
+  margin-block-start: 1.75rem;
+  color: var(--color-text-secondary);
+  font-size: clamp(1.0625rem, 1.4vw, 1.25rem);
+  font-weight: 600;
+  line-height: 1.6;
+}
+
+.prose p {
+  margin: 0;
+}
+
+.thaw {
+  aspect-ratio: 4 / 3;
+}
+
+.thaw .art {
+  object-position: 66% 50%;
+}
+
+.frozen {
+  clip-path: inset(46% 0 0);
+}
+
+/* The island. */
+.shots {
+  display: grid;
+  gap: clamp(2rem, 3.4vw, 3rem) clamp(1rem, 2.4vw, 2rem);
+}
+
+.shots .name {
+  margin-block-start: 1rem;
+}
+
+.zigzag {
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+}
+
+.zigzag > li:nth-child(4n + 1),
+.zigzag > li:nth-child(4n) {
+  grid-column: span 7;
+}
+
+.zigzag > li:nth-child(4n + 2),
+.zigzag > li:nth-child(4n + 3) {
+  grid-column: span 5;
+}
+
+/* Both widths come out the same height. */
+.zigzag .frame {
+  block-size: clamp(15rem, 29vw, 28rem);
+  inline-size: 100%;
+  aspect-ratio: auto;
+}
+
+.atlas {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: clamp(2rem, 5vw, 5rem);
+  align-items: center;
+  margin-block: clamp(3.5rem, 7vw, 6rem);
+}
+
+.map {
+  position: relative;
+  container-type: inline-size;
+  overflow: hidden;
+  border: 3px solid var(--color-ink);
+  border-radius: 24px;
+}
+
+.map img {
+  display: block;
+  inline-size: 100%;
+  block-size: auto;
+}
+
+.places {
+  display: grid;
+  gap: 1rem;
+}
+
+.places dt {
+  color: var(--heading);
+  font: 900 1.1875rem/1.2 var(--font-display);
+}
+
+.places dd {
+  margin: 0.125rem 0 0;
+  color: var(--quiet);
+  font-weight: 600;
+  line-height: 1.5;
+  text-wrap: pretty;
+}
+
+.finds {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(9.5rem, 1fr));
+  gap: 1.5rem clamp(1rem, 2.4vw, 2rem);
+}
+
+.finds li {
+  color: var(--quiet);
+  font-weight: 600;
+  line-height: 1.4;
+  text-wrap: balance;
+}
+
+.finds strong {
+  display: block;
+  margin-block-end: 0.375rem;
+  color: var(--color-ice);
+  font: 900 clamp(2.5rem, 4.4vw, 3.75rem) / 1 var(--font-display);
+}
+
+/* The match: out on the snow, in ink. */
+.band {
+  --heading: var(--color-ink);
+  --quiet: var(--color-text-on-snow-muted);
+  margin-block-start: clamp(4rem, 9vw, 8rem);
+  padding-block: clamp(4rem, 8vw, 7rem);
+  border-block: 4px solid var(--color-ink);
+  background-color: var(--color-snow);
+}
+
+.match {
+  display: grid;
+  grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr);
+  gap: clamp(1.5rem, 4vw, 4rem);
+  align-items: center;
+}
+
+.steps {
+  display: grid;
+  gap: 2rem;
+}
+
+.steps li {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  column-gap: 1.125rem;
+}
+
+.steps .badge {
+  grid-row: span 2;
+}
+
+.badge {
+  display: grid;
+  place-items: center;
+  inline-size: 4rem;
+  block-size: 4rem;
+  border: 3px solid var(--color-ink);
+  border-radius: 1.125rem;
+  background-color: var(--color-surface-control);
+  color: var(--color-snow);
+}
+
+.moves {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(2.5rem, 6vw, 6rem);
+  margin-block: clamp(3.5rem, 7vw, 6rem);
+}
+
+.moveList {
+  display: grid;
+  gap: 1.5rem;
+}
+
+.moveList li {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  column-gap: 1.125rem;
+}
+
+.moveList .badge {
+  grid-row: span 2;
+}
+
+.rivals {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 2rem clamp(1rem, 2.4vw, 2rem);
+}
+
+.rivalFaces {
+  display: flex;
+  margin-block-end: 1rem;
+}
+
+.rivalFace {
+  inline-size: 4rem;
+  block-size: 4rem;
+  border: 3px solid var(--color-ink);
+  border-radius: 999px;
+  background-color: var(--color-ice);
+  outline: none;
+}
+
+.rivalFace + .rivalFace {
+  margin-inline-start: -0.875rem;
+}
+
+/* The crew: the one you picked, big, and everyone's face. */
+.crew {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.35fr);
+  gap: clamp(1.5rem, 4vw, 4rem);
+}
+
+.chosen {
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
+  overflow: hidden;
+  border: 3px solid var(--color-ink);
+  border-radius: 28px;
+  background-color: var(--color-snow);
+}
+
+/* He stands on the snow, as tall as the picture. */
+.chosenArt {
+  position: relative;
+  overflow: hidden;
+  min-block-size: 22rem;
+  border-block-end: 3px solid var(--color-ink);
+  background-color: var(--color-sky);
+}
+
+.chosenArt > img {
+  object-position: 50% 80%;
+}
+
+.chosenYeti {
+  position: absolute;
+  inset-block-end: 1%;
+  inset-inline-start: 50%;
+  block-size: 104%;
+  translate: -50% 0;
+}
+
+.chosenText {
+  display: grid;
+  gap: 0.625rem;
+  padding: 1.25rem 1.5rem 1.5rem;
+  color: var(--color-text-on-snow-muted);
+  font-weight: 600;
+  line-height: 1.5;
+}
+
+.chosenText p {
+  margin: 0;
+}
+
+.chosenText strong {
+  color: var(--color-ink);
+}
+
+.chosenName {
+  margin: 0;
+  color: var(--color-ink);
+  font: 900 2.25rem/1 var(--font-display);
+}
+
+/* Two lines for everyone, so the panel holds still as you go through them. */
+.chosenRole {
+  min-block-size: 3em;
+  text-wrap: pretty;
+}
+
+.perk {
+  display: grid;
+  min-block-size: 4.5em;
+  align-content: start;
+  padding-block-start: 0.75rem;
+  border-block-start: 2px solid var(--color-snow-shade);
+}
+
+.faces {
+  display: grid;
+  align-content: start;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: clamp(0.5rem, 1.2vw, 1rem);
+}
+
+.face {
+  display: grid;
+  gap: 0.5rem;
+  inline-size: 100%;
+  padding: 0;
+  border: 0;
+  border-radius: 20px;
+  background: none;
+  color: var(--color-text-secondary);
+  font: 900 1.0625rem/1.2 var(--font-display);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.faceArt {
+  inline-size: 100%;
+  aspect-ratio: 1;
+  border: 3px solid var(--color-ink);
+  border-radius: 20px;
+  background-color: var(--color-ice);
+  outline: 4px solid transparent;
+}
+
+.face[aria-pressed="true"] {
+  color: var(--color-accent-solid);
+}
+
+.face[aria-pressed="true"] .faceArt {
+  outline-color: var(--color-accent-solid);
+}
+
+/* What else woke up. */
+.pair {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.trio {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.section .trio {
+  margin-block-start: clamp(2.5rem, 4.4vw, 4rem);
+}
+
+/* The controls. */
+.controls {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(2.5rem, 6vw, 6rem);
+}
+
+.keys > div {
+  display: grid;
+  grid-template-columns: minmax(0, 11rem) minmax(0, 1fr);
+  gap: 1rem;
+  align-items: center;
+  min-block-size: 3.5rem;
+  border-block-end: 2px solid var(--color-surface-panel);
+}
+
+.keys > div:last-child {
+  border-block-end: 0;
+}
+
+.keys dt {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+}
+
+.keys dd {
+  margin: 0;
+  color: var(--color-text-secondary);
+  font-weight: 600;
+}
+
+.keys kbd {
+  display: inline-grid;
+  place-items: center;
+  min-inline-size: 2.125rem;
+  block-size: 2.125rem;
+  padding-inline: 0.5rem;
+  border: 2px solid var(--color-ink);
+  border-radius: 9px;
+  background-color: var(--color-snow);
+  box-shadow: 0 3px 0 var(--color-ink);
+  color: var(--color-ink);
+  font: 800 0.9375rem/1 var(--font-sans);
+}
+
+/* The questions. */
+.asked {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.7fr);
+  gap: clamp(1.5rem, 5vw, 5rem);
+  align-items: start;
+}
+
+.question {
+  border-block-end: 2px solid var(--color-surface-control);
+}
+
+.question summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding-block: 1.125rem;
+  border-radius: 8px;
+  color: var(--color-snow);
+  font: 900 1.25rem/1.25 var(--font-display);
+  list-style: none;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.question summary::-webkit-details-marker {
+  display: none;
+}
+
+/* A plus that turns into a cross. */
+.question summary::after {
+  flex: none;
+  inline-size: 1.125rem;
+  block-size: 1.125rem;
+  background: linear-gradient(currentColor, currentColor) 50% / 100% 3px no-repeat, linear-gradient(currentColor, currentColor) 50% / 3px 100% no-repeat;
+  content: "";
+}
+
+.question[open] summary::after {
+  rotate: 45deg;
+}
+
+.question p {
+  max-inline-size: 60ch;
+  margin: 0;
+  padding-block-end: 1.375rem;
+  color: var(--color-text-secondary);
+  font-weight: 600;
+  line-height: 1.6;
+}
+
+/* Off you go. */
+.last {
+  position: relative;
+  display: grid;
+  align-items: end;
+  overflow: hidden;
+  min-block-size: min(46rem, 90dvh);
+  margin-block-start: clamp(4rem, 9vw, 8rem);
+  border-block: 4px solid var(--color-ink);
+  background-color: var(--color-sky);
+}
+
+.lastCopy {
+  position: relative;
+  display: grid;
+  gap: 1.5rem;
+  justify-items: start;
+  padding: clamp(2rem, 5vw, 4.5rem) var(--gutter);
+}
+
+.lastCopy .ways {
+  display: flex;
+  flex-wrap: wrap;
+}
+
+.call {
+  max-inline-size: 14ch;
+  margin: 0;
+  color: var(--color-snow);
+  font: 900 clamp(2.75rem, 6.4vw, 6rem) / 0.92 var(--font-display);
+  letter-spacing: -0.02em;
+  paint-order: stroke fill;
+  text-wrap: balance;
+  -webkit-text-stroke: 0.11em var(--color-ink);
+  text-shadow: 0 0.07em 0 var(--color-ink);
+}
+
+.section h2,
+.last h2 {
+  scroll-margin-block-start: 2rem;
+}
+
+.question summary:focus-visible {
+  outline: 3px solid var(--color-focus-ring);
+  outline-offset: 3px;
+}
+
+.face:focus-visible {
+  outline: 3px solid var(--color-focus-ring);
+  outline-offset: 6px;
+}
+
+/* On the bright pictures and the snow the yellow ring needs ink round it. */
+.ways a:focus-visible,
+.band a:focus-visible {
+  outline: 4px solid var(--color-ink);
+  outline-offset: 3px;
+}
+
+@media (hover: hover) {
+  .face:hover {
+    color: var(--color-snow);
+  }
+
+  .face[aria-pressed="true"]:hover {
+    color: var(--color-accent-solid);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .question summary::after {
+    transition: rotate 200ms ease-out;
+  }
+
+  .faceArt {
+    transition: scale 200ms ease-out;
+  }
+
+  .face:active .faceArt {
+    scale: 0.96;
+  }
+
+  @supports (animation-timeline: view()) {
+    .thaw {
+      view-timeline: --thaw;
+    }
+
+    .frozen {
+      animation: thaw linear both;
+      animation-timeline: --thaw;
+      animation-range: cover 32% cover 62%;
+    }
+  }
+}
+
+@keyframes thaw {
+  from {
+    clip-path: inset(8% 0 0);
+  }
+
+  to {
+    clip-path: inset(94% 0 0);
+  }
+}
+
+/* Upright: his name over his head, the ways in on the snow at his feet. */
+@media (max-aspect-ratio: 1/1) {
+  .scene {
+    object-position: 46% 50%;
+  }
+
+  .copy {
+    justify-items: center;
+    padding: max(1.5rem, env(safe-area-inset-top)) 1.25rem max(2rem, env(safe-area-inset-bottom));
+    text-align: center;
+  }
+
+  .wordmark {
+    font-size: min(14vw, 13dvh);
+  }
+
+  .start {
+    max-inline-size: 24rem;
+    inline-size: 100%;
+  }
+
+  .ways {
+    justify-items: stretch;
+  }
+}
+
+/* A tablet held upright, or a small window. */
+@media (max-width: 56rem) {
+  .story,
+  .atlas,
+  .match,
+  .crew,
+  .asked {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .rivals {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 48rem) {
+  .zigzag,
+  .pair,
+  .trio,
+  .moves,
+  .controls {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .zigzag > li:nth-child(n) {
+    grid-column: auto;
+  }
+
+  .zigzag .frame {
+    block-size: auto;
+    aspect-ratio: 16 / 9;
+  }
+
+  .finds {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .frame,
+  .map {
+    border-radius: 18px;
+  }
+
+  .faceArt {
+    border-radius: 14px;
+  }
+
+  .face {
+    border-radius: 14px;
+    font-size: 0.8125rem;
+  }
+
+  .keys > div {
+    grid-template-columns: minmax(0, 10rem) minmax(0, 1fr);
+  }
+
+  .last .art {
+    object-position: 60% 50%;
+  }
+}
+
+@media (max-width: 26rem) {
+  .rivals {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* A phone on its side. */
+@media (max-height: 30rem) and (orientation: landscape) {
+  .hero {
+    min-block-size: 100dvh;
+  }
+
+  .copy {
+    padding-block: 1.75rem 1rem;
+  }
+
+  .start {
+    max-inline-size: 20rem;
+  }
+
+  .lead {
+    display: none;
+  }
+
+  .ways {
+    gap: 0.375rem;
+  }
+
+  .ways a {
+    min-block-size: 3rem;
+    font-size: 1.1875rem;
+  }
+}
+
+/* The island's tall cut: Lofi in the middle. */
+@media (max-width: 40rem) {
+  .last .art {
+    object-position: 100% 50%;
+  }
+}

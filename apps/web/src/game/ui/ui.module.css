@@ -1,0 +1,381 @@
+/*
+  The game's shared look: flat faces, black ink outlines and one hard shadow, like a cartoon's
+  cel. Colours come from the tokens in globals.css. Anything that moves asks twice: the OS
+  allows motion, and the in-game "Reduce motion" is off (screen roots carry data-motion from
+  useMotionAttr()).
+*/
+
+.imageFrame {
+  outline: 1px solid rgb(255 255 255 / 0.08);
+  outline-offset: -1px;
+}
+
+/* A single-colour icon: the SVG is used as a mask and painted with currentColor. */
+.maskIcon {
+  display: inline-block;
+  background-color: currentColor;
+  -webkit-mask: var(--icon-url) center / contain no-repeat;
+  mask: var(--icon-url) center / contain no-repeat;
+}
+
+/* --------------------------------------------------------------- buttons */
+
+/* A button stands on its ink shadow; pressing it pushes it down onto it. */
+.chunky {
+  --lift: 4px;
+  position: relative;
+  border: 2.5px solid var(--color-ink);
+  border-radius: 0.9375rem;
+  background: var(--face);
+  box-shadow: 0 var(--lift) 0 var(--color-ink);
+}
+
+.chunky:active:not(:disabled, [aria-disabled="true"]) {
+  --lift: 1px;
+  translate: 0 3px;
+}
+
+/* The one call to action on a screen: sun yellow. */
+.btnPrimary {
+  --face: var(--color-accent-solid);
+  color: var(--color-text-on-accent);
+}
+
+.btnSecondary {
+  --face: var(--color-surface-control);
+  color: var(--color-text-primary);
+}
+
+/* A toggle that's on (the running battle order). */
+.chunky[aria-pressed="true"] {
+  --face: var(--color-ice);
+  color: var(--color-ink);
+}
+
+/* Unavailable: flat on the page, muted. Say why in visible text next to it. */
+.chunky:is(:disabled, [aria-disabled="true"]):not([aria-pressed="true"]) {
+  --face: var(--color-surface-raised);
+  --lift: 0px;
+  color: var(--color-text-muted);
+  cursor: not-allowed;
+}
+
+/* Text only until hovered. */
+.btnGhost {
+  border-radius: 0.9375rem;
+  color: var(--color-text-secondary);
+}
+
+/* Small controls over the 3D scene (pause). */
+.btnOverlay {
+  border: 2.5px solid var(--color-ink);
+  background: var(--color-surface-overlay);
+  color: var(--color-text-primary);
+}
+
+@media (hover: hover) {
+  .btnPrimary:hover:not(:disabled, [aria-disabled="true"]) {
+    --face: var(--color-accent-solid-hover);
+  }
+
+  .btnSecondary:hover:not(:disabled, [aria-disabled="true"], [aria-pressed="true"]) {
+    --face: var(--color-surface-control-hover);
+  }
+
+  .btnGhost:hover {
+    background: var(--color-surface-control);
+    color: var(--color-text-primary);
+  }
+
+  .btnOverlay:hover {
+    background: var(--color-surface-control-hover);
+  }
+}
+
+/* ---------------------------------------------------------------- panels */
+
+/* A panel over the 3D scene: dense navy, so text reads over snow. No blur (costly over WebGL). */
+.panelOverlay {
+  border: 2.5px solid var(--color-ink);
+  border-radius: 1rem;
+  background: var(--color-surface-overlay);
+}
+
+/* A stunned or knocked character. Always beside an icon and a word. */
+.alertEdge {
+  border-color: var(--color-status-danger);
+}
+
+/* Big letters over the scene (the countdown, Go, Overtime, Victory): snow in a thick ink outline. */
+.bannerType {
+  color: var(--color-snow);
+  -webkit-text-stroke: 0.14em var(--color-ink);
+  paint-order: stroke fill;
+  text-shadow: 0 0.07em 0 var(--color-ink);
+}
+
+.bannerType[data-tone="overtime"] {
+  color: var(--color-accent-solid);
+}
+
+/* ------------------------------------------------------- segmented control */
+
+.segmentTrack {
+  border: 2.5px solid var(--color-ink);
+  border-radius: 999px;
+  background: var(--color-surface-sunken);
+}
+
+.segment {
+  border-radius: 999px;
+  font-weight: 700;
+}
+
+.segment:has(:checked) {
+  background: var(--color-snow);
+  color: var(--color-ink);
+}
+
+@media (hover: hover) {
+  .segment:not(:has(:checked)):hover {
+    color: var(--color-text-primary);
+  }
+}
+
+/* ---------------------------------------------------------------- switch */
+
+/* On, the knob slides over and the track turns ice; the label always says what it turns on. */
+.switchTrack {
+  position: relative;
+  display: inline-block;
+  flex-shrink: 0;
+  inline-size: 3.375rem;
+  block-size: 2rem;
+  border: 2.5px solid var(--color-ink);
+  border-radius: 999px;
+  background: var(--color-surface-control);
+}
+
+.switchTrack::after {
+  content: "";
+  position: absolute;
+  inset-block-start: 0.125rem;
+  inset-inline-start: 0.125rem;
+  inline-size: 1.4375rem;
+  block-size: 1.4375rem;
+  border: 2.5px solid var(--color-ink);
+  border-radius: 999px;
+  background: var(--color-snow);
+}
+
+:checked + .switchTrack {
+  background: var(--color-ice);
+}
+
+:checked + .switchTrack::after {
+  translate: 1.375rem 0;
+}
+
+:dir(rtl) :checked + .switchTrack::after {
+  translate: -1.375rem 0;
+}
+
+:disabled + .switchTrack {
+  opacity: 0.55;
+}
+
+:focus-visible + .switchTrack {
+  outline: 2px solid var(--color-focus-ring);
+  outline-offset: 2px;
+}
+
+.ringProgress {
+  fill: none;
+  stroke-linecap: round;
+}
+
+/* ------------------------------------------------------------ battle HUD */
+
+/*
+  Battle HUD header. Portrait: the score bar gets the full width, with pause and the
+  rival strip on the row below. Landscape (short screens): one row, score bar centred.
+*/
+.hudHeader {
+  display: grid;
+  gap: 0.5rem;
+  align-items: center;
+  grid-template-columns: auto minmax(0, 1fr);
+  grid-template-areas:
+    "score score"
+    "pause rival";
+}
+
+.hudPause {
+  grid-area: pause;
+}
+.hudScore {
+  grid-area: score;
+}
+.hudRival {
+  grid-area: rival;
+}
+
+@media (orientation: landscape) {
+  .hudHeader {
+    align-items: start;
+    column-gap: 0.75rem;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 28rem) minmax(0, 1fr);
+    grid-template-areas: "pause score rival";
+  }
+}
+
+/*
+  Short landscape phones (844 x 390, 740 x 360): the HUD keeps to a 44 px top row so the
+  arena shows. The score bar goes to one line (team mark, score, pips under it; the clock
+  between), the rival's crew to bare portraits with the fuel they carry as a badge, and
+  their order to its icon and name.
+*/
+@media (orientation: landscape) and (max-height: 30rem) {
+  .hudHeader {
+    column-gap: 0.5rem;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 18rem) minmax(0, 1fr);
+  }
+
+  .scoreBar {
+    column-gap: 0.625rem;
+    padding-block: 0.25rem;
+    border-radius: 0.875rem;
+  }
+
+  .scoreTeam {
+    display: flex;
+    align-items: center;
+    gap: 0.375rem;
+  }
+
+  .scoreTeam[data-side="away"] {
+    flex-direction: row-reverse;
+  }
+
+  .scoreWord {
+    display: none;
+  }
+
+  .scoreValue {
+    font-size: 1.5rem;
+    line-height: 1.75rem;
+  }
+
+  .scoreSub {
+    font-size: 0.625rem;
+    line-height: 0.75rem;
+  }
+
+  .scorePips > span > span {
+    block-size: 0.3125rem;
+  }
+
+  .rivalPrefix {
+    display: none;
+  }
+
+  .rivalChip {
+    position: relative;
+    block-size: 2rem;
+    padding: 0.125rem;
+  }
+
+  .rivalCarry {
+    position: absolute;
+    inset-block-end: -0.25rem;
+    inset-inline-end: -0.375rem;
+    block-size: 1.125rem;
+    padding-inline: 0.25rem;
+    border-radius: 999px;
+    background: var(--color-surface-page);
+    box-shadow: 0 0 0 2px var(--color-ink);
+    font-size: 0.6875rem;
+  }
+
+  .rivalCarry svg {
+    inline-size: 0.75rem;
+    block-size: 0.75rem;
+  }
+}
+
+/* ----------------------------------------------------------- motion */
+
+@keyframes pop {
+  from {
+    opacity: 0;
+    scale: 1.35;
+  }
+  to {
+    opacity: 1;
+    scale: 1;
+  }
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    translate: 0 0.5rem;
+  }
+  to {
+    opacity: 1;
+    translate: 0 0;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  :where([data-motion="full"]) :is(.press, .chunky) {
+    transition-property: scale, translate, box-shadow;
+    transition-duration: 120ms;
+    transition-timing-function: ease-out;
+  }
+
+  :where([data-motion="full"]) :is(.press, .chunky):active:not(:disabled, [aria-disabled="true"]) {
+    scale: 0.97;
+  }
+
+  :where([data-motion="full"]) .switchTrack::after {
+    transition-property: translate;
+    transition-duration: 160ms;
+    transition-timing-function: ease-out;
+  }
+
+  :where([data-motion="full"]) .ringProgress {
+    transition-property: stroke-dashoffset;
+    transition-duration: 120ms;
+    transition-timing-function: linear;
+  }
+
+  :where([data-motion="full"]) .pop {
+    animation: pop 360ms cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
+  }
+
+  :where([data-motion="full"]) .rise {
+    animation: rise 220ms ease-out backwards;
+  }
+
+  /*
+    Staggered entrance for groups (menu buttons, results sections). Fill mode
+    "backwards" so the animation releases translate when it ends: a chunky button's
+    press uses translate too.
+  */
+  :where([data-motion="full"]) .stagger > * {
+    animation: rise 280ms ease-out backwards;
+  }
+  :where([data-motion="full"]) .stagger > :nth-child(2) {
+    animation-delay: 60ms;
+  }
+  :where([data-motion="full"]) .stagger > :nth-child(3) {
+    animation-delay: 120ms;
+  }
+  :where([data-motion="full"]) .stagger > :nth-child(4) {
+    animation-delay: 180ms;
+  }
+  :where([data-motion="full"]) .stagger > :nth-child(n + 5) {
+    animation-delay: 240ms;
+  }
+}

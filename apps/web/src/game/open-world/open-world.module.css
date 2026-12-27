@@ -1,0 +1,303 @@
+/* The open world's own pieces: its full-screen root, bars and pips, the lock-on ring and the boss HUD. */
+.game {
+  position: fixed;
+  inset: 0;
+  block-size: 100dvh;
+  inline-size: 100%;
+  overflow: hidden;
+  background: var(--color-surface-page);
+  color: var(--color-text-primary);
+}
+
+.game :is(button, a) {
+  -webkit-tap-highlight-color: transparent;
+}
+
+.bar {
+  --bar-color: var(--color-story-health);
+  position: relative;
+  display: block;
+  overflow: hidden;
+  block-size: 0.625rem;
+  border: 2px solid var(--color-ink);
+  border-radius: 999px;
+  background: var(--color-meter-empty);
+}
+
+.bar[data-tone="stamina"] {
+  --bar-color: var(--color-story-stamina);
+}
+
+.bar[data-tone="guardian"] {
+  --bar-color: var(--color-story-guardian);
+  block-size: 0.75rem;
+}
+
+/* Low health: the fill turns danger red (the "Low" label says it too). */
+.bar[data-low] {
+  --bar-color: var(--color-status-danger);
+}
+
+.barFill {
+  position: absolute;
+  inset: 0;
+  background: var(--bar-color);
+  transform-origin: left center;
+  transform: scaleX(var(--bar-value));
+}
+
+:dir(rtl) .barFill {
+  transform-origin: right center;
+}
+
+/* Pressure's three pips: empty, half (a perfect dodge) or full. */
+.pip {
+  inline-size: 1.25rem;
+  block-size: 0.625rem;
+  border: 2px solid var(--color-ink);
+  border-radius: 999px;
+  background: var(--color-meter-empty);
+}
+
+.pip[data-level="half"] {
+  background: linear-gradient(to right, var(--color-story-pressure) 50%, var(--color-meter-empty) 50%);
+}
+
+.pip[data-level="full"] {
+  background: var(--color-story-pressure);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  :where([data-motion="full"]) .barFill {
+    transition: transform 160ms ease-out;
+  }
+}
+
+.bar[data-tone="vehicle"] {
+  --bar-color: var(--color-story-vehicle);
+}
+
+/*
+  The open world's combat (OpenHud): the combat block in the vitals card (it comes in when a
+  fight starts), stamina flashing danger red when an action couldn't be paid for, and the
+  lock-on reticle (OpenPlay moves it).
+*/
+.combatBlock {
+  min-inline-size: 0;
+}
+
+.staminaFlash[data-flash] .bar {
+  --bar-color: var(--color-status-danger);
+}
+
+.lockReticle {
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline-start: 0;
+  inline-size: 2.75rem;
+  block-size: 2.75rem;
+  margin-block-start: -1.375rem;
+  margin-inline-start: -1.375rem;
+  pointer-events: none;
+  opacity: 0;
+  will-change: transform;
+}
+
+.lockReticle[data-on="true"] {
+  opacity: 1;
+}
+
+.lockRing {
+  position: absolute;
+  inset: 0;
+  border-radius: 9999px;
+  border: 2px solid var(--color-text-primary);
+  box-shadow:
+    0 0 0 1px color-mix(in oklab, var(--color-surface-scene) 65%, transparent),
+    inset 0 0 0 1px color-mix(in oklab, var(--color-surface-scene) 65%, transparent);
+}
+
+/* The caret over the ring, pointing down at the foe. */
+.lockCaret {
+  position: absolute;
+  inset-block-start: -0.7rem;
+  inset-inline-start: 50%;
+  inline-size: 0.75rem;
+  block-size: 0.5rem;
+  margin-inline-start: -0.375rem;
+  background: var(--color-ice);
+  clip-path: polygon(0 0, 100% 0, 50% 100%);
+  filter: drop-shadow(0 1px 0 color-mix(in oklab, var(--color-surface-scene) 70%, transparent));
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  :where([data-motion="full"]) .combatBlock {
+    animation: combat-in 180ms ease-out;
+  }
+
+  :where([data-motion="full"]) .staminaFlash[data-flash] .bar {
+    animation: stamina-flash 0.35s ease-in-out 2;
+  }
+
+  :where([data-motion="full"]) .lockReticle {
+    transition: opacity 120ms ease-out;
+  }
+
+  :where([data-motion="full"]) .lockReticle[data-on="true"] .lockRing {
+    animation: lock-in 160ms ease-out;
+  }
+}
+
+@keyframes combat-in {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+}
+
+@keyframes stamina-flash {
+  50% {
+    opacity: 0.35;
+  }
+}
+
+@keyframes lock-in {
+  from {
+    opacity: 0;
+    scale: 1.35;
+  }
+}
+
+/*
+  The open world's boss HUD (OpenBossHud): the bar's thicker track, the damage trail behind the
+  fill, the phase pips, the relay armour's sliver, the tag, and the title and victory cards
+  coming in (the rewards one by one).
+*/
+.bossTrack {
+  block-size: 0.875rem;
+}
+
+.bossTrail {
+  position: absolute;
+  inset: 0;
+  background: var(--color-story-boss-trail);
+  transform-origin: left center;
+  transform: scaleX(var(--trail, 1));
+}
+
+:dir(rtl) .bossTrail {
+  transform-origin: right center;
+}
+
+.phasePip {
+  inline-size: 0.75rem;
+  block-size: 0.5rem;
+  border: 2px solid var(--color-ink);
+  border-radius: 999px;
+  background: var(--color-meter-empty);
+}
+
+.phasePip[data-on] {
+  background: var(--color-story-guardian);
+}
+
+.armourPip {
+  flex: 1;
+  block-size: 0.25rem;
+  border-radius: 2px;
+  background: var(--color-meter-empty);
+}
+
+.armourPip[data-on] {
+  background: var(--color-story-boss-armour);
+}
+
+.bossTag {
+  --tag-color: var(--color-text-secondary);
+  color: var(--tag-color);
+  background: color-mix(in oklab, var(--tag-color) 14%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--tag-color) 45%, transparent);
+}
+
+.bossTag[data-tone="heat"] {
+  --tag-color: var(--color-status-warning);
+}
+
+.bossTag[data-tone="broken"] {
+  --tag-color: var(--color-ice);
+}
+
+.bossTagDot {
+  inline-size: 0.5rem;
+  block-size: 0.5rem;
+  border-radius: 9999px;
+  background: var(--tag-color);
+}
+
+.bossBar[data-down] {
+  opacity: 0.6;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  :where([data-motion="full"]) .bossBar {
+    animation: boss-bar-in 260ms ease-out;
+  }
+
+  :where([data-motion="full"]) .bossBar[data-down] {
+    transition: opacity 900ms ease-in;
+  }
+
+  :where([data-motion="full"]) .bossTitle {
+    animation: boss-title 3200ms ease-out both;
+  }
+
+  :where([data-motion="full"]) .bossVictory {
+    animation: boss-title 5600ms ease-out both;
+  }
+
+  :where([data-motion="full"]) .rewardLine {
+    animation: reward-in 420ms cubic-bezier(0.2, 0.9, 0.3, 1.2) both;
+    animation-delay: calc(450ms + var(--k, 0) * 220ms);
+  }
+}
+
+@keyframes boss-bar-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+
+@keyframes boss-title {
+  0% {
+    opacity: 0;
+    scale: 0.94;
+  }
+  10% {
+    opacity: 1;
+    scale: 1;
+  }
+  85% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+@keyframes reward-in {
+  from {
+    opacity: 0;
+    transform: translateY(14px) scale(0.9);
+  }
+}
+
+/* The minimap's and the map's pointer: you. */
+.youPointer {
+  color: var(--color-story-objective);
+  filter: drop-shadow(0 1px 1.5px var(--color-shadow-drop));
+}
+
+.youPointer :is(path) {
+  stroke: var(--color-text-primary);
+}

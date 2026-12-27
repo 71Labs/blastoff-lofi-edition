@@ -1,0 +1,354 @@
+/*
+  Playing by hand: the reticle, hit markers, the touch sticks and buttons, and the prompts.
+  Motion plays only with the OS allowing it and the in-game "Reduce motion" off.
+*/
+
+.reticle {
+  --reticle-line: var(--color-text-primary);
+  --reticle-ready: var(--color-ice);
+  --reticle-track: rgb(255 255 255 / 0.18);
+  --reticle-hit: var(--color-text-primary);
+  --reticle-knock: var(--color-ice);
+  --reticle-blocked: var(--color-text-muted);
+  /* A dark rim so the white lines read over the bright arena floor and the sky alike. */
+  filter: drop-shadow(0 0 1px var(--color-shadow-drop)) drop-shadow(0 1px 1px var(--color-shadow-drop));
+}
+
+.reticleLines {
+  stroke: var(--reticle-line);
+}
+
+.reticle[data-ready="false"] .reticleLines {
+  opacity: 0.55;
+}
+
+.reticleTrack {
+  fill: none;
+  stroke: var(--reticle-track);
+}
+
+.reticleFill {
+  fill: none;
+  stroke: var(--reticle-line);
+  stroke-linecap: round;
+}
+
+.reticle[data-ready="true"] .reticleFill {
+  stroke: var(--reticle-ready);
+}
+
+.hitMarker {
+  stroke: var(--reticle-hit);
+  /* Scales about its own centre (the reticle's), not the SVG's corner. */
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.hitMarker[data-kind="knockdown"] {
+  stroke: var(--reticle-knock);
+}
+
+.hitMarker[data-kind="blocked"] {
+  stroke: var(--reticle-blocked);
+}
+
+@keyframes hit {
+  from {
+    opacity: 1;
+    scale: 1.25;
+  }
+  60% {
+    opacity: 1;
+    scale: 1;
+  }
+  to {
+    opacity: 0;
+    scale: 1;
+  }
+}
+
+/* 3v3 battle's hit marker (Reticle.tsx .hitPop): a quick overshoot pop, bigger on a knockdown. */
+@keyframes hitPop {
+  from {
+    opacity: 1;
+    scale: 1.55;
+  }
+  35% {
+    opacity: 1;
+    scale: 0.94;
+  }
+  60% {
+    opacity: 1;
+    scale: 1;
+  }
+  to {
+    opacity: 0;
+    scale: 1;
+  }
+}
+
+@keyframes hitPopKnockdown {
+  from {
+    opacity: 1;
+    scale: 1.9;
+    rotate: -12deg;
+  }
+  35% {
+    opacity: 1;
+    scale: 0.9;
+    rotate: 0deg;
+  }
+  65% {
+    opacity: 1;
+    scale: 1;
+  }
+  to {
+    opacity: 0;
+    scale: 1.05;
+  }
+}
+
+@keyframes legendOut {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes tilt {
+  0%,
+  25% {
+    rotate: 0deg;
+  }
+  55%,
+  85% {
+    rotate: -90deg;
+  }
+  100% {
+    rotate: 0deg;
+  }
+}
+
+/* ------------------------------------------------------- twin-stick overlay */
+
+/* An ink rim round a light ring reads on snow and night sky alike. */
+.stickBase {
+  border: 3px solid rgb(244 249 255 / 0.75);
+  background: rgb(11 18 48 / 0.35);
+  box-shadow: 0 0 0 2.5px var(--color-ink);
+}
+
+.stickBase[data-sprint="true"] {
+  border-color: var(--color-ice);
+}
+
+.stickKnob {
+  border: 2.5px solid var(--color-ink);
+  background: var(--color-snow);
+}
+
+.stickKnob[data-sprint="true"] {
+  background: var(--color-ice);
+}
+
+/* The overlay's held buttons: pressed while a finger is on them (pointer capture keeps :active unreliable). */
+.touchButton {
+  touch-action: none;
+  -webkit-tap-highlight-color: transparent;
+  -webkit-touch-callout: none;
+  user-select: none;
+}
+
+.touchButton[data-pressed="true"] {
+  --lift: 1px;
+  translate: 0 3px;
+}
+
+/* The glyph fades; an ability's uses badge doesn't: faded too, a spent "0" went see-through over the scene. */
+.touchButton[data-dim="true"] :is(img, svg, span):not(.abilityUses) {
+  opacity: 0.55;
+}
+
+.ringTrack {
+  fill: none;
+  stroke: rgb(255 255 255 / 0.18);
+}
+
+.ringFill {
+  fill: none;
+  stroke: var(--color-text-primary);
+  stroke-linecap: round;
+}
+
+/*
+  Short landscape phones: the character panel tightens to the 44 px teammate buttons (the
+  touch minimum), so it and the order chips make one slim row under the score bar.
+*/
+@media (orientation: landscape) and (max-height: 30rem) {
+  /* 14 px radius - 4 px padding - 1 px border = the portrait's 9 px, concentric. */
+  .panelCard {
+    padding: 0.25rem 0.5rem 0.25rem 0.25rem;
+    border-radius: 0.875rem;
+  }
+
+  .mate {
+    inline-size: 2.75rem;
+    block-size: 2.75rem;
+  }
+
+  .panelHint {
+    font-size: 0.75rem;
+    line-height: 1.125rem;
+  }
+}
+
+/* ------------------------------------------------------------- abilities */
+
+/* An ability running (Fly, Magnet): an ice ring round it. */
+.abilityButton[data-running] {
+  outline: 3px solid var(--color-ice);
+  outline-offset: 2px;
+}
+
+.abilityButton[data-dim="true"] :is(svg:not([class*="absolute"])) {
+  opacity: 0.55;
+}
+
+/* Uses left: a small snow badge on the button's lower end. */
+.abilityUses {
+  position: absolute;
+  inset-block-end: -0.25rem;
+  inset-inline-end: -0.25rem;
+  display: grid;
+  place-items: center;
+  min-inline-size: 1.5rem;
+  block-size: 1.5rem;
+  padding-inline: 0.25rem;
+  border-radius: 999px;
+  background: var(--color-snow);
+  color: var(--color-ink);
+  font-size: 0.75rem;
+  font-weight: 800;
+  line-height: 1;
+  border: 2px solid var(--color-ink);
+}
+
+.abilityUses[data-spent] {
+  background: var(--color-surface-sunken);
+  color: var(--color-text-muted);
+}
+
+/* Desktop: the key above the chip. */
+.abilityKey {
+  position: absolute;
+  inset-block-start: -0.5rem;
+  inset-inline-start: 50%;
+  translate: -50% 0;
+  border-radius: 0.3rem;
+  padding-inline: 0.3rem;
+  font-size: 0.6875rem;
+  line-height: 1rem;
+  font-weight: 700;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  :where([data-motion="full"]) .abilityButton[data-running] {
+    animation: abilityPulse 0.9s ease-in-out infinite alternate;
+  }
+}
+
+@keyframes abilityPulse {
+  from {
+    scale: 1;
+  }
+  to {
+    scale: 1.06;
+  }
+}
+
+/* ------------------------------------------------------------- prompts */
+
+.playScrim {
+  background: radial-gradient(ellipse at center, rgb(11 18 48 / 0.25), rgb(11 18 48 / 0.6));
+}
+
+.keycap {
+  border: 2px solid var(--color-ink);
+  background: var(--color-snow);
+  color: var(--color-ink);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  :where([data-motion="full"]) .hitMarker {
+    animation: hit 260ms ease-out both;
+  }
+
+  :where([data-motion="full"]) .hitPop {
+    animation: hitPop 260ms cubic-bezier(0.2, 0.9, 0.3, 1) both;
+  }
+
+  :where([data-motion="full"]) .hitPop[data-kind="knockdown"] {
+    animation-name: hitPopKnockdown;
+    animation-duration: 340ms;
+  }
+
+  :where([data-motion="full"]) .reticleFill {
+    transition-property: stroke-dashoffset;
+    transition-duration: 120ms;
+    transition-timing-function: linear;
+  }
+
+  :where([data-motion="full"]) .touchButton {
+    transition-property: translate, scale, box-shadow;
+    transition-duration: 90ms;
+    transition-timing-function: ease-out;
+  }
+
+  :where([data-motion="full"]) .touchButton[data-pressed="true"] {
+    scale: 0.96;
+  }
+
+  :where([data-motion="full"]) .legendFading {
+    animation: legendOut 600ms ease-in both;
+  }
+
+  :where([data-motion="full"]) .phoneTilt {
+    animation: tilt 2.4s cubic-bezier(0.6, 0, 0.3, 1) infinite;
+  }
+}
+
+/* Sprint stamina under your name: amber when it runs low. */
+.stamina {
+  position: relative;
+  display: block;
+  inline-size: 100%;
+  min-inline-size: 3.5rem;
+  block-size: 4px;
+  margin-block-start: 2px;
+  border-radius: 9999px;
+  background: var(--color-border-subtle);
+  overflow: hidden;
+}
+
+.staminaFill {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: var(--color-status-success);
+  transform-origin: left center;
+}
+
+.stamina[data-low] .staminaFill {
+  background: var(--color-status-warning);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .staminaFill {
+    transition-property: transform;
+    transition-duration: 120ms;
+    transition-timing-function: linear;
+  }
+}
+

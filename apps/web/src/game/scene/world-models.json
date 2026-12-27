@@ -1,0 +1,444 @@
+[
+ {
+  "id": "house-a",
+  "kind": "house",
+  "url": "/models/world/house-a.glb",
+  "farUrl": "/models/world/house-a-far.glb",
+  "size": {
+   "w": 7.0,
+   "h": 6.5,
+   "d": 6.0
+  },
+  "deckY": null,
+  "fit": "box",
+  "triangles": 6337,
+  "vertices": 6933,
+  "farTriangles": 3131,
+  "texture": 1024
+ },
+ {
+  "id": "house-b",
+  "kind": "house",
+  "url": "/models/world/house-b.glb",
+  "farUrl": "/models/world/house-b-far.glb",
+  "size": {
+   "w": 7.0,
+   "h": 6.5,
+   "d": 6.0
+  },
+  "deckY": null,
+  "fit": "box",
+  "triangles": 6064,
+  "vertices": 5112,
+  "farTriangles": 1636,
+  "texture": 1024
+ },
+ {
+  "id": "house-c",
+  "kind": "house",
+  "url": "/models/world/house-c.glb",
+  "farUrl": "/models/world/house-c-far.glb",
+  "size": {
+   "w": 7.0,
+   "h": 7.0,
+   "d": 6.0
+  },
+  "deckY": null,
+  "fit": "box",
+  "triangles": 5316,
+  "vertices": 5395,
+  "farTriangles": 1862,
+  "texture": 1024
+ },
+ {
+  "id": "house-d",
+  "kind": "house",
+  "url": "/models/world/house-d.glb",
+  "farUrl": "/models/world/house-d-far.glb",
+  "size": {
+   "w": 7.0,
+   "h": 6.0,
+   "d": 6.0
+  },
+  "deckY": null,
+  "fit": "box",
+  "triangles": 6062,
+  "vertices": 5517,
+  "farTriangles": 1513,
+  "texture": 1024
+ },
+ {
+  "id": "stall-fruit",
+  "kind": "stall",
+  "url": "/models/world/stall-fruit.glb",
+  "farUrl": "/models/world/stall-fruit-far.glb",
+  "size": {
+   "w": 3.2,
+   "h": 3.2,
+   "d": 2.4
+  },
+  "deckY": null,
+  "fit": "box",
+  "triangles": 3534,
+  "vertices": 3640,
+  "farTriangles": 1665,
+  "texture": 512
+ },
+ {
+  "id": "stall-cloth",
+  "kind": "stall",
+  "url": "/models/world/stall-cloth.glb",
+  "farUrl": "/models/world/stall-cloth-far.glb",
+  "size": {
+   "w": 3.2,
+   "h": 3.2,
+   "d": 2.4
+  },
+  "deckY": null,
+  "fit": "box",
+  "triangles": 3528,
+  "vertices": 4052,
+  "farTriangles": 1992,
+  "texture": 512
+ },
+ {
+  "id": "fountain",
+  "kind": "fountain",
+  "url": "/models/world/fountain.glb",
+  "farUrl": "/models/world/fountain-far.glb",
+  "size": {
+   "w": 4.0,
+   "h": 1.882,
+   "d": 3.99
+  },
+  "deckY": null,
+  "fit": "footprint",
+  "triangles": 3730,
+  "vertices": 2768,
+  "farTriangles": 932,
+  "texture": 512
+ },
+ {
+  "id": "lamp",
+  "kind": "lamp",
+  "url": "/models/world/lamp.glb",
+  "farUrl": "/models/world/lamp-far.glb",
+  "size": {
+   "w": 0.681,
+   "h": 4.8,
+   "d": 0.839
+  },
+  "deckY": null,
+  "fit": "height",
+  "triangles": 1370,
+  "vertices": 1772,
+  "farTriangles": 952,
+  "texture": 512
+ },
+ {
+  "id": "rocket",
+  "kind": "rocket",
+  "url": "/models/world/rocket.glb",
+  "farUrl": "/models/world/rocket-far.glb",
+  "size": {
+   "w": 7.107,
+   "h": 24.0,
+   "d": 7.13
+  },
+  "deckY": null,
+  "fit": "height",
+  "triangles": 8386,
+  "vertices": 5541,
+  "farTriangles": 2096,
+  "texture": 1024
+ },
+ {
+  "id": "gantry",
+  "kind": "gantry",
+  "url": "/models/world/gantry.glb",
+  "farUrl": "/models/world/gantry-far.glb",
+  "size": {
+   "w": 2.4,
+   "h": 20.8,
+   "d": 2.4
+  },
+  "deckY": null,
+  "fit": "box",
+  "triangles": 5708,
+  "vertices": 7088,
+  "farTriangles": 4314,
+  "texture": 512
+ },
+ {
+  "id": "hut",
+  "kind": "hut",
+  "url": "/models/world/hut.glb",
+  "farUrl": "/models/world/hut-far.glb",
+  "size": {
+   "w": 5.0,
+   "h": 5.357,
+   "d": 5.0
+  },
+  "deckY": 1.5,
+  "fit": "footprint",
+  "triangles": 4185,
+  "vertices": 3920,
+  "farTriangles": 1457,
+  "texture": 1024
+ },
+ {
+  "id": "lookout",
+  "kind": "lookout",
+  "url": "/models/world/lookout.glb",
+  "farUrl": "/models/world/lookout-far.glb",
+  "size": {
+   "w": 3.0,
+   "h": 5.312,
+   "d": 3.0
+  },
+  "deckY": 3.4,
+  "fit": "footprint",
+  "triangles": 3405,
+  "vertices": 3459,
+  "farTriangles": 1662,
+  "texture": 512
+ },
+ {
+  "id": "lifeguard",
+  "kind": "lifeguard",
+  "url": "/models/world/lifeguard.glb",
+  "farUrl": "/models/world/lifeguard-far.glb",
+  "size": {
+   "w": 2.4,
+   "h": 4.63,
+   "d": 2.4
+  },
+  "deckY": 2.5,
+  "fit": "footprint",
+  "triangles": 3051,
+  "vertices": 3281,
+  "farTriangles": 1454,
+  "texture": 512
+ },
+ {
+  "id": "boat",
+  "kind": "boat",
+  "url": "/models/world/boat.glb",
+  "farUrl": "/models/world/boat-far.glb",
+  "size": {
+   "w": 2.13,
+   "h": 1.596,
+   "d": 5.5
+  },
+  "deckY": null,
+  "fit": "length",
+  "triangles": 3742,
+  "vertices": 3787,
+  "farTriangles": 1308,
+  "texture": 512
+ },
+ {
+  "id": "hangar",
+  "kind": "hangar",
+  "url": "/models/world/hangar.glb",
+  "farUrl": "/models/world/hangar-far.glb",
+  "size": {
+   "w": 14.0,
+   "h": 9.0,
+   "d": 20.0
+  },
+  "deckY": null,
+  "fit": "box",
+  "triangles": 6269,
+  "vertices": 5927,
+  "farTriangles": 1990,
+  "texture": 1024
+ },
+ {
+  "id": "tower",
+  "kind": "tower",
+  "url": "/models/world/tower.glb",
+  "farUrl": "/models/world/tower-far.glb",
+  "size": {
+   "w": 5.0,
+   "h": 20.0,
+   "d": 5.0
+  },
+  "deckY": 16.0,
+  "fit": "footprint",
+  "triangles": 4789,
+  "vertices": 4619,
+  "farTriangles": 1197,
+  "texture": 1024
+ },
+ {
+  "id": "windsock",
+  "kind": "windsock",
+  "url": "/models/world/windsock.glb",
+  "farUrl": "/models/world/windsock-far.glb",
+  "size": {
+   "w": 2.788,
+   "h": 6.0,
+   "d": 0.93
+  },
+  "deckY": null,
+  "fit": "height",
+  "triangles": 1422,
+  "vertices": 1403,
+  "farTriangles": 354,
+  "texture": 512
+ },
+ {
+  "id": "tank",
+  "kind": "tank",
+  "url": "/models/world/tank.glb",
+  "farUrl": "/models/world/tank-far.glb",
+  "size": {
+   "w": 9.0,
+   "h": 10.714,
+   "d": 9.0
+  },
+  "deckY": 9.0,
+  "fit": "footprint",
+  "triangles": 4332,
+  "vertices": 3755,
+  "farTriangles": 1117,
+  "texture": 1024
+ },
+ {
+  "id": "stack",
+  "kind": "stack",
+  "url": "/models/world/stack.glb",
+  "farUrl": "/models/world/stack-far.glb",
+  "size": {
+   "w": 6.314,
+   "h": 14.0,
+   "d": 5.54
+  },
+  "deckY": null,
+  "fit": "height",
+  "triangles": 2948,
+  "vertices": 3322,
+  "farTriangles": 1392,
+  "texture": 512
+ },
+ {
+  "id": "shed",
+  "kind": "shed",
+  "url": "/models/world/shed.glb",
+  "farUrl": "/models/world/shed-far.glb",
+  "size": {
+   "w": 8.0,
+   "h": 5.0,
+   "d": 6.0
+  },
+  "deckY": null,
+  "fit": "box",
+  "triangles": 3234,
+  "vertices": 3434,
+  "farTriangles": 1281,
+  "texture": 1024
+ },
+ {
+  "id": "barrels",
+  "kind": "barrels",
+  "url": "/models/world/barrels.glb",
+  "farUrl": "/models/world/barrels-far.glb",
+  "size": {
+   "w": 2.4,
+   "h": 1.524,
+   "d": 1.681
+  },
+  "deckY": null,
+  "fit": "footprint",
+  "triangles": 2592,
+  "vertices": 2440,
+  "farTriangles": 1161,
+  "texture": 512
+ },
+ {
+  "id": "car-sports",
+  "kind": "vehicle",
+  "url": "/models/world/car-sports.glb",
+  "farUrl": "/models/world/car-sports-far.glb",
+  "size": {
+   "w": 2.07,
+   "h": 1.386,
+   "d": 4.5
+  },
+  "deckY": null,
+  "fit": "length",
+  "triangles": 9359,
+  "vertices": 7386,
+  "farTriangles": 1403,
+  "texture": 1024
+ },
+ {
+  "id": "car-muscle",
+  "kind": "vehicle",
+  "url": "/models/world/car-muscle.glb",
+  "farUrl": "/models/world/car-muscle-far.glb",
+  "size": {
+   "w": 1.951,
+   "h": 1.441,
+   "d": 4.8
+  },
+  "deckY": null,
+  "fit": "length",
+  "triangles": 9066,
+  "vertices": 7386,
+  "farTriangles": 1359,
+  "texture": 1024
+ },
+ {
+  "id": "car-suv",
+  "kind": "vehicle",
+  "url": "/models/world/car-suv.glb",
+  "farUrl": "/models/world/car-suv-far.glb",
+  "size": {
+   "w": 2.4,
+   "h": 2.417,
+   "d": 4.8
+  },
+  "deckY": null,
+  "fit": "length",
+  "triangles": 8959,
+  "vertices": 8801,
+  "farTriangles": 1343,
+  "texture": 1024
+ },
+ {
+  "id": "car-pickup",
+  "kind": "vehicle",
+  "url": "/models/world/car-pickup.glb",
+  "farUrl": "/models/world/car-pickup-far.glb",
+  "size": {
+   "w": 2.374,
+   "h": 2.092,
+   "d": 5.4
+  },
+  "deckY": null,
+  "fit": "length",
+  "triangles": 8665,
+  "vertices": 7644,
+  "farTriangles": 1299,
+  "texture": 1024
+ },
+ {
+  "id": "car-truck",
+  "kind": "vehicle",
+  "url": "/models/world/car-truck.glb",
+  "farUrl": "/models/world/car-truck-far.glb",
+  "size": {
+   "w": 3.0,
+   "h": 3.718,
+   "d": 8.5
+  },
+  "deckY": null,
+  "fit": "length",
+  "triangles": 10698,
+  "vertices": 9770,
+  "farTriangles": 1604,
+  "texture": 1024
+ }
+]

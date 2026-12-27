@@ -1,0 +1,166 @@
+/*
+  Over the battle: the callouts, the screen-edge markers to your rocket and to loose fuel, and
+  the first battle's tips. Motion plays only with the OS allowing it and "Reduce motion" off.
+*/
+
+/* ---------------------------------------------------------------- markers */
+
+.markers {
+  --marker-home: var(--color-team-home);
+  /* Loose fuel: the mint of the fuel cells in the arena (world/palette FUEL_COLOR). */
+  --marker-fuel: rgb(79 236 193);
+  --marker-disc: var(--color-surface-overlay);
+  --marker-label: var(--color-text-primary);
+}
+
+/* Placed by transform from the scene's projection each frame (no transition: it would lag). */
+.marker {
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline-start: 0;
+  display: none;
+  will-change: transform;
+}
+
+.markerDisc {
+  position: relative;
+  display: grid;
+  place-items: center;
+  inline-size: var(--marker-size);
+  block-size: var(--marker-size);
+  border-radius: 999px;
+  background: var(--marker-disc);
+  border: 3px solid var(--marker-ring);
+  box-shadow: 0 0 0 2px var(--color-ink);
+}
+
+/* The arrow: a square the size of the disc, turned toward the target; its tip sits outside the ring. */
+.markerArrow {
+  position: absolute;
+  inset: 0;
+}
+
+.markerArrow::after {
+  content: "";
+  position: absolute;
+  inset-block-start: 50%;
+  /* Physical on purpose: the arrow is turned by an angle measured from the screen's right. */
+  left: calc(100% + 1px);
+  translate: 0 -50%;
+  border-block: 6px solid transparent;
+  border-left: 8px solid var(--marker-ring);
+}
+
+.home {
+  --marker-size: 2.25rem;
+  --marker-ring: var(--marker-home);
+}
+
+.fuel {
+  --marker-size: 1.75rem;
+  --marker-ring: var(--marker-fuel);
+}
+
+/* Anchored at the disc's centre; EdgeMarkers moves it beside the disc, away from the edge. */
+.markerLabel {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  padding-inline: 0.375rem;
+  border-radius: 999px;
+  background: var(--marker-disc);
+  color: var(--marker-label);
+  font-size: 0.6875rem;
+  line-height: 1rem;
+  font-weight: 800;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+/* -------------------------------------------------------------- callouts */
+
+.callout {
+  /* One line where it fits: the call in banner letters, its detail in a pill beside it. */
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 0.375rem 0.75rem;
+}
+
+@keyframes calloutIn {
+  from {
+    opacity: 0;
+    scale: 1.3;
+  }
+  to {
+    opacity: 1;
+    scale: 1;
+  }
+}
+
+@keyframes calloutOut {
+  to {
+    opacity: 0;
+    translate: 0 -0.5rem;
+  }
+}
+
+/* ------------------------------------------------------------------ tips */
+
+.tip {
+  border: 2.5px solid var(--color-ink);
+  background: var(--color-surface-overlay);
+}
+
+/* Progress: the tips still to come are faint, the ones done solid, the current one a dash. */
+.tipDot {
+  inline-size: 0.375rem;
+  block-size: 0.375rem;
+  border-radius: 999px;
+  background: var(--color-text-muted);
+  opacity: 0.45;
+}
+
+.tipDot[data-state="done"] {
+  background: var(--color-text-secondary);
+  opacity: 1;
+}
+
+.tipDot[data-state="current"] {
+  inline-size: 1rem;
+  background: var(--color-ice);
+  opacity: 1;
+}
+
+/* ------------------------------------------------------- the countdown's goal */
+
+/* The arrow between the goal's chips: bright, with a dark rim to read over the pale floor. */
+.objectiveChevron {
+  color: var(--color-text-primary);
+  filter: drop-shadow(0 0 1px var(--color-shadow-drop)) drop-shadow(0 1px 1px var(--color-shadow-drop));
+}
+
+/* `transform`, not `translate`: the desktop card is centred with the translate property. */
+@keyframes tipIn {
+  from {
+    opacity: 0;
+    transform: translateY(0.5rem);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  :where([data-motion="full"]) .calloutAnim {
+    animation:
+      calloutIn 280ms cubic-bezier(0.2, 0.8, 0.2, 1) backwards,
+      calloutOut 260ms ease-in 1640ms forwards;
+  }
+
+  :where([data-motion="full"]) .tipAnim {
+    animation: tipIn 240ms cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
+  }
+}

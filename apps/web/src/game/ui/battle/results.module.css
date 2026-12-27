@@ -1,0 +1,535 @@
+/* The scene takes whatever height the numbers leave it. */
+.page {
+  --side: clamp(1rem, 3vw, 3rem);
+  display: grid;
+  grid-template: minmax(0, 1fr) auto / minmax(0, 1fr);
+  block-size: 100dvh;
+  min-block-size: 40rem;
+  background-color: var(--color-surface-page);
+}
+
+.scene {
+  position: relative;
+  container-type: size;
+  display: grid;
+  grid-template: "title title title" auto "home crew away" minmax(0, 1fr) / minmax(0, 1fr) auto minmax(0, 1fr);
+  overflow: hidden;
+  isolation: isolate;
+  background-color: var(--color-sky);
+}
+
+.sky {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+}
+
+.sky img {
+  object-fit: cover;
+  object-position: 50% 45%;
+}
+
+/* A lost battle ends at dusk. */
+.sky::after {
+  position: absolute;
+  inset: 0;
+  content: "";
+  mix-blend-mode: multiply;
+}
+
+.page[data-outcome="loss"] .sky::after {
+  background-color: var(--color-dusk);
+}
+
+.outcome {
+  grid-area: title;
+  position: relative;
+  z-index: 1;
+  display: grid;
+  justify-items: center;
+  gap: 2.6cqb;
+  padding-block-start: max(4.5cqb, env(safe-area-inset-top));
+  text-align: center;
+}
+
+.title {
+  margin: 0;
+  color: var(--color-accent-solid);
+  font: 900 min(17cqb, 15cqi) / 0.8 var(--font-display);
+  letter-spacing: -0.02em;
+  paint-order: stroke fill;
+  -webkit-text-stroke: 0.11em var(--color-ink);
+  text-shadow: 0 0.07em 0 var(--color-ink);
+}
+
+.page[data-outcome="loss"] .title {
+  color: var(--color-coral);
+}
+
+.page[data-outcome="draw"] .title {
+  color: var(--color-snow);
+}
+
+.title:focus {
+  outline: none;
+}
+
+.detail {
+  margin: 0;
+  padding: 0.4375rem 1rem 0.5rem;
+  border: 3px solid var(--color-ink);
+  border-radius: 999px;
+  background-color: var(--color-snow);
+  color: var(--color-ink);
+  font-size: clamp(0.9375rem, 1.2vw, 1.125rem);
+  font-weight: 800;
+  line-height: 1.25;
+  text-wrap: balance;
+}
+
+/* Three abreast, feet on the snow, the best a step in front. */
+.crew {
+  grid-area: crew;
+  display: flex;
+  align-items: end;
+  justify-content: center;
+  block-size: 100%;
+}
+
+.crew > span {
+  flex: none;
+  inline-size: min(48cqb, 24cqi);
+  margin-inline: -5cqb;
+  margin-block-end: 3cqb;
+}
+
+.crew > :nth-child(2) {
+  z-index: 1;
+  inline-size: min(56cqb, 28cqi);
+  margin-block-end: -1.5cqb;
+}
+
+.score {
+  display: grid;
+  gap: 1.25rem;
+  align-self: center;
+  justify-items: center;
+  margin: 0;
+  --team: var(--color-team-home);
+}
+
+.score[data-side="home"] {
+  grid-area: home;
+}
+
+.score[data-side="away"] {
+  grid-area: away;
+  --team: var(--color-team-away);
+}
+
+.scoreName {
+  padding: 0.3125rem 0.9375rem 0.4375rem;
+  border: 3px solid var(--color-ink);
+  border-radius: 999px;
+  background-color: var(--team);
+  color: var(--color-ink);
+  font: 900 clamp(1rem, 1.5vw, 1.5rem) / 1.1 var(--font-display);
+  white-space: nowrap;
+}
+
+.number {
+  color: var(--team);
+  font: 900 min(25cqb, 11.5cqi) / 0.78 var(--font-display);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.03em;
+  paint-order: stroke fill;
+  -webkit-text-stroke: 0.08em var(--color-ink);
+  text-shadow: 0 0.05em 0 var(--color-ink);
+}
+
+/* How full their rocket got. */
+.rocket {
+  flex: none;
+  inline-size: min(12rem, 18cqi);
+  block-size: 1.125rem;
+  border-width: 3px;
+}
+
+.rocket > span {
+  background-color: var(--team);
+}
+
+/* The numbers, with what's next between them. */
+.sheet {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  gap: clamp(1.5rem, 3vw, 3rem);
+  align-items: center;
+  padding: 1.25rem max(var(--side), env(safe-area-inset-right)) max(1.25rem, env(safe-area-inset-bottom)) max(var(--side), env(safe-area-inset-left));
+  border-block-start: 4px solid var(--color-ink);
+  background-color: var(--color-surface-page);
+}
+
+.table table {
+  inline-size: 100%;
+  table-layout: fixed;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+
+.table :is(th, td) {
+  inline-size: 15.5%;
+  padding: 0.4375rem 0;
+  font-weight: 800;
+  text-align: center;
+}
+
+.table :is(th:first-child) {
+  inline-size: 38%;
+  text-align: start;
+}
+
+.table td {
+  font-size: 1.125rem;
+}
+
+.table td[data-none] {
+  color: var(--color-text-muted);
+  font-weight: 600;
+}
+
+.table thead th {
+  color: var(--color-text-muted);
+  font-size: 0.875rem;
+  font-weight: 700;
+}
+
+.table thead th:first-child {
+  color: var(--color-team-home);
+  font: 900 1.25rem/1.2 var(--font-display);
+}
+
+.table[data-side="away"] thead th:first-child {
+  color: var(--color-team-away);
+}
+
+.table tbody tr {
+  border-block-start: 1px solid var(--color-border-subtle);
+}
+
+.who {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.face {
+  inline-size: 2.75rem;
+  block-size: 2.75rem;
+  border: 2px solid var(--color-ink);
+  border-radius: 12px;
+  background-color: var(--color-team-home);
+  outline: none;
+}
+
+.table[data-side="away"] .face {
+  background-color: var(--color-team-away);
+}
+
+.best {
+  padding: 0.125rem 0.5rem 0.1875rem;
+  border: 2px solid var(--color-ink);
+  border-radius: 999px;
+  background-color: var(--color-accent-solid);
+  color: var(--color-ink);
+  font-size: 0.75rem;
+  font-weight: 800;
+  line-height: 1.2;
+}
+
+.next {
+  display: grid;
+  gap: 0.875rem;
+  justify-items: stretch;
+}
+
+.next > * {
+  inline-size: 100%;
+}
+
+.next span {
+  text-wrap: nowrap;
+}
+
+/* Paper squares for a win. */
+.confetti {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.confetti > span {
+  position: absolute;
+  inset-block-start: -1.5rem;
+  inset-inline-start: var(--x);
+  display: none;
+  inline-size: 0.75rem;
+  block-size: 1.125rem;
+  border: 2px solid var(--color-ink);
+  border-radius: 3px;
+  background-color: var(--color-accent-solid);
+}
+
+.confetti > :nth-child(3n + 1) {
+  background-color: var(--color-ice);
+}
+
+.confetti > :nth-child(3n + 2) {
+  background-color: var(--color-coral);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .confetti > span {
+    display: block;
+    animation: flutter var(--last) var(--wait) linear infinite;
+  }
+
+  .title {
+    animation: land 520ms cubic-bezier(0.2, 1.5, 0.4, 1) backwards;
+  }
+
+  .detail,
+  .score {
+    animation: rise 360ms 260ms ease-out backwards;
+  }
+
+  .crew > span {
+    animation: hop-in 460ms cubic-bezier(0.2, 1.3, 0.4, 1) backwards;
+  }
+
+  .crew > :nth-child(1) {
+    animation-delay: 90ms;
+  }
+
+  .crew > :nth-child(3) {
+    animation-delay: 180ms;
+  }
+
+  .sheet > * {
+    animation: rise 320ms 420ms ease-out backwards;
+  }
+}
+
+@keyframes flutter {
+  to {
+    transform: translate3d(var(--drift), 110cqb, 0) rotate(520deg) rotateX(900deg);
+  }
+}
+
+@keyframes land {
+  from {
+    opacity: 0;
+    transform: translateY(-40%) scale(1.25);
+  }
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+}
+
+@keyframes hop-in {
+  from {
+    opacity: 0;
+    transform: translateY(8%) scale(0.92);
+  }
+}
+
+/* A small laptop or a tablet: the names give up their pictures before the columns get tight. */
+@media (max-width: 70rem) {
+  .face {
+    display: none;
+  }
+
+  .table :is(th:first-child) {
+    inline-size: 34%;
+  }
+
+  .table :is(th, td) {
+    inline-size: 16.5%;
+  }
+
+  .table thead th {
+    font-size: 0.75rem;
+  }
+
+  .table thead th:first-child {
+    font-size: 1.0625rem;
+    white-space: nowrap;
+  }
+}
+
+/* A phone held upright: the score goes over their heads, the crews one above the other. */
+@media (max-width: 52rem) and (orientation: portrait) {
+  .page {
+    grid-template-rows: minmax(22rem, 1fr) auto;
+    block-size: auto;
+    min-block-size: 100dvh;
+  }
+
+  .scene {
+    grid-template: "title title" auto "home away" auto "crew crew" minmax(0, 1fr) / minmax(0, 1fr) minmax(0, 1fr);
+    row-gap: 3.5cqb;
+  }
+
+  .title {
+    font-size: min(19cqi, 17cqb);
+  }
+
+  .detail {
+    padding-block: 0.25rem 0.3125rem;
+    font-size: 0.875rem;
+  }
+
+  /* Side by side, to leave their heads clear. */
+  .score {
+    grid-template-columns: auto auto;
+    align-items: center;
+    gap: 0.4375rem;
+  }
+
+  .score[data-side="away"] > .number {
+    order: -1;
+  }
+
+  .scoreName {
+    padding: 0.1875rem 0.4375rem 0.3125rem;
+    font-size: 0.75rem;
+  }
+
+  .number {
+    font-size: min(13cqi, 15cqb);
+  }
+
+  .rocket {
+    display: none;
+  }
+
+  .crew > span {
+    inline-size: min(39cqb, 36cqi);
+    margin-inline: -2.5cqi;
+  }
+
+  .crew > :nth-child(2) {
+    inline-size: min(45cqb, 42cqi);
+  }
+
+  .sheet {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1rem;
+    padding-block-start: 0.875rem;
+  }
+
+  .next {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    align-items: stretch;
+    order: 1;
+  }
+
+  .next > :first-child {
+    order: 1;
+  }
+
+  .next > * {
+    min-block-size: 3.5rem;
+    padding-inline: 0.5rem;
+    font-size: 1.125rem;
+  }
+
+  .table :is(th, td) {
+    padding-block: 0.3125rem;
+  }
+}
+
+/* A phone on its side: the scene on the left, the numbers on the right. */
+@media (max-height: 40rem) and (orientation: landscape) {
+  .page {
+    grid-template: minmax(0, 1fr) / minmax(0, 1fr) minmax(0, 1fr);
+    min-block-size: 0;
+  }
+
+  .scene {
+    grid-template: "title title" auto "home away" auto "crew crew" minmax(0, 1fr) / minmax(0, 1fr) minmax(0, 1fr);
+  }
+
+  .detail,
+  .rocket {
+    display: none;
+  }
+
+  .title {
+    font-size: min(17cqb, 15cqi);
+  }
+
+  .outcome {
+    padding-block-end: 3cqb;
+  }
+
+  .scoreName {
+    font-size: 0.875rem;
+  }
+
+  .score {
+    gap: 0.375rem;
+  }
+
+  .number {
+    font-size: 19cqb;
+  }
+
+  .crew > span {
+    inline-size: 40cqb;
+  }
+
+  .crew > :nth-child(2) {
+    inline-size: 45cqb;
+  }
+
+  .sheet {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.5rem;
+    align-content: center;
+    padding-block: 0.5rem;
+    border-block-start: 0;
+    border-inline-start: 4px solid var(--color-ink);
+  }
+
+  .table :is(th, td) {
+    padding-block: 0.1875rem;
+    font-size: 0.875rem;
+  }
+
+  .table thead th {
+    font-size: 0.75rem;
+  }
+
+  .next {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    align-items: stretch;
+    order: 1;
+  }
+
+  .next > :first-child {
+    order: 1;
+  }
+
+  .next > * {
+    min-block-size: 2.75rem;
+    padding-block: 0.25rem;
+    font-size: 1.0625rem;
+  }
+}

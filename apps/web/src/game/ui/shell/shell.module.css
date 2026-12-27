@@ -1,0 +1,18 @@
+/* How to add the game to an iPhone's home screen. */
+.fullscreenSteps {
+  display: grid;
+  gap: 0.625rem;
+  margin: 0;
+  padding-inline-start: 1.6em;
+  list-style: decimal;
+  line-height: 1.5;
+}
+
+.fullscreenSteps strong {
+  font-weight: 800;
+}
+
+.fullscreenSteps li::marker {
+  color: var(--color-accent-solid);
+  font-weight: 800;
+}

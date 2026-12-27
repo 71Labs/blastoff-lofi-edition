@@ -1,0 +1,21 @@
+{
+  "name": "lofi-chronicles",
+  "description": "A fan-made browser game about Lofi the Yeti: 3v3 battles and an open island.",
+  "version": "0.0.0",
+  "private": true,
+  "packageManager": "pnpm@10.19.0",
+  "scripts": {
+    "dev": "pnpm --filter @lofi/web dev",
+    "dev:lan": "pnpm --filter @lofi/web dev:lan",
+    "build": "pnpm --filter @lofi/web build",
+    "start": "pnpm --filter @lofi/web start",
+    "test": "pnpm -r --if-present test",
+    "typecheck": "pnpm -r --if-present typecheck"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "devDependencies": {
+    "playwright": "1.63.0"
+  }
+}

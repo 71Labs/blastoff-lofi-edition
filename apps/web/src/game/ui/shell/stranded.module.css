@@ -1,0 +1,78 @@
+.stranded {
+  position: relative;
+  display: grid;
+  min-block-size: 100dvh;
+  overflow: hidden;
+  isolation: isolate;
+  align-content: center;
+  background: var(--color-sky);
+}
+
+.art {
+  z-index: -1;
+  object-fit: cover;
+  object-position: 50% 80%;
+}
+
+.figure {
+  position: absolute;
+  inset-block-end: 3dvh;
+  inset-inline-end: max(6vw, env(safe-area-inset-right));
+  block-size: 82dvh;
+}
+
+.copy {
+  position: relative;
+  display: grid;
+  justify-items: start;
+  gap: 1.25rem;
+  max-inline-size: min(36rem, 52vw);
+  padding-inline-start: max(5vw, env(safe-area-inset-left));
+  color: var(--color-ink);
+}
+
+.title {
+  margin: 0;
+  color: var(--color-snow);
+  font: 900 clamp(2.75rem, 6.4vw, 6rem) / 0.9 var(--font-display);
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+  paint-order: stroke fill;
+  -webkit-text-stroke: 0.1em var(--color-ink);
+}
+
+.line {
+  margin: 0;
+  max-inline-size: 36ch;
+  padding: 0.625rem 1rem;
+  border: 3px solid var(--color-ink);
+  border-radius: 16px;
+  background: var(--color-snow);
+  font-size: clamp(1.0625rem, 1.3vw, 1.25rem);
+  font-weight: 700;
+  line-height: 1.45;
+  text-wrap: pretty;
+}
+
+/* Upright: the words on top, him below. */
+@media (orientation: portrait) {
+  .stranded {
+    align-content: start;
+    padding-block-start: max(9dvh, env(safe-area-inset-top));
+  }
+
+  .copy {
+    max-inline-size: none;
+    padding-inline: 1.25rem;
+  }
+
+  .title {
+    font-size: 13vw;
+  }
+
+  .figure {
+    inset-inline: 0;
+    block-size: 56dvh;
+    margin-inline: auto;
+  }
+}

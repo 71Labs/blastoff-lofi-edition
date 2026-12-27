@@ -1,0 +1,535 @@
+/*
+  Trials, fishing and the map: the medal targets, the reel's meter, the catch card and log, and the
+  map's frame and marks. The frame loops write transforms and data attributes only.
+*/
+
+/* ------------------------------------------------------------------ medals */
+
+.medal {
+  display: inline-block;
+  flex: none;
+  inline-size: 0.875rem;
+  block-size: 0.875rem;
+  border-radius: 999px;
+  border: 2px solid color-mix(in oklab, var(--color-surface-scene) 60%, transparent);
+  background: var(--color-text-secondary);
+}
+
+.medal[data-medal="3"] {
+  background: var(--color-story-medal-gold);
+}
+
+.medal[data-medal="2"] {
+  background: var(--color-story-medal-silver);
+}
+
+.medal[data-medal="1"] {
+  background: var(--color-story-medal-bronze);
+}
+
+.medal[data-size="lg"] {
+  inline-size: 2.25rem;
+  block-size: 2.25rem;
+  border-width: 3px;
+  box-shadow: inset 0 0 0 3px color-mix(in oklab, var(--color-text-primary) 35%, transparent);
+}
+
+/* The targets under the clock: the medal still in reach lit, the ones the clock has passed dimmed. */
+.target {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  font-family: var(--font-sans);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  color: var(--color-text-secondary);
+}
+
+.target[data-state="reach"] {
+  color: var(--color-text-primary);
+}
+
+.target[data-state="gone"] {
+  opacity: 0.45;
+  text-decoration: line-through;
+}
+
+.target[data-state="earned"] {
+  color: var(--color-text-primary);
+  font-weight: 800;
+}
+
+/* ------------------------------------------------------------------ the reel's meter */
+
+.reel {
+  position: relative;
+  block-size: 0.875rem;
+  border-radius: 999px;
+  background: var(--color-surface-sunken);
+  box-shadow: inset 0 0 0 2px var(--color-ink);
+  overflow: hidden;
+}
+
+/* The safe band and its top (amber: about to snap). */
+.band {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: calc(var(--min) * 100%);
+  inline-size: calc((var(--max) - var(--min)) * 100%);
+  background: linear-gradient(
+    to right,
+    color-mix(in oklab, var(--color-story-reel-band) 55%, transparent) 0 calc(100% - var(--strain) * 100%),
+    color-mix(in oklab, var(--color-story-reel-strain) 70%, transparent) calc(100% - var(--strain) * 100%) 100%
+  );
+}
+
+.needle {
+  position: absolute;
+  inset-block: -0.1875rem;
+  inset-inline-start: calc(var(--t) * 100%);
+  inline-size: 0.25rem;
+  translate: -50% 0;
+  border-radius: 999px;
+  background: var(--color-story-reel-needle);
+  box-shadow: 0 0 0 1px var(--color-surface-scene);
+}
+
+.reel[data-zone="strain"] .needle {
+  background: var(--color-story-reel-strain);
+}
+
+.reel[data-zone="slack"] .needle {
+  background: var(--color-text-secondary);
+}
+
+.progress {
+  position: relative;
+  block-size: 0.25rem;
+  border-radius: 999px;
+  background: var(--color-surface-sunken);
+  overflow: hidden;
+}
+
+.progress > span {
+  position: absolute;
+  inset: 0;
+  transform-origin: left center;
+  scale: var(--p) 1;
+  background: var(--color-story-reel-needle);
+}
+
+/* The fish's run: a tag that pulses while it pulls. */
+.run {
+  font-family: var(--font-display);
+  font-size: 0.8125rem;
+  font-weight: 800;
+  white-space: nowrap;
+  color: var(--color-story-reel-strain);
+}
+
+.run[data-on="false"] {
+  visibility: hidden;
+}
+
+/* The bite: the hook window draining. */
+.hook {
+  position: relative;
+  block-size: 0.375rem;
+  border-radius: 999px;
+  background: var(--color-surface-sunken);
+  overflow: hidden;
+}
+
+.hook > span {
+  position: absolute;
+  inset: 0;
+  transform-origin: center;
+  scale: var(--h) 1;
+  background: var(--color-story-reel-band);
+}
+
+/* ------------------------------------------------------------------ fish */
+
+.fish {
+  color: var(--color-story-fish-silhouette);
+}
+
+.fish[data-species="lagoon-perch"] {
+  color: var(--color-story-fish-perch);
+}
+
+.fish[data-species="pier-snapper"] {
+  color: var(--color-story-fish-snapper);
+}
+
+.fish[data-species="silver-mackerel"] {
+  color: var(--color-story-fish-mackerel);
+}
+
+.fish[data-species="cave-grouper"] {
+  color: var(--color-story-fish-grouper);
+}
+
+.fish[data-species="lighthouse-eel"] {
+  color: var(--color-story-fish-eel);
+}
+
+.fish[data-species="sunfin-tuna"] {
+  color: var(--color-story-fish-tuna);
+}
+
+.fish[data-caught="false"] {
+  color: var(--color-story-fish-silhouette);
+}
+
+/* ------------------------------------------------------------------ cards */
+
+@media (prefers-reduced-motion: no-preference) {
+  :where([data-motion="full"]) .card {
+    animation: side-card-in 320ms cubic-bezier(0.2, 0.9, 0.3, 1.1) both;
+  }
+
+  :where([data-motion="full"]) .run[data-on="true"] {
+    animation: side-run 520ms ease-in-out infinite alternate;
+  }
+
+  :where([data-motion="full"]) .bite {
+    animation: side-bite 420ms ease-out both;
+  }
+}
+
+@keyframes side-card-in {
+  from {
+    opacity: 0;
+    translate: 0 -8px;
+    scale: 0.97;
+  }
+}
+
+@keyframes side-run {
+  to {
+    opacity: 0.55;
+  }
+}
+
+@keyframes side-bite {
+  from {
+    scale: 1.25;
+  }
+}
+
+/* ------------------------------------------------------------------ the map */
+
+.mapFrame {
+  position: relative;
+  overflow: hidden;
+  border: 3px solid var(--color-ink);
+  background: var(--color-story-map-sea);
+  isolation: isolate;
+}
+
+.mapLayer {
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline-start: 0;
+  transform-origin: 0 0;
+  will-change: transform;
+}
+
+.mapImage {
+  position: absolute;
+  inset: 0;
+  inline-size: 100%;
+  block-size: 100%;
+  user-select: none;
+  -webkit-user-drag: none;
+  pointer-events: none;
+}
+
+.mark {
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline-start: 0;
+  translate: -50% -50%;
+  pointer-events: none;
+}
+
+/* The minimap's marks keep upright while the map turns under them. */
+.upright {
+  rotate: var(--upright, 0deg);
+}
+
+.you {
+  position: absolute;
+  inset-block-start: 50%;
+  inset-inline-start: 50%;
+  translate: -50% -50%;
+  color: var(--color-story-objective);
+  filter: drop-shadow(0 1px 1px var(--color-surface-scene));
+}
+
+.mark[data-kind="objective"] .glyph {
+  inline-size: 0.875rem;
+  block-size: 0.875rem;
+  rotate: 45deg;
+  border: 2px solid var(--color-text-primary);
+  background: var(--color-story-objective);
+}
+
+.mark[data-kind="beacon"] .glyph {
+  inline-size: 0.75rem;
+  block-size: 0.75rem;
+  rotate: 45deg;
+  border: 2px solid var(--color-surface-scene);
+  background: var(--color-text-secondary);
+}
+
+.mark[data-kind="beacon"][data-lit="true"] .glyph {
+  background: var(--color-story-beacon);
+}
+
+.mark[data-kind="crew"] .glyph {
+  inline-size: 0.625rem;
+  block-size: 0.625rem;
+  border-radius: 999px;
+  border: 2px solid var(--color-surface-scene);
+  background: var(--color-story-map-crew);
+}
+
+.mark[data-kind="trial"] .glyph {
+  inline-size: 0.75rem;
+  block-size: 0.75rem;
+  border-radius: 999px;
+  border: 3px solid var(--color-story-map-trial);
+  background: var(--color-surface-scene);
+}
+
+.mark[data-kind="shoal"] .glyph {
+  inline-size: 0.75rem;
+  block-size: 0.5rem;
+  border-radius: 999px 999px 999px 999px / 999px 999px 999px 999px;
+  border: 2px solid var(--color-surface-scene);
+  background: var(--color-story-map-shoal);
+}
+
+.mark[data-kind="camp"] .glyph {
+  inline-size: 0.6875rem;
+  block-size: 0.6875rem;
+  border: 2px solid var(--color-surface-scene);
+  background: var(--color-story-map-camp);
+  clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%);
+}
+
+.mark[data-kind="camp"][data-done="true"] .glyph,
+.mark[data-kind="boss"][data-done="true"] .glyph {
+  background: var(--color-story-map-cleared);
+}
+
+/* An outpost: a pennant on its pole, coral while held, grey once cleared, yellow with its crew flag up. */
+.mark[data-kind="outpost"] .glyph {
+  inline-size: 0.8125rem;
+  block-size: 0.875rem;
+  background: var(--color-story-map-camp);
+  clip-path: polygon(6% 0, 100% 24%, 30% 50%, 30% 100%, 6% 100%);
+}
+
+/* Its dark edge (a filter on the clipped glyph itself would be clipped away). */
+.mark[data-kind="outpost"] {
+  filter: drop-shadow(0 0 1px var(--color-surface-scene)) drop-shadow(0 0 1px var(--color-surface-scene));
+}
+
+.mark[data-kind="outpost"][data-stage="cleared"] .glyph {
+  background: var(--color-story-map-cleared);
+}
+
+.mark[data-kind="outpost"][data-stage="raised"] .glyph {
+  background: var(--color-story-map-flag);
+}
+
+/* A secret's way in, once found: a cave mouth. */
+.mark[data-kind="secret"] .glyph {
+  inline-size: 0.75rem;
+  block-size: 0.6875rem;
+  border-radius: 999px 999px 2px 2px;
+  border: 2px solid var(--color-surface-scene);
+  background: var(--color-story-map-secret);
+}
+
+.mark[data-kind="boss"] .glyph {
+  inline-size: 0.875rem;
+  block-size: 0.875rem;
+  border: 2px solid var(--color-surface-scene);
+  background: var(--color-story-map-camp);
+  clip-path: polygon(50% 0, 61% 35%, 98% 35%, 68% 57%, 79% 91%, 50% 70%, 21% 91%, 32% 57%, 2% 35%, 39% 35%);
+}
+
+.mark[data-kind="cache"] .glyph {
+  inline-size: 0.5rem;
+  block-size: 0.5rem;
+  border-radius: 2px;
+  border: 1.5px solid var(--color-surface-scene);
+  background: var(--color-story-map-cache);
+}
+
+.mark[data-kind="fragment"] .glyph {
+  inline-size: 0.5rem;
+  block-size: 0.5rem;
+  rotate: 45deg;
+  border: 1.5px solid var(--color-surface-scene);
+  background: var(--color-story-map-fragment);
+}
+
+.mark[data-kind="car"] .glyph {
+  inline-size: 0.625rem;
+  block-size: 0.875rem;
+  border-radius: 3px;
+  border: 2px solid var(--color-surface-scene);
+  background: var(--color-story-map-car);
+}
+
+/* The full map's beacons are buttons (fast travel): a hit area round the mark. */
+.travel {
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline-start: 0;
+  translate: -50% -50%;
+  display: grid;
+  place-items: center;
+  min-inline-size: 2.75rem;
+  min-block-size: 2.75rem;
+  border-radius: 999px;
+  background: transparent;
+  cursor: pointer;
+  pointer-events: auto;
+}
+
+.travel:focus-visible {
+  outline: 2px solid var(--color-focus-ring);
+  outline-offset: 0;
+}
+
+@media (hover: hover) {
+  .travel:hover .glyph {
+    scale: 1.25;
+  }
+}
+
+.travel[aria-pressed="true"] .glyph {
+  box-shadow: 0 0 0 3px var(--color-text-primary);
+}
+
+.label {
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline-start: 0;
+  translate: -50% -50%;
+  font-family: var(--font-display);
+  font-size: 0.8125rem;
+  font-weight: 800;
+  white-space: nowrap;
+  color: var(--color-text-primary);
+  text-shadow:
+    0 0 3px var(--color-surface-scene),
+    0 1px 2px var(--color-surface-scene);
+  pointer-events: none;
+}
+
+.legendSwatch {
+  display: inline-grid;
+  place-items: center;
+  inline-size: 1rem;
+  block-size: 1rem;
+}
+
+/* The minimap's north: an N riding the rim as the map turns. */
+.north {
+  position: absolute;
+  inset-block-start: 50%;
+  inset-inline-start: 50%;
+  font-family: var(--font-display);
+  font-size: 0.6875rem;
+  font-weight: 800;
+  line-height: 1;
+  color: var(--color-text-primary);
+  text-shadow: 0 0 3px var(--color-surface-scene);
+  pointer-events: none;
+}
+
+.legendMark {
+  position: static;
+  translate: none;
+}
+
+/* ------------------------------------------------------------------ the full map */
+
+.mapDialog {
+  max-inline-size: none;
+  max-block-size: none;
+  inline-size: 100%;
+  block-size: 100%;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--color-text-primary);
+}
+
+.mapDialog::backdrop {
+  background: var(--color-scrim);
+}
+
+/* The map's window (square, as tall as the screen allows) and the side panel beside it. */
+.fullMap {
+  grid-template-columns: auto minmax(16rem, 19rem);
+  align-items: start;
+  padding: 0.75rem;
+  background: var(--color-surface-panel);
+  border: 3px solid var(--color-ink);
+  border-radius: 1.5rem;
+  max-inline-size: calc(100vw - 1.5rem);
+}
+
+.mapWindow {
+  container-type: size;
+  border-radius: 0.875rem;
+  inline-size: min(calc(100dvh - 3rem), calc(100vw - 22rem));
+  block-size: min(calc(100dvh - 3rem), calc(100vw - 22rem));
+  cursor: grab;
+}
+
+.mapWindow:active {
+  cursor: grabbing;
+}
+
+.mapSide {
+  max-block-size: calc(100dvh - 3rem);
+  padding: 0.75rem;
+  overflow-y: auto;
+}
+
+.travelCard {
+  padding: 0.75rem;
+  border: 2.5px solid var(--color-ink);
+  border-radius: 1rem;
+  background: var(--color-surface-raised);
+}
+
+@media (max-width: 47.99rem), (max-height: 30rem) {
+  .fullMap {
+    grid-template-columns: auto minmax(12rem, 15rem);
+    gap: 0.5rem;
+    padding: 0.5rem;
+  }
+
+  .mapWindow {
+    inline-size: min(calc(100dvh - 2rem), calc(100vw - 17.5rem));
+    block-size: min(calc(100dvh - 2rem), calc(100vw - 17.5rem));
+  }
+
+  .mapSide {
+    max-block-size: calc(100dvh - 2rem);
+    padding: 0.375rem;
+  }
+}
