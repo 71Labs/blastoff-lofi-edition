@@ -1,26 +1,114 @@
-# Lofi Chronicles
-
 <p align="center"><img src="docs/hero.jpg" alt="Lofi, a white-furred yeti with a blue face, plants a yellow flag on a block of ice while his crew cheers"></p>
 
-**Play it now: [playblastoff.fun](https://www.playblastoff.fun)**
+# Lofi Chronicles
 
-A browser game about Lofi the Yeti. He has thawed out of the ice after ten thousand years, and the
-foes who were frozen with him have woken up too. It is made by fans and is not an official Lofi game.
+**Ten thousand years in the ice, and he's finally awake.**
 
-There are two ways to play, both on a computer or a phone, with nothing to install and no account:
+Lofi Chronicles is a browser game about [Lofi the Yeti](https://lofitheyeti.com), made by fans. It has
+quick 3v3 battles on a frozen lake, and an open island about a kilometre across with a story to follow,
+cars to take and two very large bosses. It runs on a computer or a phone, with nothing to install and
+no account.
 
-- **3v3.** You and two crewmates against a rival crew the computer runs. Carry fuel cells home and
-  stand at your own rocket to load them. First to 20 wins; if nobody gets there in ninety seconds,
-  the fuller rocket does. You can fly, pull loose fuel to you, freeze rivals, and give your
-  crewmates orders. There are 15 yetis in six roles, and four rival crews from easy to hard.
-- **The island.** An open world about a kilometre across: eight places, cars and boats to take,
-  things to climb, beacons to light, camps and outposts to clear, fish to catch, four trials against
-  the clock, and two bosses, Frosttusk and the Frostwarden. Your progress is saved in the browser.
+**[Play it now at playblastoff.fun](https://www.playblastoff.fun)**
+
+[The story](#the-story) · [3v3 battles](#3v3-battles) · [The island](#the-island) ·
+[Phones and controllers](#phones-and-controllers) · [Run it](#run-it) · [Controls](#controls) ·
+[How it is built](#how-it-is-built) · [Tests](#tests) · [Credits](#credits)
+
+More detail: [the 3v3's rules](docs/BATTLES.md) · [a guide to the island](docs/ISLAND.md) ·
+[how the code works](docs/ARCHITECTURE.md)
+
+## The story
+
+Lofi fell asleep in the Himalayas and the ice closed over him. Ten thousand winters later it cracks
+open, and he wakes up on an island he doesn't know. The beacon is dark. His family is scattered from
+the cove to the lighthouse. And the ice let other things go too.
+
+Find the others, light the beacons, and work out what the last signal was trying to say.
+
+![The front page, with Lofi and his crew in the snow](docs/home.jpg)
+
+## 3v3 battles
+
+Two crews of three, one frozen lake and not enough fuel. A match takes about two minutes.
+
+![Picking a crew of three from fifteen yetis](docs/crew.jpg)
+
+**Pick your crew.** There are 15 yetis in six roles, and each has a perk with a catch. Drift is faster
+with a cell in hand but slower without. Echo shields from furthest away, but less often. Then choose
+who to face: the Snow Pups (easy), Icewall or Avalanche (medium), or Frostbite (hard).
+
+![A battle on the frozen lake](docs/battle.jpg)
+
+**Fill your rocket.** Grab fuel cells, carry up to three, and stand at your own rocket for a second to
+load each one. A full pack slows you down, and a hit knocks fuel loose. First to 20 wins. If nobody
+gets there in 90 seconds, the fuller rocket does, and a tie goes to 20 seconds of overtime.
+
+![Lofi flying over the lake](docs/fly.jpg)
+
+**Use what you've got.** You run one yeti. Your two crewmates play themselves and follow your orders:
+rush, regroup or defend. You also carry three abilities: Fly, Magnet and Freeze.
+
+![The results, with every yeti's numbers](docs/results.jpg)
+
+**See how it went.** The results show the fuel each yeti banked and grabbed, the hits they landed and
+what they dropped.
+
+Every rule and every yeti's perk is in [docs/BATTLES.md](docs/BATTLES.md).
+
+## The island
+
+One open world, about a kilometre across, with no loading once you're in.
+
+![The island from the air](docs/island.jpg)
+
+**Follow the story, or don't.** Eight main quests lead from Thaw Cove, where the ice let Lofi go, to a
+rocket that never left the ground. There are eight side quests, and nothing makes you hurry.
+
+![Talking to Drift on the pier](docs/talk.jpg)
+
+**Find the family.** Drift, Juniper, Pema, Boulder, Momo, Flint, Nima and Tashi each know a piece of
+what happened. You talk to them, choose what to say, and the journal keeps track.
 
 | | |
 | --- | --- |
-| ![Two crews of yetis racing for fuel on a frozen lake](docs/battle.jpg) | ![An orange car on a snowy road](docs/drive.jpg) |
-| ![Lofi fighting on the island](docs/fight.jpg) | ![Frosttusk, one of the two bosses](docs/frosttusk.jpg) |
+| ![An orange sports car on the coast road](docs/drive.jpg) | ![Lofi steering a boat](docs/boat.jpg) |
+| **Take any car.** Sports, muscle, SUV, pickup or a six-wheel truck. If it's parked, it's yours. | **Go out on the water.** Boats wait at the cove and by the sea caves, and there are six kinds of fish. |
+| ![Lofi riding a zip line](docs/zip.jpg) | ![The island's map](docs/map.jpg) |
+| **Climb to the top.** Ladders, ledges, jump pads and nine zip lines. The longest are off Signal Hill. | **Light the beacons.** There are six. Rest at one, then travel back to it from the map. |
+
+**Fight what woke up.** Watch for the wind-up, dodge, and hit back while they recover.
+
+| | |
+| --- | --- |
+| ![Lofi fighting an ice golem](docs/fight.jpg) | ![A frost wisp in the air](docs/wisp.jpg) |
+| **Ice golem.** Holds still before it swings. | **Frost wisp.** Fires at where you're standing, then dips to recharge. |
+| ![A Bulwark behind its wall of ice](docs/bulwark.jpg) | ![Upgrades at the workbench](docs/workbench.jpg) |
+| **Bulwark.** All ice at the front. Break its guard with a heavy strike, or get behind it. | **The workbench.** Scrap pays for a stronger staff, a better flask, more stamina and a quicker rally. |
+
+**Two bosses.**
+
+| | |
+| --- | --- |
+| ![Frosttusk, a mammoth made of ice](docs/frosttusk.jpg) | ![The Frostwarden, a crowned giant of ice](docs/frostwarden.jpg) |
+| **Frosttusk** has taken over the Container Yard. | **The Frostwarden** stands between you and the rocket. |
+
+![The journal: quests, lore and how much of the island you've found](docs/journal.jpg)
+
+**There's a lot to find:** 24 pieces of a broken signal, 8 of Momo's hidden tins, 5 golem outposts, 4
+trials against the clock and 11 looks for your staff. Your island is saved in the browser as you play.
+
+Places, quests, people, vehicles, foes, trials and fish are all in [docs/ISLAND.md](docs/ISLAND.md).
+
+## Phones and controllers
+
+| | |
+| --- | --- |
+| ![The island on a phone](docs/phone-island.jpg) | ![A 3v3 on a phone](docs/phone-battle.jpg) |
+
+Hold the phone sideways and play with two thumbs. The game checks what the device can draw and picks
+low, medium or high graphics; you can change it in the pause menu. PlayStation, Xbox and Switch
+controllers work too, with rumble where the browser allows it.
 
 ## Run it
 
@@ -52,9 +140,6 @@ production version.
 | 1 2 3 | | Rush, regroup, defend |
 | Esc | Pause | Pause |
 
-On a phone, hold it sideways and play with two thumbs. PlayStation, Xbox and Switch controllers work
-too, with rumble where the browser allows it.
-
 ## How it is built
 
 - **The engine** (`packages/game-core`) is plain TypeScript with no graphics in it. Positions are
@@ -72,6 +157,8 @@ too, with rumble where the browser allows it.
   scenes in a real browser and records the canvas; `publish.py` cuts them into loops.
 - **The map and the arena's textures** are painted by code too, in `scripts/map` and `scripts/arena`.
 
+There is a longer tour in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
+
 The yeti, clip, map and texture scripts are only needed to change the art: what they make is in the
 repo. They use Python 3 with NumPy and Pillow, Blender, FFmpeg, and Chrome through Playwright.
 
@@ -87,6 +174,7 @@ apps/web/src/game
 packages/game-core/src    the 3v3's engine
   open-world              the engine for walking and driving round a large world
   campaign                the island itself: terrain, foes, bosses, quests, saves
+docs                      the guides and pictures
 scripts                   how the yetis, clips, map and textures are made
 ```
 
@@ -97,7 +185,7 @@ pnpm test         # the engine's tests, then the game's
 pnpm typecheck
 ```
 
-They need no browser. CI runs both, and a production build, on every push.
+They need no browser. `.github/workflows/ci.yml` runs both, and a production build, on every push.
 
 ## Credits
 
