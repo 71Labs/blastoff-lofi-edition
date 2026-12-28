@@ -4,7 +4,7 @@
  * them; under them both crews' numbers and what to do next.
  */
 import Image from "next/image";
-import { useId, type CSSProperties } from "react";
+import { useId } from "react";
 import { RULES } from "@lofi/game-core";
 import type { AgentStats, BattleResult, SlotIndex, TeamId } from "@/game/contracts";
 import { getCharacter } from "@/game/data/roster";
@@ -16,6 +16,7 @@ import { Portrait } from "../components/Portrait";
 import { Snow } from "../components/Snow";
 import { characterAt, outcomeSummary, teamStats } from "../debrief";
 import { useFocusOnMount } from "../use-motion";
+import { Confetti } from "./Confetti";
 import styles from "./results.module.css";
 
 const COLUMNS: { label: string; of: (row: AgentStats) => number }[] = [
@@ -92,23 +93,6 @@ function Score({ side, name, score }: { side: "home" | "away"; name: string; sco
       <span className={styles.number}>{score}</span>
       <Bar value={score / RULES.fuelToWin} className={styles.rocket} />
     </p>
-  );
-}
-
-const PIECES = Array.from({ length: 28 }, (_, i) => ({
-  "--x": `${(i * 61.8) % 100}%`,
-  "--wait": `${-((i * 0.37) % 4.6)}s`,
-  "--last": `${3.6 + ((i * 7) % 10) / 5}s`,
-  "--drift": `${((i * 29) % 90) - 45}px`,
-}));
-
-function Confetti() {
-  return (
-    <div aria-hidden="true" className={styles.confetti}>
-      {PIECES.map((style, i) => (
-        <span key={i} style={style as CSSProperties} />
-      ))}
-    </div>
   );
 }
 

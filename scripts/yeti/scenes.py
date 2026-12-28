@@ -1,9 +1,10 @@
 """
 The home page's pictures: the crew in a rendered Himalaya, by Cycles. Everything in them is made here.
 
-    blender -b --factory-startup -P scripts/yeti/scenes.py -- <hero|hero-tall|world|battle|thaw|thaw-ice> [...] [--scale 1] [--samples 128] [--strands 1] [--out DIR]
+    blender -b --factory-startup -P scripts/yeti/scenes.py -- <hero|hero-tall|world|battle|royale|thaw|thaw-ice> [...] [--scale 1] [--samples 128] [--strands 1] [--out DIR]
 """
 import argparse
+import json
 import sys
 import time
 from pathlib import Path
@@ -620,6 +621,93 @@ def battle(crew, density):
     return (0.0, 1.15, 7.7), (0, 1.32, 0), 43, (0, 1.4, 0.4)
 
 
+def blaster(name, at, way, up=(0, 1, 0), size=1.0):
+    """One of the snow guns (scripts/guns), its foregrip-to-stock middle at `at`, pointing along `way`."""
+    src = Path(__file__).resolve().parents[2] / "apps/web/public/models/guns.glb"
+    folder = Path(GUNS) if GUNS else None
+    before = set(bpy.data.objects)
+    bpy.ops.import_scene.gltf(filepath=str(folder / f"{name}.glb" if folder else src))
+    new = [o for o in bpy.data.objects if o not in before]
+    if folder:
+        spots = json.loads((folder / f"{name}.json").read_text())
+        m, tree, shader = R.material(f"{name} blaster")
+        def picture(what, colour=False):
+            t = tree.nodes.new("ShaderNodeTexImage")
+            t.image = bpy.data.images.load(str(folder / f"{name}-{what}.png"))
+            if not colour:
+                t.image.colorspace_settings.name = "Non-Color"
+            return t.outputs["Color"]
+        tree.links.new(picture("colour", True), shader.inputs["Base Color"])
+        tree.links.new(picture("roughness"), shader.inputs["Roughness"])
+        tree.links.new(picture("metal"), shader.inputs["Metallic"])
+        bump = tree.nodes.new("ShaderNodeNormalMap")
+        tree.links.new(picture("normal"), bump.inputs["Color"])
+        tree.links.new(bump.outputs["Normal"], shader.inputs["Normal"])
+    z = S.unit(np.array(way, float))
+    x = S.unit(np.cross(np.array(up, float), z))
+    y = np.cross(z, x)
+    game = lambda v: Vector((v[0], -v[2], v[1]))
+    # The gun's own axes (x across, y up, z to the muzzle), where Blender's importer put them, to the world's.
+    turn = Matrix((game(x), game(z) * -1, game(y))).transposed().to_4x4()
+    place = Matrix.Translation(game(at)) @ turn @ Matrix.Scale(size, 4) @ Matrix.Translation(-game((0, 0.15, 0)))
+    for o in new:
+        # Its lighter copies, for far away in the game.
+        if o.type != "MESH" or any(far in o.name for far in ("mid", "far")):
+            bpy.data.objects.remove(o)
+            continue
+        part = o.name.split(".")[0].split("-")[-1]
+        seat = game(spots[f"{part}Seat"]) if folder and part in ("mag", "bolt") and o.matrix_world.translation.length < 1e-4 else Vector((0, 0, 0))
+        o.matrix_world = place @ Matrix.Translation(seat) @ o.matrix_world
+        if folder:
+            o.data.materials.clear()
+            o.data.materials.append(m)
+
+
+def round_of_snow(at, way, r=0.055, seed=0):
+    """A round in the air: the ball, and the powder it leaves behind it."""
+    snowball(at, r, seed, 0.3)
+    way, rng = S.unit(np.array(way, float)), np.random.default_rng(seed + 50)
+    for i in range(16):
+        back = rng.random() ** 1.3 * 0.75
+        snowball(np.array(at) - way * (back + r) + rng.normal(0, 0.012 + back * 0.05, 3), r * rng.uniform(0.1, 0.32) * (1.1 - back), seed * 20 + i, 0.4)
+
+
+def royale(crew, density):
+    """The Royale: Lofi with a rifle at his shoulder, two more behind him, and a rival under fire."""
+    ground = lambda x, z: 0.04 * (fbm(x * 1.3, z * 1.3, 4, 13) - 0.5) + 0.5 * (fbm(x / 5, z / 5, 3, 5) - 0.4) * S.smooth(-4, -9, z) + 0.1 * np.maximum(-z - 9, 0) + 0.05 * np.maximum(np.abs(x) - 5, 0)
+    at = lambda x, z: float(ground(np.array(float(x)), np.array(float(z))))
+    land(ground)
+    mountains([(-46, -80, 18, 24), (-18, -86, 24, 24), (8, -84, 17, 20), (30, -84, 24, 24), (58, -92, 20, 26)], 11)
+    trees = [pine_parts(1), pine_parts(2)]
+    for i, (x, z, h) in enumerate([(-6.6, -6.5, 4.5), (-4.6, -9.5, 4.2), (-9.2, -10, 5.2), (6.4, -7.5, 4.6), (4.6, -11, 4.2), (9.0, -10, 5.2), (-2.0, -13, 4), (7.6, -14, 5), (-6.0, -15, 5)]):
+        plant(trees[i % 2], (x, at(x, z) - 0.05, z), h, i * 1.7)
+    blue = ice()
+    for i, (x, z, w, h) in enumerate([(2.75, -0.9, 1.0, 0.62), (3.6, -1.2, 0.9, 0.95), (-3.4, 0.3, 0.8, 0.5), (-4.2, -0.6, 1.0, 0.9)]):
+        capped((x, at(x, z) + h * 0.6, z), (w, h * 1.5, w * 0.8), blue, 80 + i, 6)
+    rocket((0.9, at(0.9, -14), -14), 7.0, "#ff6b5b", turn=0.2)
+    aim = {"r_elbow": (-0.4, 0.06, 0.12), "r_hand": (-0.2, 0.18, 0.3), "l_elbow": (0.27, 0.06, 0.36), "l_hand": (0.03, 0.2, 0.62), "l_knee": (0.16, -0.5, 0.17), "l_foot": (0.18, -0.86, 0.22), "l_toe": (0.23, -0.94, 0.41), "r_knee": (-0.17, -0.52, -0.03), "r_foot": (-0.2, -0.88, -0.2), "r_toe": (-0.26, -0.95, -0.02)}
+    hold = {"r": ((0.25, 0.5, 0.8), (-0.9, 0.1, 0.3), 0.6), "l": ((-0.2, 0.75, 0.6), (0.2, -0.8, 0.5), 0.6)}
+    armed = lambda who, x, z, turn, gun, **more: (stand(crew, who, (x, at(x, z) - 0.02, z), turn, density * 0.9, pose=aim, held=hold, **more), blaster(gun, np.array((x, at(x, z) - 0.02 + FEET, z)) + spin((-0.1, 0.25, 0.46), turn), spin((0.1, 0.02, 1), turn), size=1.75))
+    armed("lofi", -0.95, 0.9, 0.62, "assault", tilt=(0, 0.1, 0.05))
+    armed("juniper", -2.5, -0.8, 0.7, "shotgun", tilt=(0, 0.05, 0.04), sleepy=0.5)
+    armed("howl", 2.35, -2.0, -0.75, "smg", tilt=(0, -0.05, -0.05), sleepy=0.5)
+    # Coming in to land, arms out.
+    fall = {"l_elbow": (0.5, 0.3, 0.0), "l_hand": (0.78, 0.46, 0.06), "r_elbow": (-0.5, 0.3, 0.0), "r_hand": (-0.78, 0.46, 0.06), "l_knee": (0.24, -0.42, 0.14), "l_foot": (0.32, -0.7, -0.12), "l_toe": (0.36, -0.84, 0.04), "r_knee": (-0.24, -0.42, 0.14), "r_foot": (-0.32, -0.7, -0.12), "r_toe": (-0.36, -0.84, 0.04)}
+    stand(crew, "tashi", (3.1, 2.15, -4.2), -0.5, density * 0.7, pose=fall, tilt=(0.1, -0.1, 0.05), sleepy=0.5)
+    for i, (p, w) in enumerate([((0.35, 1.36, 1.35), (0.8, 0.04, 0.6)), ((1.15, 1.42, 1.0), (0.85, 0.05, 0.4)), ((0.75, 1.5, -1.0), (-0.8, -0.03, 0.55)), ((-0.9, 1.6, -0.6), (0.8, 0.04, 0.5))]):
+        round_of_snow(p, w, 0.06, i)
+    crumbs(ground, [(-0.2, 2.0, 7), (1.6, 1.4, 6), (0.6, 0.4, 6), (-2.2, 1.3, 5), (2.6, 0.6, 5)], 2)
+    flakes(220, (-5, 0, -6), (5, 4, 3))
+    sun((-0.7, 0.9, 0.9), 3.5)
+    R.lamp("rim", (0, 3.6, -3.4), (0, 1.2, 0), 2.2, 330, "#d8ecff")
+    return (0.15, 1.25, 7.9), (0.15, 1.42, 0), 42, (-0.7, 1.5, 1.0)
+
+
+def spin(v, turn):
+    c, s = np.cos(turn), np.sin(turn)
+    return np.array((v[0] * c + v[2] * s, v[1], -v[0] * s + v[2] * c))
+
+
 def thaw(crew, density, frozen):
     """The loading screen's pair: Lofi asleep in the ice, mid-wave, and the same Lofi awake with it gone. Nothing else moves."""
     ground = lambda x, z: 0.5 * (fbm(x / 6, z / 6, 4, 5) - 0.5) + 0.05 * (fbm(x * 1.4, z * 1.4, 4, 13) - 0.5) - 0.05 * np.maximum(-z - 3, 0) + 0.45 * S.smooth(2.2, 5, np.abs(x)) * S.smooth(1, -5, z)
@@ -674,7 +762,8 @@ def stage(crew, density):
 DAY, EYE = (-0.75, 0.85, 0.85), (0.0, 1.15, 8.2)
 
 WIDE = (3840, 2160)
-PICTURES = {"hero": (hero, WIDE), "hero-tall": (lambda c, d: hero(c, d, True), (1620, 2430)), "world": (world, WIDE), "battle": (battle, WIDE), "stage": (stage, WIDE), "thaw": (lambda c, d: thaw(c, d, False), WIDE), "thaw-ice": (lambda c, d: thaw(c, d, True), WIDE)}
+GUNS = ""  # scripts/guns/build.py's own folder, for its full-size textures; "" uses the packed guns the game loads
+PICTURES = {"hero": (hero, WIDE), "hero-tall": (lambda c, d: hero(c, d, True), (1620, 2430)), "world": (world, WIDE), "battle": (battle, WIDE), "royale": (royale, WIDE), "stage": (stage, WIDE), "thaw": (lambda c, d: thaw(c, d, False), WIDE), "thaw-ice": (lambda c, d: thaw(c, d, True), WIDE)}
 
 
 def main():
@@ -686,9 +775,11 @@ def main():
     a.add_argument("--strands", type=float, default=1.4)
     a.add_argument("--stop", type=float, default=5.0, help="the lens: higher keeps more of the picture sharp")
     a.add_argument("--crop", default="", help="x0,y0,x1,y1 (0..1, from the bottom left): just that part, to try settings")
+    a.add_argument("--guns", default="", help="build.py's folder of guns, for the royale picture")
     a.add_argument("--out", default="/tmp")
+    global GUNS
     a = a.parse_args(sys.argv[sys.argv.index("--") + 1 :])
-    R.FINE = a.fine
+    R.FINE, GUNS = a.fine, a.guns
     crew = R.looks()
     for name in a.pictures:
         make, size = PICTURES[name]

@@ -99,7 +99,7 @@ const DEPOSIT_PITCH_SCORE = 20;
 const STING_DELAY = 0.45;
 
 /** The hit confirm lands just after the shot, so the pair reads as "fire, then hit". */
-const SHOT_CONFIRM_DELAY = 0.035;
+export const SHOT_CONFIRM_DELAY = 0.035;
 /** A miss fires a little lower and quieter than a shot that lands. */
 const MISS_PITCH = semitones(-1.5);
 const MISS_VOLUME = 0.85;

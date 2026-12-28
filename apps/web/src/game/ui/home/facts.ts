@@ -55,6 +55,12 @@ export const ORDERS: readonly { icon: IconName; name: string; line: string }[] =
   { icon: "cmd-defend", name: "Defend", line: "Your guards go after rivals who are carrying." },
 ];
 
+export const ROYALE = [
+  { icon: "fly", name: "Pick your landing", line: "Tap the map before the drop, then steer on the way down." },
+  { icon: "gun", name: "Find a better gun", line: "Everyone lands with a Popper. Four more kinds are lying around, and you can carry three." },
+  { icon: "freeze", name: "Stay out of the blizzard", line: "It closes in all match. Get inside the white circle, on foot or in a car." },
+] as const;
+
 export const LEVELS = { easy: "Easy", normal: "Medium", hard: "Hard" } as const;
 
 /** Who woke up with him: the big two, then the ones you meet every day. */
@@ -101,6 +107,24 @@ export const CONTROLS: readonly { mode: string; keys: readonly [keys: readonly s
       [["Esc"], "Pause"],
     ],
   },
+  {
+    mode: "In the Royale",
+    keys: [
+      [["W", "A", "S", "D"], "Move or drive"],
+      [["Shift"], "Sprint"],
+      [["Space"], "Jump"],
+      [["Click"], "Shoot"],
+      [["Right click"], "Aim"],
+      [["E"], "Take a gun, get in or out"],
+      [["R"], "Reload"],
+      [["1", "2", "3"], "Switch gun"],
+      [["F"], "Fly"],
+      [["C"], "Magnet"],
+      [["Q"], "Freeze"],
+      [["M"], "Open the map"],
+      [["Esc"], "Pause"],
+    ],
+  },
 ];
 
 export const QUESTIONS: readonly { ask: string; answer: string }[] = [
@@ -108,7 +132,7 @@ export const QUESTIONS: readonly { ask: string; answer: string }[] = [
   { ask: "Will it run on my phone?", answer: "Yes. Hold it sideways and play with two thumbs. The game picks graphics that suit your phone, and you can change them in the pause menu." },
   { ask: "Do I need a wallet or an account?", answer: "No. Pick a mode and you’re in." },
   { ask: "Can I use a controller?", answer: "Yes. PlayStation, Xbox and Switch controllers all work, with rumble where the browser allows it. Connect one and press a button." },
-  { ask: "Is my island saved?", answer: "Yes, as you play, on the device and browser you’re using." },
+  { ask: "Is my island saved?", answer: "Yes, as you play, on the device you’re using. Sign in and it follows you to your other ones." },
   { ask: "Who do I play against in a 3v3?", answer: "Four rival crews the computer runs, from the Snow Pups to Frostbite. Your two crewmates play themselves and follow your orders." },
   { ask: "Is this an official Lofi game?", answer: "No. Fans made it, because they wanted to know what he did next." },
 ];

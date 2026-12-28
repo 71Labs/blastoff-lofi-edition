@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useLayoutEffect, useMemo, useState } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { useFrame, useThree } from "@react-three/fiber";
 import type { QualityTier } from "../contracts";
 import { FrameBudget, gameplayDpr, graphicsEase, pixelBudgetFor } from "../session/graphics-budget";
@@ -39,6 +39,9 @@ export function GameplayPixelBudget({
   const height = useThree((s) => s.size.height);
   const setDpr = useThree((s) => s.setDpr);
   const currentDpr = useThree((s) => s.viewport.dpr);
+  const get = useThree((s) => s.get);
+  /** Something has been drawn: a change of size from here on would show as a blank. */
+  const drawn = useRef(false);
   const budget = useMemo(() => new FrameBudget(1 / targetFps, easing), [targetFps, easing]);
   const [scale, setScale] = useState(1);
   // A new pace (the cap switched): the new budget starts from full resolution.
@@ -50,6 +53,7 @@ export function GameplayPixelBudget({
     };
   }, [budget]);
   useFrame((_, delta) => {
+    drawn.current = true;
     if (!measuring) return;
     const next = budget.push(delta);
     if (next !== null) setScale(next);
@@ -58,7 +62,13 @@ export function GameplayPixelBudget({
   useLayoutEffect(() => {
     const full = gameplayDpr(width, height, window.devicePixelRatio, maxDpr, recovering, pixelBudget ?? pixelBudgetFor(tier));
     const next = Math.max(Math.min(full, MIN_FRAME_DPR), full * scale);
-    if (Math.abs(currentDpr - next) > 0.001) setDpr(next);
-  }, [width, height, maxDpr, tier, recovering, setDpr, currentDpr, scale, pixelBudget]);
+    if (Math.abs(currentDpr - next) <= 0.001) return;
+    setDpr(next);
+    // Resizing clears the canvas, and this can run after the frame was drawn: draw it again at the
+    // new size now, or the world blinks out for a frame.
+    if (!drawn.current) return;
+    const { gl, scene, camera } = get();
+    gl.render(scene, camera);
+  }, [width, height, maxDpr, tier, recovering, setDpr, currentDpr, scale, pixelBudget, get]);
   return null;
 }

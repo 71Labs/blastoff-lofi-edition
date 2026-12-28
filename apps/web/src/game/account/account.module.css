@@ -1,0 +1,181 @@
+/* The account button (the front page's corner) and its sheet. Colours come from app/globals.css. */
+
+.button {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 0.375rem;
+  min-block-size: 2.75rem;
+  max-inline-size: 13rem;
+  padding-inline: 1.125rem;
+  border: 2.5px solid var(--color-ink);
+  border-radius: 999px;
+  background-color: var(--color-surface-control);
+  color: var(--color-text-primary);
+  font-weight: 800;
+  white-space: nowrap;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.button:active {
+  scale: 0.96;
+}
+
+.button:focus-visible,
+.input:focus-visible {
+  outline: 3px solid var(--color-focus-ring);
+  outline-offset: 3px;
+}
+
+.buttonName {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.ways {
+  display: grid;
+  gap: 1.5rem;
+  margin-block-start: 1.5rem;
+  outline: none;
+}
+
+.way {
+  display: grid;
+  gap: 0.75rem;
+}
+
+.pair {
+  display: grid;
+  gap: 0.75rem;
+}
+
+.note {
+  margin: 0;
+  max-inline-size: 60ch;
+  color: var(--color-text-secondary);
+  font-size: 0.9375rem;
+  line-height: 1.45;
+  text-wrap: pretty;
+}
+
+.status,
+.error,
+.saved {
+  margin: 0;
+  font-weight: 700;
+  line-height: 1.4;
+}
+
+.status:empty,
+.error:empty,
+.saved:empty {
+  display: none;
+}
+
+.status {
+  color: var(--color-text-secondary);
+}
+
+.error {
+  color: var(--color-status-danger);
+}
+
+.sheetError {
+  margin-block-start: 1rem;
+}
+
+.saved {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  color: var(--color-text-secondary);
+}
+
+.saved[data-state="saved"] {
+  color: var(--color-status-success);
+}
+
+.heading {
+  margin: 0;
+  font: 900 1.125rem/1.2 var(--font-display);
+}
+
+.tally {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.75rem;
+  margin: 0.75rem 0 0;
+}
+
+.tally div {
+  display: flex;
+  flex-direction: column-reverse;
+  gap: 0.125rem;
+}
+
+.tally dt {
+  color: var(--color-text-secondary);
+  font-size: 0.875rem;
+}
+
+.tally dd {
+  margin: 0;
+  font: 900 1.625rem/1.1 var(--font-display);
+  font-variant-numeric: tabular-nums;
+}
+
+.form {
+  display: grid;
+  gap: 0.5rem;
+}
+
+.field {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+.input {
+  flex: 1 1 11rem;
+  min-inline-size: 0;
+  block-size: 3.25rem;
+  padding-inline: 1rem;
+  border: 3px solid var(--color-ink);
+  border-radius: 1.125rem;
+  background-color: var(--color-surface-sunken);
+  color: var(--color-text-primary);
+  font: inherit;
+  /* 16px or more, or an iPhone zooms in on it. */
+  font-size: 1.0625rem;
+  font-weight: 700;
+}
+
+.input[aria-invalid="true"] {
+  border-color: var(--color-status-danger);
+}
+
+@media (min-width: 26rem) {
+  .pair {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  /* Side by side, each on one line. */
+  .pair > button {
+    padding-inline: 0.5rem;
+    font-size: 1rem;
+    white-space: nowrap;
+  }
+}
+
+@media (hover: hover) {
+  .button:hover {
+    background-color: var(--color-surface-control-hover);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .button {
+    transition: scale 200ms ease-out;
+  }
+}

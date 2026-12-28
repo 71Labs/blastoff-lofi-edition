@@ -1,6 +1,6 @@
 {
   "name": "lofi-chronicles",
-  "description": "A fan-made browser game about Lofi the Yeti: 3v3 battles and an open island.",
+  "description": "A fan-made browser game about Lofi the Yeti: 3v3 battles, a snow-gun battle royale and an open island.",
   "version": "0.0.0",
   "private": true,
   "packageManager": "pnpm@10.19.0",

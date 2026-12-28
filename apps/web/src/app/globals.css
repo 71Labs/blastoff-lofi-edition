@@ -1,6 +1,6 @@
 @import "tailwindcss";
 /*
-  Lofi Chronicles' colours and type, in one place. Night navy and snow, drawn in black ink:
+  The game's colours and type, in one place. Night navy and snow, drawn in black ink:
   flat faces, uneven outlines, one hard shadow. Yeti blue marks you and what's chosen, sun yellow
   the one thing to press, coral your rivals and danger. Components use these names, never raw
   colours. Contrast is checked by game/ui/components/design-system.test.mts.
@@ -94,6 +94,31 @@
   --color-story-map-cache: #ffb14a;
   --color-story-map-crew: #f4f9ff;
   --color-story-map-sea: #2b6a9e;
+
+  /* The Royale's HUD and maps: snow and ice, yellow for where you land, coral for being hit. */
+  --color-royale-health: #63e2ad;
+  --color-royale-shield: #7cc4ff;
+  --color-royale-car: #ffd23f;
+  /* Your shots landing: on them, on a shield or a car, on the head. */
+  --color-royale-hit: #f4f9ff;
+  --color-royale-hit-shield: #8fd0ff;
+  --color-royale-hit-head: #ffd23f;
+  /* Being hit: which way it came from, and the edge of the screen when you're low. */
+  --color-royale-hurt: #ff6b5b;
+  --color-royale-hurt-edge: rgb(255 107 91 / 0.5);
+  /* Snow on the lens, and the frost creeping in while the blizzard has you. */
+  --color-royale-splat: rgb(244 249 255 / 0.92);
+  --color-royale-frost: rgb(214 236 255 / 0.78);
+  --color-royale-frost-clear: rgb(214 236 255 / 0);
+  /* The maps: you, where you land, the safe circle, the blizzard outside it, the next circle. */
+  --color-royale-you: #ffd23f;
+  --color-royale-safe: #f4f9ff;
+  --color-royale-blizzard: rgb(11 18 48 / 0.5);
+  --color-royale-next: #ffd23f;
+  --color-royale-map-car: #f4f9ff;
+  --color-royale-map-wreck: #44547f;
+  /* The Icicle's scope: what's outside the lens. */
+  --color-royale-scope-shroud: rgb(7 11 28 / 0.96);
 
   --tracking-display: -0.01em;
 }

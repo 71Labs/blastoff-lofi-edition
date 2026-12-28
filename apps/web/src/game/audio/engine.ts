@@ -10,6 +10,8 @@
  * - One-shots: play(cue, { volume, rate, jitter, delay, key }), with per-key throttling,
  *   per-cue voice caps and a global voice cap. A light compressor on the effects bus
  *   keeps stacked hits from clipping.
+ * - Synthesised one-shots: synth(build, { key, volume, delay, minIntervalMs }) plays a sound built
+ *   from Web Audio nodes (the Royale's guns) under the same switches and caps.
  * - Music: seamless loops (loop points from the manifest) with crossfades, ducking while
  *   paused, and at most two decoded tracks kept in memory (a 30 s stereo track is ~11 MB
  *   decoded; the encoded bytes stay cached for a cheap re-decode).
@@ -49,6 +51,27 @@ export interface PlayOptions {
   key?: string;
 }
 
+/**
+ * Builds a synthesised one-shot: connect everything to `out` (the voice's gain, on the effects
+ * bus), start it at `when` (context seconds) and stop its sources yourself. Returns how long it
+ * rings after `when`, seconds.
+ */
+export type SynthBuild = (ctx: AudioContext, out: AudioNode, when: number) => number;
+
+export interface SynthOptions {
+  /** Throttle key: plays of the same key closer together than minIntervalMs are dropped. */
+  key: string;
+  /** 0..1. Default 1. */
+  volume?: number;
+  /** Seconds from now. Default 0. */
+  delay?: number;
+  /** Default 0 (never throttled). */
+  minIntervalMs?: number;
+}
+
+/** Synthesised voices that may ring at once (they share MAX_SFX_VOICES with the samples). */
+export const MAX_SYNTH_VOICES = 8;
+
 export interface AudioLevels {
   /** 0..1 */
   sfx: number;
@@ -62,8 +85,10 @@ export interface AudioLevels {
 export type AudioBusKind = "sfx" | "music" | "ambience";
 
 interface Voice {
-  cue: SfxCue;
-  source: AudioBufferSourceNode;
+  /** The sample cue, or null for a synthesised voice. */
+  cue: SfxCue | null;
+  /** The sample's source; a synthesised voice's sources stop themselves (null). */
+  source: AudioBufferSourceNode | null;
   gain: GainNode;
 }
 
@@ -111,6 +136,8 @@ export class AudioEngine {
 
   private readonly voices: Voice[] = [];
   private readonly gate = new CueGate(intervalForKey);
+  /** The last play of each synth key (performance.now() ms). */
+  private readonly synthLast = new Map<string, number>();
   private pending: { cue: SfxCue; options: PlayOptions; atMs: number } | null = null;
 
   private sfxEnabled = true;
@@ -418,8 +445,43 @@ export class AudioEngine {
     }
   }
 
-  /** Cuts the oldest voices so this cue stays under its cap and the total under MAX_SFX_VOICES. */
-  private makeRoom(cue: SfxCue, maxVoices: number): void {
+  /**
+   * Plays a synthesised one-shot (see SynthBuild). Silently does nothing before unlock, while
+   * hidden, when effects are off, or within options.minIntervalMs of the last play of
+   * the same key. The oldest synth voice is cut past MAX_SYNTH_VOICES, the oldest of all past
+   * MAX_SFX_VOICES; a voice is let go once it has rung out.
+   */
+  synth(build: SynthBuild, options: SynthOptions): void {
+    const ctx = this.ctx;
+    const bus = this.sfxBus;
+    if (!ctx || !bus || ctx.state !== "running" || !this.sfxEnabled || this.hidden) return;
+    const nowMs = performance.now();
+    const last = this.synthLast.get(options.key);
+    if (last !== undefined && nowMs - last < (options.minIntervalMs ?? 0)) return;
+    this.synthLast.set(options.key, nowMs);
+    this.makeRoom(null, MAX_SYNTH_VOICES);
+    const gain = ctx.createGain();
+    gain.gain.value = clamp01(options.volume ?? 1);
+    gain.connect(bus);
+    const delay = Math.max(0, options.delay ?? 0);
+    let rings = 0;
+    try {
+      rings = Math.max(0, build(ctx, gain, ctx.currentTime + delay));
+    } catch {
+      gain.disconnect();
+      return;
+    }
+    const voice: Voice = { cue: null, source: null, gain };
+    this.voices.push(voice);
+    setTimeout(() => {
+      const index = this.voices.indexOf(voice);
+      if (index >= 0) this.voices.splice(index, 1);
+      gain.disconnect();
+    }, (delay + rings + 0.1) * 1000);
+  }
+
+  /** Cuts the oldest voices so this cue (null: the synthesised ones) stays under its cap and the total under MAX_SFX_VOICES. */
+  private makeRoom(cue: SfxCue | null, maxVoices: number): void {
     let sameCue = 0;
     for (const voice of this.voices) if (voice.cue === cue) sameCue += 1;
     while (sameCue >= maxVoices) {
@@ -452,6 +514,12 @@ export class AudioEngine {
     // A short fade (15 ms by default) instead of a hard stop, which would click.
     voice.gain.gain.cancelScheduledValues(now);
     voice.gain.gain.setTargetAtTime(0, now, Math.max(0.005, seconds / 6));
+    if (!voice.source) {
+      // A synthesised voice: its sources stop themselves; let the faded gain go.
+      const gain = voice.gain;
+      setTimeout(() => gain.disconnect(), Math.max(0.03, seconds) * 1000 + 50);
+      return;
+    }
     try {
       voice.source.stop(now + Math.max(0.03, seconds));
     } catch {
@@ -549,4 +617,9 @@ export function getAudioEngine(): AudioEngine | null {
  */
 export function playCue(cue: SfxCue, options?: PlayOptions): void {
   getAudioEngine()?.play(cue, options);
+}
+
+/** Plays a synthesised one-shot from anywhere (AudioEngine.synth). Safe before unlock or with sound off. */
+export function playSynth(build: SynthBuild, options: SynthOptions): void {
+  getAudioEngine()?.synth(build, options);
 }

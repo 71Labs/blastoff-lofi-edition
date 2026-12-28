@@ -1,0 +1,45 @@
+# Accounts
+
+Signing in is optional. Signed out, the game keeps your progress in your browser. Signed in, it follows you: the island's save, your match records and your name.
+
+## Signing in
+
+There are two ways, and both end in the same session: `bo_account`, a signed, HttpOnly, SameSite=Lax cookie that lasts 30 days and holds an account id and nothing else.
+
+**Passkey.** Your passkey is a Sui address. The server writes a short message (the site, a nonce, the time, and an HMAC of them), your device signs it as a Sui personal message, and the server checks the signature by itself. Each message works once, for five minutes, on this site only. No wallet, no transaction, no network.
+
+A browser shows a passkey's public key only when it's made. Later, a signature narrows it to a few, so the server keeps a registry of credential ID to public key (`GET /api/passkey/:credentialId`). The browser trusts an entry only if its own fresh signature recovers to that key. With no entry it asks for a second signature.
+
+Making a passkey takes two prompts: one to create it, one to sign in with it.
+
+**Google.** OpenID Connect with the authorization code flow, PKCE, a state and a nonce. The ID token's signature is checked against Google's published keys, then its issuer, audience, times, nonce and verified email. We keep the Google id, email, name and picture address. We don't keep or use an access token.
+
+A passkey account and a Google account are separate; there is no linking yet.
+
+## Progress
+
+The browser sends what changed when you arrive, every 45 seconds while something is new, and when you leave the page (`apps/web/src/game/account`). `PUT /api/progress` folds it in (`apps/web/src/server/progress.ts`):
+
+- **The island** is one save, taken whole. Of two, the one further along stays: chapters cleared, then quests, camps, things found, time played. As far along as each other, the newer one stays. **Restart chapter** replaces the account's save only from a device that was up to date, and the old one is set aside in `islandBefore`.
+- **Records** are sums. A device sends each batch of matches with an id, so one sent twice counts once.
+
+A save that arrives while you're on the island isn't put under you: it waits until you're back on the front page. Progress is what the browser says it is, so don't hang prizes on it.
+
+## In the store
+
+Redis over Upstash's REST API, every key under `mainnet-94bb2ec96ef3/`. That prefix is the one production has used since the first account; changing it would lose them all. Vercel previews use `preview-mainnet-94bb2ec96ef3/`.
+
+| Key | Holds |
+| --- | --- |
+| `accounts/<id>` | the account |
+| `accounts/by-google/<google id>` | which account a Google user is |
+| `accounts/by-passkey/<address>` | which account a passkey is |
+| `passkeys/<sha256 of the credential ID>` | the passkey's public key |
+| `progress/<id>` | the island, records, the save before a restart |
+| `passkey-used/…`, `progress-lock/…`, `rate/…` | short-lived: used messages, one save at a time, rate limits (by keyed hash, never an address) |
+
+## Running it
+
+`apps/web/.env.example` lists the settings. A dev server needs none: it keeps accounts in memory until it stops, even when an `.env` file names the real store. With no `GOOGLE_CLIENT_ID` it signs in a stand-in Google account.
+
+In production, sign-in is off without `ACCOUNT_SESSION_SECRET` (32 characters or more), `KV_REST_API_URL` and `KV_REST_API_TOKEN`. Each domain the site answers on needs `https://<domain>/api/account/google/callback` in the Google client's redirect URIs. A passkey belongs to the domain it was made on.

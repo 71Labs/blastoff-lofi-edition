@@ -2,8 +2,8 @@
 /**
  * The full-screen chip (shell top bar, results foot bar). Where the browser has the Fullscreen
  * API it toggles full screen (and holds landscape on Android); on an iPhone, where no browser
- * lets a page go full screen, it opens a short how-to: add Lofi Chronicles to the home screen and open
- * it from there. Hidden once Lofi Chronicles runs from the home screen. See fullscreen.ts.
+ * lets a page go full screen, it opens a short how-to: add the game to the home screen and open
+ * it from there. Hidden once the game runs from the home screen. See fullscreen.ts.
  */
 import dynamic from "next/dynamic";
 import { useEffect, useState } from "react";

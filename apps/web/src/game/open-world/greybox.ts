@@ -221,6 +221,56 @@ function b2Dish(b: MeshBuilder, frame: Matrix4, x: number, y: number, z: number,
   b.add(cylinder(10, 1, 0.35), xf(frame, { p: [x, y, z], r: [0, 0, Math.PI / 2], s: [size, 0.4, size] }), PAINT.white);
 }
 
+/** Weathered planks, light to dark. */
+const PLANKS = ["#a86a3c", "#9c5e33", "#b57746", "#8f5630", "#a3683f"] as const;
+
+/** A supply crate: planks in a frame braced corner to corner, steel at its corners and snow on its lid. */
+function supplyCrate(out: { matte: MeshBuilder; metal: MeshBuilder }, frame: Matrix4, w: number, h: number, d: number, variant: number): void {
+  const { matte, metal } = out;
+  const post = Math.min(0.2, h * 0.14);
+  const part = (geo: BufferGeometry, f: Matrix4, p: [number, number, number], s: [number, number, number], paint: string, tilt = 0) => matte.add(geo, xf(f, { p, r: [0, 0, tilt], s }), paint);
+  // Dark inside, so the gaps between the planks read as gaps.
+  part(OPEN_BELOW, frame, [0, h / 2, 0], [w - 0.1, h - 0.02, d - 0.1], "#3a2417");
+  const rows = Math.max(3, Math.round(h / 0.45));
+  const tall = (h - 0.06) / rows;
+  for (let i = 0; i < rows; i += 1) part(SIDES, frame, [0, 0.03 + tall * (i + 0.5), 0], [w - 0.04, tall - 0.035, d - 0.04], PLANKS[(i * 2 + variant) % PLANKS.length]!);
+  // One post a corner serves both the faces it stands between.
+  for (const x of [-1, 1]) for (const z of [-1, 1]) part(SIDES, frame, [(x * (w - post + 0.07)) / 2, h / 2, (z * (d - post + 0.07)) / 2], [post, h, post], PAINT.woodDark);
+  for (let side = 0; side < 4; side += 1) {
+    const [across, deep] = side % 2 ? [d, w] : [w, d];
+    const face = new Matrix4().multiplyMatrices(frame, new Matrix4().makeRotationY((side * Math.PI) / 2));
+    const run = across - post * 2;
+    const rise = h - post * 2;
+    for (const y of [post / 2, h - post / 2]) part(RAIL, face, [0, y, deep / 2], [across, post, 0.07], PAINT.woodDark);
+    part(RAIL, face, [0, h / 2, deep / 2], [Math.hypot(run, rise), post * 0.8, 0.05], "#7d4d2a", Math.atan2(rise, run) * (variant % 2 ? 1 : -1));
+  }
+  const cap = post * 1.25;
+  for (const x of [-1, 1]) for (const z of [-1, 1]) boxIn(metal, frame, (x * (w - cap + 0.1)) / 2, h - cap / 2, (z * (d - cap + 0.1)) / 2, cap, cap, cap, PAINT.steelDark);
+  // What's settled on the lid: a wide low bed and a smaller heap, off centre.
+  matte.add(BED, xf(frame, { p: [0, h + 0.04, 0], r: [0, 0.3 + variant, 0], s: [w * 0.5, 0.1, d * 0.5] }), SETTLED);
+  matte.add(HEAP, xf(frame, { p: [w * 0.08, h + 0.12, -d * 0.06], r: [0, 1 + variant, 0], s: [w * 0.33, 0.1, d * 0.31] }), SETTLED);
+}
+/** A shape without the faces nobody can see: `keep` says which stay, by the way they face. The island is drawn whole, so every one counts. */
+function trimmed(geo: BufferGeometry, keep: (nx: number, ny: number, nz: number) => boolean): BufferGeometry {
+  const cut = geo.clone();
+  const n = cut.getAttribute("normal");
+  const index = cut.index!;
+  const left: number[] = [];
+  for (let i = 0; i < index.count; i += 3) {
+    const v = index.getX(i);
+    if (keep(n.getX(v), n.getY(v), n.getZ(v))) left.push(v, index.getX(i + 1), index.getX(i + 2));
+  }
+  cut.setIndex(left);
+  return cut;
+}
+const SIDES = trimmed(box(), (_, y) => Math.abs(y) < 0.5);
+const OPEN_BELOW = trimmed(box(), (_, y) => y > -0.5);
+/** The front, top and bottom of a rail fixed to a wall behind it. */
+const RAIL = trimmed(box(), (x, _, z) => Math.abs(x) < 0.5 && z > -0.5);
+const BED = trimmed(cylinder(9, 0.86, 1), (_, y) => y > -0.5);
+const HEAP = trimmed(cylinder(7, 0.6, 1), (_, y) => y > -0.5);
+const SETTLED = "#eef5ff";
+
 /** The island's kinds drawn without a model. */
 function procedural(s: Structure, frame: Matrix4, out: { matte: MeshBuilder; metal: MeshBuilder }): void {
   const w = s.w * MM;
@@ -228,9 +278,7 @@ function procedural(s: Structure, frame: Matrix4, out: { matte: MeshBuilder; met
   const h = s.h * MM;
   switch (s.kind) {
     case "crate":
-      boxIn(out.matte, frame, 0, h / 2, 0, w, h, d, PAINT.wood);
-      boxIn(out.matte, frame, 0, h / 2, 0, w + 0.04, h * 0.18, d + 0.04, PAINT.woodDark);
-      boxIn(out.matte, frame, 0, h - 0.05, 0, w + 0.04, 0.1, d + 0.04, PAINT.woodDark);
+      supplyCrate(out, frame, w, h, d, s.variant);
       break;
     case "cairn":
       cairn(out.matte, frame, h + 0.4, w * 0.8);

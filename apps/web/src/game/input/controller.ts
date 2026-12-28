@@ -114,6 +114,9 @@ export class ManualController {
   yaw: number;
   /** The view's pitch, radians, positive up. */
   pitch = 0;
+  /** How fast the view turns against its usual speed, from every device; and whether pulling down looks up. */
+  lookScale = 1;
+  invertY = false;
   /** True while the canvas holds the pointer lock (dom.ts keeps it in step). */
   pointerLocked = false;
   readonly touch: TouchControlsState;
@@ -400,7 +403,7 @@ export class ManualController {
   }
 
   private turn(dx: number, dy: number, sensitivity: number): void {
-    const next = turnLook({ yaw: this.yaw, pitch: this.pitch }, dx, dy, sensitivity);
+    const next = turnLook({ yaw: this.yaw, pitch: this.pitch }, dx, this.invertY ? -dy : dy, sensitivity * this.lookScale);
     this.yaw = next.yaw;
     this.pitch = next.pitch;
   }

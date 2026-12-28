@@ -127,6 +127,11 @@ export const ART = {
       "width": 3840,
       "height": 2160
     },
+    "royale": {
+      "src": "/ui/home/royale-81a5601cb9.webp",
+      "width": 3840,
+      "height": 2160
+    },
     "stage": {
       "src": "/ui/home/stage-bc54205bf1.webp",
       "width": 3840,

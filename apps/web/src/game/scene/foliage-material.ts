@@ -15,7 +15,7 @@ export function makeSharedUniforms(): SharedUniforms {
  * never hide you (third-person convention). `uFocusOn` 0 turns it off (the island lab).
  * One object for every foliage material: the match's camera writes it each frame.
  */
-const FOLIAGE_FOCUS = {
+export const FOLIAGE_FOCUS = {
   uFocus: { value: new Vector3() } as IUniform<Vector3>,
   uFocusOn: { value: 0 } as IUniform<number>,
 };

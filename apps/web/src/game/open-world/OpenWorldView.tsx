@@ -94,6 +94,7 @@ import { OpenStructures } from "./OpenStructures";
 import { OpenDressing } from "./OpenProps";
 import { OpenSea, OpenTerrain } from "./OpenTerrain";
 import { EASED, easedNow, openSettings, type OpenSettings } from "./settings";
+import { useOpenQuality } from "./use-open-quality";
 import { parseAt, type View } from "./flight";
 import { useIsland, type WorldData } from "./island";
 import { Reveal, Stages } from "./Stages";
@@ -283,27 +284,8 @@ export default function OpenWorldView({ owner = DEFAULT_OWNER }: { owner?: strin
   return fly ? <FlyView params={params} bench={bench} data={data} /> : <WalkView params={params} owner={owner} data={data} />;
 }
 
-/**
- * The island's quality: after a GPU reset the lighter recovery preset; else `?tier=`, the
- * player's setting, and on "auto" low on a phone (device.ts openTier) or the GPU's tier.
- */
-function useOpenQuality(params: URLSearchParams): { quality: QualityPreset; phone: boolean; recovering: boolean } {
-  const setting = useGameStore((s) => s.settings.quality);
-  const detected = useGameStore((s) => s.detectedQuality);
-  const recovering = useSyncExternalStore(subscribeGraphicsSafety, graphicsSafetyEnabled, () => false);
-  const phone = useMemo(isPhone, []);
-  const tier = openTier(params.get("tier"), setting, detected, phone);
-  return { quality: recovering ? RECOVERY_QUALITY : QUALITY_PRESETS[tier], phone, recovering };
-}
-
 function useWorld(params: URLSearchParams, data: WorldData) {
-  const { quality, phone, recovering } = useOpenQuality(params);
-  const settings = useMemo(() => openSettings(quality), [quality]);
-  const look = useMemo<WorldLook>(
-    // (Without the finish nothing adds snap or glow to the picture, so it's exposed a little brighter.)
-    () => ({ ...ISLAND_LOOK, fogDensity: settings.fogDensity, exposure: ISLAND_LOOK.exposure * (settings.finish ? 1 : 1.18) }),
-    [settings.fogDensity, settings.finish],
-  );
+  const { quality, phone, recovering, settings, look } = useOpenQuality(params);
   return { quality, settings, look, data, phone, recovering };
 }
 

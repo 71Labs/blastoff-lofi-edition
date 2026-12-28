@@ -2,7 +2,7 @@
 /**
  * A mode's loading screen, up from the first paint until its first frame is drawn. The island's is
  * Lofi in his block of ice: it melts down past him as the island loads, and he opens his eyes. The
- * battle's is the two crews. Under the picture: what's happening, how far it's got, and a tip.
+ * battle's is the two crews, the Royale's his whole gang. Under the picture: what's happening, how far it's got, and a tip.
  *
  * Everything that moves is a transform or an opacity, so it keeps moving while the page builds.
  */
@@ -37,7 +37,21 @@ const WORDS: Record<LoadMode, { title: string; tips: readonly string[] }> = {
       "Fuel crates drop in the middle late on. Be there first.",
     ],
   },
+  royale: {
+    title: "Packing the snowballs",
+    tips: [
+      "Twenty drop in. The last one standing wins.",
+      "You land with a Popper. Better guns are lying around the island.",
+      "Snow takes a moment to get there. Aim a little ahead of anyone running.",
+      "When the blizzard closes in, get inside the white circle on the map.",
+      "Aim first, then shoot: your shots land closer together.",
+      "A car takes the hits for you, until it doesn’t.",
+    ],
+  },
 };
+
+/** What's behind the words. The island's is Lofi in the ice, which melts. */
+const PICTURE: Record<LoadMode, string> = { world: ART.home.thaw.src, battle: ART.home.battle.src, royale: ART.home.hero.src };
 
 /** How long a tip stays up (ms). */
 const TIP_MS = 5000;
@@ -77,9 +91,9 @@ export function LoadingScreen({ mode, done }: { mode: LoadMode; done?: boolean }
   if (gone) return null;
   const percent = Math.round(share * 100);
   return (
-    <div className={cx(styles.screen, mode === "battle" && styles.faceOff, over && styles.leaving)} style={{ "--share": share } as CSSProperties}>
+    <div className={cx(styles.screen, mode !== "world" && styles.faceOff, mode === "royale" && styles.gang, over && styles.leaving)} style={{ "--share": share } as CSSProperties}>
       <div aria-hidden="true" className={styles.scene}>
-        <Image src={mode === "world" ? ART.home.thaw.src : ART.home.battle.src} alt="" fill sizes={SIZES} priority className={styles.art} />
+        <Image src={PICTURE[mode]} alt="" fill sizes={SIZES} priority className={styles.art} />
         {mode === "world" ? (
           <div className={styles.ice}>
             <Image src={ART.home["thaw-ice"].src} alt="" fill sizes={SIZES} priority className={styles.art} />

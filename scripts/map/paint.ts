@@ -5,10 +5,11 @@
  */
 import type { campaign } from "@lofi/game-core";
 import { mapBounds } from "../../apps/web/src/game/open-world/map-art";
-import { scatterPlants } from "../../apps/web/src/game/open-world/foliage-scatter";
+import { scatterPlants, type Plant } from "../../apps/web/src/game/open-world/foliage-scatter";
 import { buildSurface } from "../../apps/web/src/game/open-world/terrain-surface";
 
-type Chapter = campaign.ChapterWorld;
+/** What the painter reads: a chapter, or the Royale's island in a chapter's shapes (with its own plants). */
+type Chapter = Pick<campaign.ChapterWorld, "world" | "roads" | "coast" | "piers" | "structures">;
 type Make = (w: number, h: number) => HTMLCanvasElement | OffscreenCanvas;
 type Ctx = CanvasRenderingContext2D | OffscreenCanvasRenderingContext2D;
 
@@ -56,7 +57,7 @@ const BUILDING_ROOF = ["#c3d3f2", "#b3c6ec", "#a3b8e4", "#cddaf5"];
  * Paints the chapter's map `side` px square onto a new canvas from `make`. Deterministic: the
  * same world paints the same picture.
  */
-export function paintMap(chapter: Chapter, side: number, make: Make): HTMLCanvasElement | OffscreenCanvas {
+export function paintMap(chapter: Chapter, side: number, make: Make, plants?: readonly Plant[]): HTMLCanvasElement | OffscreenCanvas {
   const canvas = make(side, side);
   const g = canvas.getContext("2d") as Ctx | null;
   if (!g) throw new Error("map-art: no 2d context");
@@ -150,7 +151,7 @@ export function paintMap(chapter: Chapter, side: number, make: Make): HTMLCanvas
 
   /* -------------------------------------------------------------- plants */
   {
-    for (const p of scatterPlants(chapter, surface)) {
+    for (const p of plants ?? scatterPlants(chapter as campaign.ChapterWorld, surface)) {
       if (p.kind === "bush") continue;
       const [cx, cy] = toPx(p.x, p.z);
       const radius = (p.kind === "pine" ? 2 : 2.6) * p.scale * perM;

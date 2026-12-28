@@ -103,9 +103,9 @@
 
 .name {
   position: relative;
-  margin: 0 0 3.1cqi;
+  margin: 0 0 4.7cqi;
   color: var(--color-snow);
-  font: 900 10.8cqi / 0.8 var(--font-display);
+  font: 900 6.1cqi / 0.8 var(--font-display);
   letter-spacing: -0.03em;
   text-align: center;
   white-space: nowrap;
@@ -256,8 +256,8 @@
   }
 
   .name {
-    margin-block-end: 6cqi;
-    font-size: 15.4cqi;
+    margin-block-end: 8cqi;
+    font-size: 11.6cqi;
     line-height: 0.86;
   }
 

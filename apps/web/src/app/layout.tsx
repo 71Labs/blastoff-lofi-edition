@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { Gluten, Manrope } from "next/font/google";
 import type { ReactNode } from "react";
 import { AudioPrimer } from "@/game/audio/AudioPrimer";
+import { BRAND, BRAND_SHORT } from "@/game/brand";
 import { PadMenuNavigator } from "@/game/ui/PadMenuNavigator";
 import "./globals.css";
 
@@ -13,19 +14,19 @@ import "./globals.css";
 const display = Gluten({ subsets: ["latin"], display: "swap", variable: "--font-gluten" });
 const sans = Manrope({ subsets: ["latin"], display: "swap", variable: "--font-manrope" });
 
-const DESCRIPTION = "Lofi woke up after ten thousand years in the ice. Explore the thawing island, or take a crew of three into a ninety-second race for fuel.";
+const DESCRIPTION = "Lofi woke up after ten thousand years in the ice. Explore the thawing island, race a crew of three for fuel, or drop in with nineteen rivals and be the last yeti standing.";
 
 /** Where shared links point: the site's own address on Vercel, this computer otherwise. */
 const HOME = process.env.VERCEL_PROJECT_PRODUCTION_URL ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}` : "http://localhost:3000";
 
 export const metadata: Metadata = {
   metadataBase: new URL(HOME),
-  title: { default: "Lofi Chronicles", template: "%s · Lofi Chronicles" },
+  title: { default: BRAND, template: `%s · ${BRAND}` },
   description: DESCRIPTION,
-  applicationName: "Lofi Chronicles",
-  openGraph: { type: "website", siteName: "Lofi Chronicles", title: "Lofi Chronicles", description: DESCRIPTION },
-  twitter: { card: "summary_large_image", title: "Lofi Chronicles", description: DESCRIPTION },
-  appleWebApp: { capable: true, title: "Lofi Chronicles", statusBarStyle: "black-translucent" },
+  applicationName: BRAND,
+  openGraph: { type: "website", siteName: BRAND, title: BRAND, description: DESCRIPTION },
+  twitter: { card: "summary_large_image", title: BRAND, description: DESCRIPTION },
+  appleWebApp: { capable: true, title: BRAND_SHORT, statusBarStyle: "black-translucent" },
 };
 
 export const viewport: Viewport = { width: "device-width", initialScale: 1, viewportFit: "cover", themeColor: "#0b1230", colorScheme: "dark" };

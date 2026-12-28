@@ -1,0 +1,1224 @@
+/*
+  The Royale's HUD (royale/hud): the drop screen, the maps, what you carry, and what being hit looks
+  like. Colours are the tokens in globals.css. Fades are opacity and always play; anything that
+  moves asks twice: the OS allows motion, and the in-game "Reduce motion" is off (data-motion).
+*/
+
+.hud {
+  position: absolute;
+  inset: 0;
+  isolation: isolate;
+  color: var(--color-text-primary);
+  pointer-events: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+
+.key {
+  display: inline-grid;
+  place-items: center;
+  min-inline-size: 1.625rem;
+  padding: 0.125rem 0.375rem;
+  border-radius: 0.4375rem;
+  font: 800 0.8125rem/1.15rem var(--font-sans);
+  white-space: nowrap;
+}
+
+/* --------------------------------------------------------------------- top */
+
+.top {
+  position: absolute;
+  inset-block-start: max(0.75rem, env(safe-area-inset-top));
+  inset-inline: max(0.75rem, env(safe-area-inset-left)) max(0.75rem, env(safe-area-inset-right));
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  gap: 0.75rem;
+  align-items: start;
+}
+
+.topStart {
+  display: grid;
+  gap: 0.5rem;
+  justify-items: start;
+}
+
+.topMiddle {
+  display: grid;
+  gap: 0.5rem;
+  justify-items: center;
+}
+
+.topEnd {
+  display: flex;
+  gap: 0.5rem;
+  align-items: start;
+  justify-content: end;
+}
+
+.pause {
+  pointer-events: auto;
+}
+
+.pill {
+  display: flex;
+  gap: 1rem;
+  align-items: center;
+  padding: 0.375rem 1rem;
+  border-radius: 999px;
+  color: var(--color-text-secondary);
+  font-size: 0.9375rem;
+  font-weight: 700;
+  line-height: 1.5rem;
+  white-space: nowrap;
+}
+
+.pill strong,
+.distance {
+  color: var(--color-text-primary);
+  font: 900 1.1875rem/1.5rem var(--font-display);
+  font-variant-numeric: tabular-nums;
+}
+
+.clock {
+  display: flex;
+  gap: 0.375rem;
+  align-items: center;
+}
+
+.clock[data-stage="shrink"],
+.clock[data-stage="shrink"] strong {
+  color: var(--color-status-warning);
+}
+
+.wayBack {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+  padding: 0.25rem 0.875rem 0.25rem 0.625rem;
+  border-radius: 999px;
+  color: var(--color-text-primary);
+  font-size: 0.9375rem;
+  font-weight: 800;
+  line-height: 1.5rem;
+  white-space: nowrap;
+}
+
+.wayBack > :first-child {
+  color: var(--color-royale-you);
+}
+
+/* -------------------------------------------------------------------- feed */
+
+.feed {
+  display: grid;
+  gap: 0.25rem;
+  justify-items: start;
+  max-inline-size: 100%;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.feedLine {
+  display: flex;
+  gap: 0.375rem;
+  align-items: center;
+  max-inline-size: 100%;
+  padding: 0.125rem 0.625rem;
+  border-radius: 0.625rem;
+  color: var(--color-text-secondary);
+  font-size: 0.875rem;
+  font-weight: 700;
+  line-height: 1.375rem;
+  animation: life var(--life) linear both;
+}
+
+.feedLine[data-you] {
+  color: var(--color-text-primary);
+}
+
+.badges {
+  position: absolute;
+  inset-block-end: 64%;
+  inset-inline: 0;
+  display: grid;
+  justify-items: center;
+}
+
+.badge {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+  margin: 0;
+  font: 900 clamp(1.75rem, 4vw, 3rem) / 1.1 var(--font-display);
+  white-space: nowrap;
+  animation: life var(--life) linear both;
+}
+
+/* ----------------------------------------------------------------- minimap */
+
+.minimap {
+  display: block;
+  border-radius: 1.25rem;
+  pointer-events: auto;
+  touch-action: manipulation;
+}
+
+.minimapFrame {
+  position: relative;
+  display: block;
+  overflow: hidden;
+  inline-size: 10.5rem;
+  block-size: 10.5rem;
+  border: 3px solid var(--color-ink);
+  border-radius: 1.25rem;
+  background: var(--map-sea);
+}
+
+.minimapYou {
+  inset-block-start: 50%;
+  inset-inline-start: 50%;
+  inline-size: 1.625rem;
+  block-size: 1.625rem;
+}
+
+.minimapPin {
+  position: absolute;
+  inline-size: 0.875rem;
+  block-size: 0.875rem;
+  border: 2.5px solid var(--color-ink);
+  border-radius: 999px;
+  background: var(--color-royale-you);
+  translate: -50% -50%;
+}
+
+/* On its rim, the way back to the safe circle. */
+.minimapWay {
+  position: absolute;
+  inset: 0;
+}
+
+.minimapWay::after {
+  position: absolute;
+  inset-block-start: 0.25rem;
+  inset-inline-start: calc(50% - 0.5rem);
+  border-inline: 0.5rem solid transparent;
+  border-block-end: 0.75rem solid var(--color-coral);
+  content: "";
+}
+
+/* -------------------------------------------------------------------- maps */
+
+.map {
+  position: relative;
+  overflow: hidden;
+  border: 3px solid var(--color-ink);
+  border-radius: 1.5rem;
+  background: var(--map-sea);
+  user-select: none;
+}
+
+.picking {
+  cursor: crosshair;
+  touch-action: manipulation;
+}
+
+/* The picture and what's on it. A container, so names scale with the map. */
+.mapLayer {
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline-start: 0;
+  display: block;
+  overflow: hidden;
+  container-type: inline-size;
+}
+
+.mapImage {
+  position: absolute;
+  inset: 0;
+  inline-size: 100%;
+  block-size: 100%;
+  max-inline-size: none;
+  pointer-events: none;
+}
+
+/* Inside the ring is safe; the blizzard is the shade over the rest. */
+.mapSafe,
+.mapNext {
+  position: absolute;
+  border-radius: 999px;
+  pointer-events: none;
+}
+
+.mapSafe {
+  outline: 2px solid var(--color-ink);
+  border: 3px solid var(--color-royale-safe);
+  box-shadow: 0 0 0 200vmax var(--color-royale-blizzard);
+}
+
+.mapNext {
+  border: 3px dashed var(--color-royale-next);
+}
+
+.place {
+  position: absolute;
+  color: var(--color-snow);
+  font: 900 clamp(0.625rem, 2.9cqi, 1.25rem) / 1 var(--font-display);
+  text-align: center;
+  white-space: nowrap;
+  paint-order: stroke fill;
+  -webkit-text-stroke: 0.28em var(--color-ink);
+  translate: -50% -50%;
+}
+
+.picking .place {
+  padding: 0.5rem;
+  cursor: pointer;
+}
+
+.mapCar {
+  position: absolute;
+  display: block;
+  inline-size: 0.75rem;
+  color: var(--color-royale-map-car);
+  translate: -50% -50%;
+  pointer-events: none;
+}
+
+.mapCar[data-wrecked] {
+  color: var(--color-royale-map-wreck);
+}
+
+.mapYou {
+  position: absolute;
+  display: block;
+  inline-size: 2rem;
+  block-size: 2rem;
+  color: var(--color-royale-you);
+  translate: -50% -50%;
+  pointer-events: none;
+}
+
+.mapYou.minimapYou {
+  inline-size: 1.625rem;
+  block-size: 1.625rem;
+}
+
+.pin {
+  position: absolute;
+  inline-size: 2.25rem;
+  color: var(--color-royale-you);
+  translate: -50% -96%;
+  pointer-events: none;
+}
+
+.mapDialog {
+  position: fixed;
+  inset: 0;
+  max-inline-size: none;
+  max-block-size: none;
+  margin: auto;
+  padding: 0;
+  overflow: visible;
+  border: 0;
+  background: none;
+  pointer-events: auto;
+}
+
+.mapDialog::backdrop {
+  background: var(--color-scrim);
+}
+
+.fullMap {
+  --side: min(100vw - 1.5rem, 100dvh - 1.5rem, 52rem);
+  position: relative;
+  inline-size: var(--side);
+  block-size: var(--side);
+}
+
+.closeMap {
+  position: absolute;
+  inset-block-start: 0.75rem;
+  inset-inline-end: 0.75rem;
+}
+
+/* ------------------------------------------------------------------ bottom */
+
+.bottom {
+  position: absolute;
+  inset-block-end: max(1rem, env(safe-area-inset-bottom));
+  inset-inline: max(1rem, env(safe-area-inset-left)) max(1rem, env(safe-area-inset-right));
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  gap: 1rem;
+  align-items: end;
+}
+
+.bottomStart {
+  justify-self: start;
+}
+
+.vitals {
+  display: grid;
+  gap: 0.375rem;
+  inline-size: 18rem;
+  max-inline-size: 100%;
+  padding: 0.625rem 0.875rem;
+}
+
+.meter {
+  display: grid;
+  grid-template-columns: 1.25rem minmax(0, 1fr) 2.25rem;
+  gap: 0.625rem;
+  align-items: center;
+  --fill: var(--color-royale-health);
+}
+
+.meter[data-kind="shield"] {
+  --fill: var(--color-royale-shield);
+}
+
+.meter[data-kind="car"] {
+  --fill: var(--color-royale-car);
+}
+
+.meter[data-low] {
+  --fill: var(--color-royale-hurt);
+}
+
+.bar {
+  position: relative;
+  overflow: hidden;
+  block-size: 1rem;
+  border: 2.5px solid var(--color-ink);
+  border-radius: 999px;
+  background: var(--color-meter-empty);
+}
+
+.barFill {
+  position: absolute;
+  inset: 0;
+  background: var(--fill);
+  transform: scaleX(var(--share));
+  transform-origin: left center;
+}
+
+:dir(rtl) .barFill {
+  transform-origin: right center;
+}
+
+.meterValue {
+  font: 900 1.1875rem/1.25rem var(--font-display);
+  font-variant-numeric: tabular-nums;
+  text-align: end;
+}
+
+.meter[data-low] .meterValue {
+  color: var(--color-status-danger);
+}
+
+.abilities {
+  display: flex;
+  gap: 0.875rem;
+  grid-column: 2;
+}
+
+/* -------------------------------------------------------------------- guns */
+
+.guns {
+  display: grid;
+  gap: 0.5rem;
+  grid-column: 3;
+  justify-items: end;
+}
+
+.inHand {
+  display: grid;
+  gap: 0.125rem;
+  justify-items: end;
+  min-inline-size: 11rem;
+  padding: 0.5rem 1rem 0.625rem;
+}
+
+.gunName {
+  display: flex;
+  gap: 0.75rem;
+  align-items: center;
+  min-block-size: 1.5rem;
+  margin: 0;
+  color: var(--color-text-secondary);
+  font-size: 0.9375rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.ammoNote {
+  display: flex;
+  gap: 0.375rem;
+  align-items: center;
+  order: -1;
+  color: var(--color-status-warning);
+}
+
+.ammo {
+  display: inline-flex;
+  gap: 0.5rem;
+  align-items: baseline;
+  font-family: var(--font-display);
+  font-weight: 900;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+}
+
+.mag {
+  font-size: 2.75rem;
+}
+
+.ammo[data-low] .mag {
+  color: var(--color-status-warning);
+}
+
+.reserve {
+  color: var(--color-text-muted);
+  font-size: 1.25rem;
+}
+
+.slots {
+  display: flex;
+  gap: 0.375rem;
+}
+
+.slot {
+  display: flex;
+  gap: 0.375rem;
+  align-items: center;
+  min-inline-size: 4.75rem;
+  min-block-size: 2.5rem;
+  padding: 0.25rem 0.625rem;
+  border: 2.5px solid var(--color-ink);
+  border-radius: 0.875rem;
+  background: var(--color-surface-overlay);
+  color: var(--color-text-primary);
+  font-size: 0.8125rem;
+  font-weight: 800;
+  pointer-events: auto;
+}
+
+.slot[aria-pressed="true"] {
+  background: var(--color-snow);
+  color: var(--color-ink);
+}
+
+.slot:disabled {
+  color: var(--color-text-muted);
+}
+
+.noGun {
+  inline-size: 1.25rem;
+  margin-inline: auto;
+  border-block-end: 3px solid var(--color-border-subtle);
+}
+
+/* ------------------------------------------------------------------ phones */
+
+.thumb {
+  position: absolute;
+  inset-block-end: max(1.25rem, env(safe-area-inset-bottom));
+  right: max(1.5rem, env(safe-area-inset-right));
+}
+
+.touchGun {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+  justify-content: center;
+  padding: 0 0.5rem;
+  color: var(--color-text-primary);
+  pointer-events: auto;
+}
+
+.touchGun .mag {
+  font-size: 1.75rem;
+}
+
+.touchGun .reserve {
+  font-size: 1rem;
+}
+
+.useLabel {
+  display: grid;
+  gap: 0.125rem;
+  justify-items: center;
+  font: 900 0.875rem/1 var(--font-display);
+  white-space: nowrap;
+}
+
+/* ------------------------------------------------------------------ middle */
+
+.centre {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+}
+
+/* Inked all round: most of what's behind it is snow. */
+.centre > svg {
+  filter: drop-shadow(0 0 0.75px var(--color-ink)) drop-shadow(0 0 0.75px var(--color-ink)) drop-shadow(0 0 1px var(--color-ink));
+}
+
+.centre[data-blocked] {
+  opacity: 0.45;
+}
+
+.marker {
+  stroke: var(--color-royale-hit);
+}
+
+.marker[data-kind="shield"] {
+  stroke: var(--color-royale-hit-shield);
+}
+
+.marker[data-kind="head"],
+.marker[data-kind="knockout"] {
+  stroke: var(--color-royale-hit-head);
+}
+
+/* The aim's lines stand off by your gun's spread (--gap, px). */
+.spreadUp {
+  transform: translateY(calc(var(--gap) * -1px));
+}
+
+.spreadDown {
+  transform: translateY(calc(var(--gap) * 1px));
+}
+
+.spreadLeft {
+  transform: translateX(calc(var(--gap) * -1px));
+}
+
+.spreadRight {
+  transform: translateX(calc(var(--gap) * 1px));
+}
+
+.prompt {
+  position: absolute;
+  inset-block-start: calc(50% + 4.5rem);
+  inset-inline: 1rem;
+  display: flex;
+  justify-content: center;
+  margin: 0;
+}
+
+/* Driving or falling, it keeps out of the way ahead. */
+.prompt[data-low] {
+  inset-block-start: 72%;
+}
+
+.prompt > span {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+  padding: 0.3125rem 0.875rem;
+  border-radius: 999px;
+  font: 900 1.125rem/1.5rem var(--font-display);
+}
+
+.numbers {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+
+.damage {
+  position: absolute;
+  color: var(--color-royale-hit);
+  font: 900 1.625rem/1 var(--font-display);
+  font-variant-numeric: tabular-nums;
+  paint-order: stroke fill;
+  -webkit-text-stroke: 0.22em var(--color-ink);
+  translate: -50% -50%;
+  animation: life 900ms linear both;
+}
+
+.damage[data-kind="shield"] {
+  color: var(--color-royale-hit-shield);
+}
+
+.damage[data-kind="head"] {
+  color: var(--color-royale-hit-head);
+  font-size: 2.125rem;
+}
+
+/* ------------------------------------------------------------------- being hit */
+
+.hurt {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+
+/* Snow on the glass, on the side it came from. */
+.splat {
+  position: absolute;
+  inline-size: calc(min(15rem, 34vmin) * var(--size));
+  margin: calc(min(7.5rem, 17vmin) * var(--size) * -1);
+  fill: var(--color-royale-splat);
+  filter: blur(1.5px);
+  animation: melt 1.8s ease-in both;
+}
+
+.hurtArrow {
+  position: absolute;
+  inset-block-start: 50%;
+  inset-inline-start: 50%;
+  inline-size: 0;
+  block-size: 0;
+}
+
+.hurtArrow > svg {
+  position: absolute;
+  inset-block-end: min(12rem, 34vmin);
+  inset-inline-start: -2rem;
+  inline-size: 4rem;
+  overflow: visible;
+  fill: none;
+  stroke: var(--color-royale-hurt);
+  stroke-width: 7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  filter: drop-shadow(0 0 1px var(--color-ink)) drop-shadow(0 2px 0 var(--color-ink));
+  animation: life 1.4s linear both;
+}
+
+.frost,
+.lowHealth {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+}
+
+.frost {
+  background:
+    radial-gradient(ellipse 34% 40% at 0% 0%, var(--color-royale-frost), var(--color-royale-frost-clear)),
+    radial-gradient(ellipse 40% 34% at 100% 0%, var(--color-royale-frost), var(--color-royale-frost-clear)),
+    radial-gradient(ellipse 42% 32% at 0% 100%, var(--color-royale-frost), var(--color-royale-frost-clear)),
+    radial-gradient(ellipse 32% 42% at 100% 100%, var(--color-royale-frost), var(--color-royale-frost-clear)),
+    radial-gradient(ellipse at center, var(--color-royale-frost-clear) 58%, var(--color-royale-frost) 108%);
+}
+
+.lowHealth {
+  background: radial-gradient(ellipse at center, transparent 58%, var(--color-royale-hurt-edge) 108%);
+}
+
+.frost[data-on="true"],
+.lowHealth[data-on="true"] {
+  opacity: 1;
+}
+
+/* ------------------------------------------------------------------- scope */
+
+.scope {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+}
+
+/* The shade round it is the lens's own shadow, so the two sway as one. */
+.lens {
+  inline-size: min(80vmin, 46rem);
+  block-size: min(80vmin, 46rem);
+  border: 0.625rem solid var(--color-ink);
+  border-radius: 50%;
+  box-shadow: 0 0 0 100vmax var(--color-royale-scope-shroud);
+}
+
+.lens path {
+  fill: none;
+  stroke: var(--color-ink);
+  stroke-width: 0.7;
+}
+
+.lens circle {
+  fill: var(--color-royale-hurt);
+}
+
+/* --------------------------------------------------------------- the drop */
+
+.drop {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  overflow-y: auto;
+  padding: max(1rem, env(safe-area-inset-top)) max(1rem, env(safe-area-inset-right)) max(1rem, env(safe-area-inset-bottom)) max(1rem, env(safe-area-inset-left));
+  background: var(--color-scrim);
+  pointer-events: auto;
+}
+
+.dropBody {
+  display: grid;
+  grid-template-columns: auto minmax(0, 26rem);
+  gap: clamp(1.25rem, 3vw, 3rem);
+  align-items: center;
+  justify-content: center;
+  margin: auto;
+}
+
+.dropMap {
+  --side: min(100dvh - 2rem, 100vw - 26rem, 48rem);
+  inline-size: var(--side);
+  block-size: var(--side);
+}
+
+.dropPanel {
+  display: grid;
+  gap: 1.25rem;
+}
+
+.dropTitle {
+  margin: 0;
+  font: 900 clamp(2.75rem, 5vw, 4.5rem) / 0.95 var(--font-display);
+  letter-spacing: -0.02em;
+}
+
+.dropHelp {
+  margin: 0;
+  color: var(--color-text-secondary);
+  font-size: 1.0625rem;
+  font-weight: 700;
+  line-height: 1.5rem;
+}
+
+.crew {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 0.5rem;
+  min-inline-size: 0;
+}
+
+.crew legend {
+  padding: 0;
+  margin-block-end: 0.5rem;
+  color: var(--color-text-secondary);
+  font-weight: 700;
+}
+
+.crew legend strong {
+  color: var(--color-text-primary);
+  font: 900 1.1875rem/1.2 var(--font-display);
+}
+
+.face {
+  position: relative;
+  aspect-ratio: 1;
+  overflow: hidden;
+  border: 2.5px solid var(--color-ink);
+  border-radius: 1rem;
+  background: var(--color-surface-control);
+  cursor: pointer;
+}
+
+.face:has(:checked) {
+  background: var(--color-ice);
+  box-shadow: 0 0 0 3px var(--color-snow);
+}
+
+.face:has(:focus-visible) {
+  outline: 3px solid var(--color-focus-ring);
+  outline-offset: 4px;
+}
+
+.keys {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1rem;
+  margin: 0;
+  padding: 0;
+  color: var(--color-text-secondary);
+  font-size: 0.875rem;
+  font-weight: 700;
+  list-style: none;
+}
+
+.dropLinks {
+  display: flex;
+  gap: 0.5rem 1.5rem;
+}
+
+.textButton {
+  display: inline-flex;
+  align-items: center;
+  justify-self: start;
+  min-block-size: 2.75rem;
+  color: var(--color-accent-text);
+  font-size: 1rem;
+  font-weight: 800;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+  cursor: pointer;
+}
+
+/* ---------------------------------------------------------------- settings */
+
+.settings {
+  display: grid;
+  gap: 1.25rem;
+}
+
+.slider {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 0 1rem;
+  align-items: center;
+  padding-block: 0.625rem 0.25rem;
+}
+
+.slider label {
+  font-size: 0.9375rem;
+  font-weight: 700;
+}
+
+.slider output {
+  font: 900 1.125rem/1.25rem var(--font-display);
+  font-variant-numeric: tabular-nums;
+}
+
+.slider input {
+  grid-column: 1 / -1;
+  inline-size: 100%;
+  block-size: 2.75rem;
+  margin: 0;
+  background: none;
+  cursor: pointer;
+  appearance: none;
+  touch-action: pan-y;
+}
+
+.slider input:focus-visible {
+  border-radius: 999px;
+  outline-offset: -2px;
+}
+
+.slider input::-webkit-slider-runnable-track {
+  block-size: 1rem;
+  border: 2.5px solid var(--color-ink);
+  border-radius: 999px;
+  background: linear-gradient(to right, var(--color-ice) calc(var(--share) * 100%), var(--color-meter-empty) 0);
+}
+
+.slider input::-moz-range-track {
+  block-size: 0.6875rem;
+  border: 2.5px solid var(--color-ink);
+  border-radius: 999px;
+  background: var(--color-meter-empty);
+}
+
+.slider input::-moz-range-progress {
+  block-size: 0.6875rem;
+  border-radius: 999px;
+  background: var(--color-ice);
+}
+
+.slider input::-webkit-slider-thumb {
+  inline-size: 1.75rem;
+  block-size: 1.75rem;
+  margin-block-start: -0.53125rem;
+  border: 2.5px solid var(--color-ink);
+  border-radius: 999px;
+  background: var(--color-snow);
+  appearance: none;
+}
+
+.slider input::-moz-range-thumb {
+  box-sizing: border-box;
+  inline-size: 1.75rem;
+  block-size: 1.75rem;
+  border: 2.5px solid var(--color-ink);
+  border-radius: 999px;
+  background: var(--color-snow);
+}
+
+/* ------------------------------------------------------------------- hover */
+
+@media (hover: hover) {
+  .slot:not(:disabled, [aria-pressed="true"]):hover,
+  .face:not(:has(:checked)):hover {
+    background: var(--color-surface-control-hover);
+  }
+
+  .textButton:hover {
+    color: var(--color-text-primary);
+  }
+}
+
+/* ------------------------------------------------------------------- sizes */
+
+/* Two columns of settings where there's room, on a phone held sideways too. */
+@media (min-width: 44rem) {
+  .settings {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 1.5rem;
+  }
+}
+
+/* A phone, either way up: smaller, and nothing in the way of the thumbs. */
+@media (max-width: 40rem), (max-height: 30rem) {
+  .vitals {
+    gap: 0.25rem;
+    inline-size: 11.5rem;
+    padding: 0.4375rem 0.625rem;
+  }
+
+  .meter {
+    grid-template-columns: 1.125rem minmax(0, 1fr) 1.875rem;
+    gap: 0.4375rem;
+  }
+
+  .bar {
+    block-size: 0.8125rem;
+  }
+
+  .meterValue {
+    font-size: 1rem;
+    line-height: 1.125rem;
+  }
+
+  .feedLine {
+    font-size: 0.75rem;
+    line-height: 1.125rem;
+  }
+
+  .minimapFrame {
+    inline-size: 6rem;
+    block-size: 6rem;
+  }
+
+  .minimapFrame .mapCar {
+    inline-size: 0.5rem;
+  }
+
+  .minimapYou.mapYou {
+    inline-size: 1.25rem;
+    block-size: 1.25rem;
+  }
+
+  .pill {
+    gap: 0.75rem;
+    padding: 0.1875rem 0.75rem;
+    font-size: 0.8125rem;
+  }
+
+  .pill strong,
+  .distance {
+    font-size: 1rem;
+  }
+
+  .wayBack {
+    font-size: 0.8125rem;
+  }
+
+  .prompt > span {
+    font-size: 1rem;
+  }
+}
+
+/* Sideways, short: the map as tall as the screen, the yetis in two rows. */
+@media (max-height: 30rem) and (orientation: landscape) {
+  .minimapFrame {
+    inline-size: 5.5rem;
+    block-size: 5.5rem;
+  }
+
+  /* Room for one between the count and the aim. */
+  .badge:not(:first-child) {
+    display: none;
+  }
+
+  .drop {
+    padding-block: 0.75rem;
+  }
+
+  .dropBody {
+    gap: 1.25rem;
+  }
+
+  .dropMap {
+    --side: min(100dvh - 1.5rem, 100vw - 25rem);
+  }
+
+  .dropPanel {
+    gap: 0.625rem;
+  }
+
+  .dropTitle {
+    font-size: 2rem;
+  }
+
+  .dropHelp {
+    font-size: 0.9375rem;
+    line-height: 1.25rem;
+  }
+
+  .crew {
+    grid-template-columns: repeat(8, minmax(0, 1fr));
+    gap: 0.375rem;
+  }
+
+  .crew legend {
+    margin-block-end: 0.25rem;
+  }
+
+  .face {
+    border-radius: 0.75rem;
+  }
+}
+
+/* Upright: the count over your bars' row, the map on top before the drop. */
+@media (orientation: portrait) {
+  .top {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+
+  .topMiddle {
+    grid-row: 2;
+    grid-column: 1 / -1;
+  }
+
+  .topEnd {
+    grid-column: 2;
+    grid-row: 1;
+  }
+
+  /* One line, so the count under it stays put. */
+  .feedLine:not(:last-child) {
+    display: none;
+  }
+
+  .touchGun {
+    flex-direction: column;
+    gap: 0.125rem;
+  }
+
+  .touchGun > svg {
+    block-size: 1.125rem;
+  }
+
+  .touchGun .mag {
+    font-size: 1.5rem;
+  }
+
+  .dropBody {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1rem;
+    max-inline-size: 34rem;
+  }
+
+  .dropMap {
+    --side: min(100vw - 2rem, 42dvh);
+    justify-self: center;
+  }
+
+  .dropPanel {
+    gap: 0.875rem;
+  }
+
+  .crew {
+    grid-template-columns: repeat(auto-fill, minmax(3.25rem, 1fr));
+  }
+
+  .dropLinks {
+    justify-content: center;
+  }
+}
+
+/* ------------------------------------------------------------------ motion */
+
+:where([data-paused="true"]) :is(.feedLine, .badge, .damage, .splat, .hurtArrow > svg) {
+  animation-play-state: paused;
+}
+
+@keyframes life {
+  0%,
+  75% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+@keyframes melt {
+  0%,
+  25% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  :where([data-motion="full"]) .barFill {
+    transition: transform 160ms ease-out;
+  }
+
+  :where([data-motion="full"]) :is(.frost, .lowHealth) {
+    transition: opacity 500ms ease-out;
+  }
+
+  :where([data-motion="full"]) :is(.spreadUp, .spreadDown, .spreadLeft, .spreadRight) {
+    transition: transform 120ms ease-out;
+  }
+
+  :where([data-motion="full"]) .badge {
+    animation:
+      pop 380ms cubic-bezier(0.2, 1.4, 0.4, 1) backwards,
+      life var(--life) linear both;
+  }
+
+  :where([data-motion="full"]) .damage {
+    animation:
+      float 900ms cubic-bezier(0.2, 0.7, 0.3, 1) both,
+      life 900ms linear both;
+  }
+
+  :where([data-motion="full"]) .splat {
+    animation:
+      splat 140ms cubic-bezier(0.2, 1.4, 0.4, 1) backwards,
+      melt 1.8s ease-in both;
+  }
+
+  :where([data-motion="full"]) .pin {
+    animation: land 320ms cubic-bezier(0.2, 1.4, 0.4, 1) backwards;
+  }
+
+  :where([data-motion="full"]) .slot:active:not(:disabled) {
+    scale: 0.96;
+  }
+}
+
+@keyframes pop {
+  from {
+    scale: 1.5;
+  }
+}
+
+@keyframes float {
+  to {
+    transform: translateY(-2.75rem);
+  }
+}
+
+@keyframes splat {
+  from {
+    scale: 0.3;
+  }
+}
+
+@keyframes land {
+  from {
+    transform: translateY(-1.5rem);
+  }
+}

@@ -1,13 +1,16 @@
 /**
- * The front page: Lofi on his ice block with the two ways in, then what the game is. How he woke up,
- * the island, a 3v3 match, everyone you can play, who's against you, the controls and the questions
+ * The front page: Lofi on his ice block with the three ways in, then what the game is. How he woke up,
+ * the island, a 3v3 match, the Royale, everyone you can play, who's against you, the controls and the questions
  * people ask. The words are in facts.ts; the paintings come from scripts/yeti, the clips from the game (scripts/clips).
  */
 import Image, { getImageProps } from "next/image";
 import Link from "next/link";
+import { AccountButton } from "../../account";
+import { BRAND_LINES } from "../../brand";
 import { RIVALS } from "../../data/crew";
 import { MapNames } from "../../open-world/MapNames";
 import { CAMPAIGN_MAP } from "../../open-world/campaign-map-manifest";
+import { GunGlyph } from "../../royale/hud/glyphs";
 import { cx } from "../cx";
 import { Icon } from "../components/Icon";
 import { actionClass, type ActionSize } from "../components/Kit";
@@ -19,7 +22,7 @@ import { FullscreenButton } from "../shell/FullscreenButton";
 import { Clip } from "./Clip";
 import { CrewBrowser } from "./CrewBrowser";
 import { Footer } from "./Footer";
-import { ABILITIES, BOSSES, CONTROLS, FOES, ISLAND_SHOTS, LEVELS, MATCH, ORDERS, PLACES, QUESTIONS, TO_FIND, type Shot } from "./facts";
+import { ABILITIES, BOSSES, CONTROLS, FOES, ISLAND_SHOTS, LEVELS, MATCH, ORDERS, PLACES, QUESTIONS, ROYALE, TO_FIND, type Shot } from "./facts";
 import styles from "./landing.module.css";
 
 const HERO = { alt: "Lofi, a white-furred yeti with a blue face, plants a yellow flag on a block of ice while his crew cheers", sizes: "max(100vw, 178vh)", loading: "eager", fetchPriority: "high" } as const;
@@ -36,6 +39,14 @@ function Battle({ primary = false }: { primary?: boolean }) {
   return (
     <Link href="/play" className={actionClass(primary ? "primary" : "secondary", "lg")} data-enter-game="">
       Start a 3v3 battle
+    </Link>
+  );
+}
+
+function Royale() {
+  return (
+    <Link href="/play/royale" className={actionClass("secondary", "lg")} data-enter-game="">
+      Play the Royale
     </Link>
   );
 }
@@ -69,16 +80,20 @@ export function Landing() {
           <img {...wide} className={styles.scene} />
         </picture>
         <Snow />
-        <FullscreenButton className={styles.fullscreen} />
+        <div className={styles.corner}>
+          <AccountButton />
+          <FullscreenButton className="" />
+        </div>
         <div className={styles.copy}>
           <h1 className={styles.wordmark}>
-            Lofi <span>Chronicles</span>
+            {BRAND_LINES[0]} <span>{BRAND_LINES[1]}</span>
           </h1>
           <div className={styles.start}>
             <p className={styles.lead}>Ten thousand years in the ice, and he’s finally awake.</p>
             <nav aria-label="Play" className={styles.ways}>
               <Explore first />
               <Battle />
+              <Royale />
             </nav>
           </div>
         </div>
@@ -211,6 +226,30 @@ export function Landing() {
         </ul>
       </section>
 
+      <section aria-labelledby="royale" className={styles.section}>
+        <header className={styles.head}>
+          <h2 id="royale" className={styles.title}>
+            Twenty drop in, one stays standing
+          </h2>
+          <p className={styles.intro}>A big snowy island, guns that shoot snow and a blizzard closing in. It’s you against nineteen others, all run by the computer.</p>
+          <Royale />
+        </header>
+        <div className={styles.match}>
+          <div className={styles.frame}>
+            <Image src={ART.home.royale.src} alt="Yetis firing snow guns at each other in front of the rocket, while one more drops in from the sky" fill sizes="(max-width: 56rem) min(100vw, 754px), min(56vw, 961px)" className={styles.art} />
+          </div>
+          <ol className={styles.steps}>
+            {ROYALE.map((step) => (
+              <li key={step.name}>
+                <span className={styles.badge}>{step.icon === "gun" ? <GunGlyph gun={2} className="w-11" /> : <AbilityGlyph kind={step.icon} className="size-8" />}</span>
+                <h3 className={styles.name}>{step.name}</h3>
+                <p className={styles.line}>{step.line}</p>
+              </li>
+            ))}
+          </ol>
+        </div>
+      </section>
+
       <section aria-labelledby="crew" className={styles.section}>
         <header className={styles.head}>
           <h2 id="crew" className={styles.title}>
@@ -289,6 +328,7 @@ export function Landing() {
           <div className={styles.ways}>
             <Explore />
             <Battle />
+            <Royale />
           </div>
         </div>
       </section>

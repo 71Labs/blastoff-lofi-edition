@@ -35,9 +35,11 @@
   user-select: none;
 }
 
-.fullscreen {
+.corner {
   position: absolute;
   z-index: 1;
+  display: flex;
+  gap: 0.75rem;
   inset-block-start: max(1.25rem, env(safe-area-inset-top));
   inset-inline-end: max(1.25rem, env(safe-area-inset-right));
 }
@@ -55,7 +57,7 @@
 .wordmark {
   margin: 0;
   color: var(--color-snow);
-  font: 900 clamp(3.25rem, min(7.6vw, 16dvh), 10rem) / 0.86 var(--font-display);
+  font: 900 clamp(2.75rem, min(6.2vw, 14dvh), 8rem) / 0.9 var(--font-display);
   letter-spacing: -0.02em;
   paint-order: stroke fill;
   -webkit-text-stroke: 0.1em var(--color-ink);
@@ -337,8 +339,8 @@
 
 .moves {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: clamp(2.5rem, 6vw, 6rem);
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(2rem, 4vw, 4rem);
   margin-block: clamp(3.5rem, 7vw, 6rem);
 }
 
@@ -509,8 +511,8 @@
 /* The controls. */
 .controls {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: clamp(2.5rem, 6vw, 6rem);
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(2rem, 4vw, 4rem);
 }
 
 .keys > div {
@@ -717,12 +719,13 @@
 
   .copy {
     justify-items: center;
-    padding: max(1.5rem, env(safe-area-inset-top)) 1.25rem max(2rem, env(safe-area-inset-bottom));
+    /* His name starts under the corner's buttons. */
+    padding: calc(max(1.25rem, env(safe-area-inset-top)) + 3.25rem) 1.25rem max(2rem, env(safe-area-inset-bottom));
     text-align: center;
   }
 
   .wordmark {
-    font-size: min(14vw, 13dvh);
+    font-size: min(10.8vw, 12dvh);
   }
 
   .start {

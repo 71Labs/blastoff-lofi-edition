@@ -184,6 +184,10 @@
     object-position: 11% 50%;
   }
 
+  .gang .art {
+    object-position: 68% 50%;
+  }
+
   .faceOff .title {
     font-size: min(9.5vw, 4rem);
   }

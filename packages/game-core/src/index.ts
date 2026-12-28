@@ -13,6 +13,7 @@ export {
 } from "./match";
 export type { AgentState, ManualTeamState, MatchState, Outcome, Phase, PointMilli, ShotRecord, TeamId } from "./match";
 export {
+  AIM_SCALE,
   AIM_STEPS,
   AIM_VECTORS,
   BUTTON,
@@ -56,3 +57,4 @@ export { playManualMatch } from "./manual-balance";
 export type { ManualPlayerMode } from "./manual-balance";
 export * as openWorld from "./open-world/index";
 export * as campaign from "./campaign/index";
+export * as royale from "./royale/index";

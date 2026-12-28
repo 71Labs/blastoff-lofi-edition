@@ -5,6 +5,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import type { CharacterId } from "../../contracts";
+import { BRAND_LINES } from "../../brand";
 import { getYeti } from "../../data/crew";
 import { Snow } from "../components/Snow";
 import styles from "./footer.module.css";
@@ -13,6 +14,7 @@ const HERE = [
   ["#story", "How he woke up"],
   ["#island", "The island"],
   ["#battle", "3v3 battles"],
+  ["#royale", "The Royale"],
   ["#crew", "The crew"],
   ["#foes", "What else thawed"],
   ["#controls", "How to play"],
@@ -37,6 +39,11 @@ export function Footer() {
             <li>
               <Link href="/play" data-enter-game="">
                 Start a 3v3 battle
+              </Link>
+            </li>
+            <li>
+              <Link href="/play/royale" data-enter-game="">
+                Play the Royale
               </Link>
             </li>
           </ul>
@@ -74,7 +81,7 @@ export function Footer() {
           ))}
         </div>
         <p aria-hidden="true" className={styles.name}>
-          Lofi <span>Chronicles</span>
+          {BRAND_LINES[0]} <span>{BRAND_LINES[1]}</span>
         </p>
         <svg aria-hidden="true" viewBox="0 0 1440 120" preserveAspectRatio="none" className={styles.drift}>
           <path d="M0 58C120 30 236 26 372 40s238 26 372 14 214-38 356-34 236 34 340 26v76H0Z" />

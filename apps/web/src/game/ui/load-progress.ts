@@ -5,9 +5,9 @@
  */
 import { useSyncExternalStore } from "react";
 
-export type LoadMode = "world" | "battle";
+export type LoadMode = "world" | "battle" | "royale";
 
-const shares: Record<LoadMode, number> = { world: 0, battle: 0 };
+const shares: Record<LoadMode, number> = { world: 0, battle: 0, royale: 0 };
 const listeners = new Set<() => void>();
 const tell = (): void => listeners.forEach((listener) => listener());
 
