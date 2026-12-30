@@ -77,6 +77,7 @@ function signedIn(account: Account): void {
   setHint(account);
   set({ status: "signed-in", account, error: null, busy: null });
   void syncProgress();
+  void sendRanked();
 }
 
 function signedOut(): void {
@@ -122,10 +123,16 @@ export function startAccount(): void {
 
   setInterval(() => void (hasNews() && syncProgress()), SYNC_EVERY_MS);
   document.addEventListener("visibilitychange", () => {
-    if (document.visibilityState === "visible") void syncProgress();
+    if (document.visibilityState === "visible") {
+      void syncProgress();
+      if (get().account) void sendRanked();
+    }
     else if (hasNews()) void syncProgress(true);
   });
 }
+
+/** Matches still waiting to be checked for the leaderboard (ranked.ts, which needs this file). */
+const sendRanked = () => import("./ranked").then(({ sendWaiting }) => sendWaiting());
 
 /* ------------------------------------------------------------------- sync */
 

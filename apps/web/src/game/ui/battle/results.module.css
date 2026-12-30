@@ -262,6 +262,19 @@
   text-wrap: nowrap;
 }
 
+/* Whether it's on the leaderboard, under what to do next. */
+.next > .ranked.ranked {
+  grid-column: 1 / -1;
+  order: 2;
+  min-block-size: 0;
+  margin: 0;
+  padding: 0;
+  font-size: 0.9375rem;
+  line-height: 1.35;
+  text-align: center;
+  text-wrap: pretty;
+}
+
 /* Paper squares for a win. */
 .confetti {
   position: absolute;

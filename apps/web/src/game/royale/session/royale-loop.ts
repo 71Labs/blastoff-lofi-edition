@@ -24,6 +24,7 @@ import { BUTTON, royale } from "@lofi/game-core";
 import type { CharacterId } from "../../contracts";
 import { DEFAULT_ROYALE_CHARACTER, entrantCharacters } from "./royale-characters";
 import { InputLatch } from "../../input/latch";
+import { InputLog } from "../../ranked/input-log";
 import {
   FIRE_BLOCK_SECONDS,
   PLAYER_INDEX,
@@ -85,6 +86,8 @@ export class RoyaleLoop {
   readonly lastShotTick: Int32Array;
   readonly lastHitTick: Int32Array;
   readonly outTick: Int32Array;
+  /** What you pressed each tick until you were out: the server plays a ranked match again from it (ranked/). */
+  readonly inputs = new InputLog();
   /** Dev and tests: play the clock this many times faster. */
   timeScale = 1;
 
@@ -332,6 +335,7 @@ export class RoyaleLoop {
         ? this.takeInput()
         : null;
     const mine = inputs[this.playerIndex];
+    if (this.player.stage !== "out") this.inputs.push(mine ?? null);
     const blocked = mine && (mine.buttons & BUTTON.fire) !== 0 ? fireBlock(this.player, state) : null;
     royale.stepRoyale(state, inputs);
     if (blocked) {

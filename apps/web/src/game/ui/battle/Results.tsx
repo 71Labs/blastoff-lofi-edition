@@ -9,6 +9,7 @@ import { RULES } from "@lofi/game-core";
 import type { AgentStats, BattleResult, SlotIndex, TeamId } from "@/game/contracts";
 import { getCharacter } from "@/game/data/roster";
 import { useGameStore } from "@/game/session";
+import { RankedNote } from "../../account";
 import { ART } from "../art-manifest";
 import { Figure } from "../components/Figure";
 import { Action, Bar } from "../components/Kit";
@@ -39,6 +40,7 @@ export function Results() {
   const result = useGameStore((s) => s.result);
   const rematch = useGameStore((s) => s.rematch);
   const goTo = useGameStore((s) => s.goTo);
+  const seed = useGameStore((s) => s.battle?.seed);
   const heading = useFocusOnMount<HTMLHeadingElement>();
   if (!result) return null;
   const mine = result.playerTeam;
@@ -79,6 +81,7 @@ export function Results() {
           <Action tone="secondary" onClick={() => goTo("squad")}>
             Change crew
           </Action>
+          {seed === undefined ? null : <RankedNote seed={seed} className={styles.ranked} />}
         </nav>
         <CrewTable result={result} team={rival} title={rivalName} />
       </div>

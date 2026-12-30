@@ -6,6 +6,7 @@
  * Read with selectors, e.g. `useGameStore((s) => s.hud?.secondsLeft)`, so a component
  * only re-renders when its slice changes.
  */
+import { takeRankedSeed } from "../account/ranked";
 import type { CommandKind, Strategy } from "@lofi/game-core";
 import { create } from "zustand";
 import { createJSONStorage, persist, type StateStorage } from "zustand/middleware";
@@ -181,7 +182,7 @@ export const useGameStore = create<GameState>()(
         if (!squad) return false;
         set({
           screen: "battle",
-          battle: newBattle(squad, opponentId),
+          battle: newBattle(squad, opponentId, takeRankedSeed("battle") ?? undefined),
           hud: null,
           feed: [],
           result: null,
@@ -194,7 +195,7 @@ export const useGameStore = create<GameState>()(
         // Same squads, same rival, new seed.
         set({
           screen: "battle",
-          battle: newBattle(battle.squads[0], battle.squads[1].id),
+          battle: newBattle(battle.squads[0], battle.squads[1].id, takeRankedSeed("battle") ?? undefined),
           hud: null,
           feed: [],
           result: null,

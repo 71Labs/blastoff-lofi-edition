@@ -415,7 +415,7 @@ export function rampCoords(ramp: Ramp, x: number, z: number): { t: number; later
 /** Surface height of the ramp at (x, z), or null if (x, z) is off the ramp. */
 export function rampHeightAt(ramp: Ramp, x: number, z: number, margin = 1e-6): number | null {
   const { t, lateral } = rampCoords(ramp, x, z);
-  const len = Math.hypot(ramp.to.x - ramp.from.x, ramp.to.z - ramp.from.z);
+  const len = Math.sqrt((ramp.to.x - ramp.from.x) ** 2 + (ramp.to.z - ramp.from.z) ** 2);
   const slackT = margin / len;
   if (t < -slackT || t > 1 + slackT || Math.abs(lateral) > ramp.width / 2 + margin) return null;
   const clamped = Math.min(1, Math.max(0, t));

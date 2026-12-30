@@ -23,15 +23,25 @@ The browser sends what changed when you arrive, every 45 seconds while something
 - **The island** is one save, taken whole. Of two, the one further along stays: chapters cleared, then quests, camps, things found, time played. As far along as each other, the newer one stays. **Restart chapter** replaces the account's save only from a device that was up to date, and the old one is set aside in `islandBefore`.
 - **Records** are sums. A device sends each batch of matches with an id, so one sent twice counts once.
 
-A save that arrives while you're on the island isn't put under you: it waits until you're back on the hub. Progress is what the browser says it is, so don't hang prizes on it.
+A save that arrives while you're on the island isn't put under you: it waits until you're back on the hub. Progress is what the browser says it is, so only its owner sees it.
 
 ## The leaderboard
 
-The hub shows the top twenty of three boards (`GET /api/leaderboard`, `apps/web/src/server/leaderboard.ts`): the Royale and the 3v3 by wins, then knockouts, and the island by quests finished, then things found. `GET /api/leaderboard/me` says where you are on each. Only signed-in players are on it, and starting the island over doesn't cost you your place.
+The hub shows the top twenty of two boards (`GET /api/leaderboard`, `apps/web/src/server/leaderboard.ts`): the Royale and the 3v3, by wins, then knockouts. `GET /api/leaderboard/me` says where you are on each. The island isn't ranked: hours of free play can't be checked the way a match can. Its progress stays your own.
+
+**Every score is checked.** The browser never says how a match went (`apps/web/src/server/matches.ts`, `apps/web/src/game/ranked`):
+
+1. Signed in, the game asks for a ticket before a match (`POST /api/matches/ticket`). It holds the match's seed, whose it is and when, signed by the server.
+2. While you play, the game writes down what you press each tick, up to about 100 KB for a long match.
+3. Afterwards it sends the ticket and that log (`POST /api/matches`). The server plays the match again from them and counts what it finds. The engine works in whole numbers, so Chrome, Safari and the server get the same match.
+
+A ticket counts once, within a day, and no sooner than the match takes to play. An account can't have played for longer than it has existed. A match that can't be sent waits in the browser and goes later. Signed out, or with no ticket, a match isn't ranked; it still counts in your own record.
+
+**What that doesn't prove.** The inputs earn the result, but the server can't tell a person from a program that plays well. Bear that in mind before a prize ever hangs on a board.
+
+**When you change the rules.** Anything that changes how a match plays needs `RULES_VERSION` raised (`game/ranked/rules-version.ts`), or matches started before a release are checked against the rules after it. `game/ranked/__tests__/replay.test.mts` fails until you do.
 
 **Your name.** Until you choose one, you're "Yeti" and four letters of your random account id. The name Google gave us, your email and your passkey's address are never shown.
-
-**What it's worth.** The browser reports its own matches, and nothing here proves them. The server only turns away totals nobody could have played: a new account can bring 30 matches with it, then one for every half minute that passes, up to 200 saved up, and no more knockouts in a match than there are rivals to knock out. What it turns away still counts in the player's own records. Before a prize ever hangs on a board, matches need checking: the engine replays exactly, so a match can be sent as its seed and the player's inputs, and played again on the server.
 
 Everyone gets the same answer, kept for 30 seconds by Vercel's edge and by each server.
 
@@ -50,7 +60,8 @@ Redis over Upstash's REST API, every key under the season's prefix, `lofi-s1/`. 
 | `accounts/by-passkey/<address>` | which account a passkey is |
 | `passkeys/<sha256 of the credential ID>` | the passkey's public key |
 | `progress/<id>` | the island, records, what counts on the boards, the save before a restart |
-| `board/<mode>` | a sorted set of account ids and their scores |
+| `verified/<mode>` | a sorted set of account ids and their checked scores |
+| `match-used/<ticket>` | a match that has been counted, for a day |
 | `passkey-used/…`, `progress-lock/…`, `rate/…` | short-lived: used messages, one save at a time, rate limits (by keyed hash, never an address) |
 
 ## Running it

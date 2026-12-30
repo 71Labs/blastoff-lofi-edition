@@ -24,8 +24,6 @@ import {
   diffSnapshots,
   emptyStats,
   initialEvents,
-  issueCommand,
-  kitsForCharacters,
   mostValuable,
   orderReady,
   snapshotMatch,
@@ -43,11 +41,10 @@ import {
   type MatchState,
   type NodeId,
   type TeamId,
-  type TeamKits,
 } from "@lofi/game-core";
-import { houseCommand, type HouseCommandView } from "../data/house-crews";
-import { getCharacter } from "../data/roster";
 import { InputLatch } from "../input/latch";
+import { beforeTick, createBattle, secondsLeft } from "../ranked/battle-sim";
+import { InputLog } from "../ranked/input-log";
 import { worldYawFromAim } from "../input/mapping";
 import { nodeToWorld, simToWorld, teamForwardYaw, yawFromWorldDelta } from "../world/coords";
 import type {
@@ -87,8 +84,6 @@ const MAX_FRAME_SECONDS = 0.25;
 /** This long without a drawn frame and the page's clock takes over (ms). */
 const SCENE_QUIET_MS = 200;
 const MAX_STEPS_PER_ADVANCE = 8;
-/** House crews reconsider commands twice a second. */
-const OPPONENT_DECISION_TICKS = 15;
 /** Loose cells sharing a node fan out on a ring this wide (metres). */
 const FUEL_STACK_RADIUS = 0.35;
 /** ActorFrame.firing stays on this long after an aimed pulse (muzzle flash, recoil). */
@@ -130,19 +125,6 @@ function activeCommand(state: MatchState, team: TeamId): CommandKind | null {
 }
 
 /**
- * Seconds left in the current phase (regulation, then overtime). Once finished, the clock
- * stays where the match ended: a rocket filled with 13 s to go shows 0:13, not 0:00.
- */
-function secondsLeft(state: MatchState): number {
-  const hz = state.rules.simHz;
-  const regulation = ticks(state.rules.regulationSeconds, hz);
-  const overtime = ticks(state.rules.overtimeSeconds, hz);
-  const inRegulation = state.phase === "regulation" || (state.phase === "finished" && state.tick <= regulation);
-  if (inRegulation) return Math.max(0, (regulation - state.tick) / hz);
-  return Math.max(0, (regulation + overtime - state.tick) / hz);
-}
-
-/**
  * ActorFrame.knocked: true for the whole fall (knockedTicks from the knockdown), even when
  * a kit's recovery is shorter than it (spawn protection covers the extra ticks). Whatever
  * recovery is left after the fall is `recovering`. `knockedAtTick` is -1 before any knockdown.
@@ -151,18 +133,14 @@ export function isFalling(knockedAtTick: number, tick: number, knockedTicks: num
   return knockedAtTick >= 0 && !finished && tick - knockedAtTick < knockedTicks;
 }
 
-/** Each slot's kit comes from its character: the role's kit plus the character's own perk. */
-function kitsOf(squad: Squad): TeamKits {
-  const [a, b, c] = squad.lineup.map((id) => ({ id, role: getCharacter(id).role }));
-  return kitsForCharacters([a!, b!, c!]);
-}
-
 export class MatchLoop {
   readonly setup: BattleSetup;
   readonly state: MatchState;
   /** Mutated in place every advance. The scene reads it through renderFrameRef. */
   readonly frame: RenderFrame;
   readonly stats: AgentStats[] = emptyStats();
+  /** What you pressed each tick: the server plays a ranked match again from it (ranked/). */
+  readonly inputs = new InputLog();
 
   private readonly sinks: MatchLoopSinks;
   private readonly stepSeconds: number;
@@ -224,16 +202,7 @@ export class MatchLoop {
     this.loopStatus = this.introLeft > 0 ? "intro" : "live";
     this.held = options.holdIntro === true && this.loopStatus === "intro";
 
-    const [home, away] = this.setup.squads;
-    this.state = createMatch({
-      rules,
-      seed: this.setup.seed,
-      strategies: [home.strategy, away.strategy],
-      kits: [kitsOf(home), kitsOf(away)],
-      manual: { teams: [{ slot: manual.slot }, null] },
-      abilities: { teams: [ABILITY_KINDS, null] },
-      house: away.level ? { team: 1, level: away.level } : null,
-    });
+    this.state = createBattle(this.setup);
     this.agents = [...this.state.agents].sort((a, b) => a.team - b.team || a.slot - b.slot);
     this.prevSnapshot = snapshotMatch(this.state);
     this.pendingInitial = initialEvents(this.prevSnapshot);
@@ -490,12 +459,9 @@ export class MatchLoop {
    * order in it), and twice a second the rival crew's own order.
    */
   private applyInputs(): void {
-    const state = this.state;
-    if (this.inputActive) applyInput(state, this.setup.playerTeam, this.latch.take());
-    if (state.tick % OPPONENT_DECISION_TICKS !== 0) return;
-    const rival: TeamId = this.setup.playerTeam === 0 ? 1 : 0;
-    const kind = houseCommand(this.setup.squads[1].commandPolicy, this.houseView(rival));
-    if (kind) issueCommand(state, rival, kind);
+    const frame = this.inputActive ? this.latch.take() : null;
+    this.inputs.push(frame);
+    beforeTick(this.state, this.setup, frame);
   }
 
   /** The sim's state of the character the player drives. */
@@ -516,17 +482,6 @@ export class MatchLoop {
   /** Notes who fired an aimed pulse this step (state.shots resets every tick), for `firing`. */
   private collectShots(): void {
     for (const shot of this.state.shots ?? []) this.lastShotTick[shot.team * 3 + shot.slot] = shot.tick;
-  }
-
-  private houseView(team: TeamId): HouseCommandView {
-    const state = this.state;
-    return {
-      secondsLeft: secondsLeft(state),
-      phase: state.phase === "overtime" ? "overtime" : "regulation",
-      ownScore: state.deposited[team],
-      rivalScore: state.deposited[team === 0 ? 1 : 0],
-      ready: state.phase !== "finished" && commandCooldownRemaining(state, team) === 0,
-    };
   }
 
   private motionFor(agent: AgentState, moving: boolean): ActorMotion {

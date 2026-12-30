@@ -5,6 +5,7 @@
  */
 import Image from "next/image";
 import { useId } from "react";
+import { RankedNote } from "../../account";
 import { ART } from "../../ui/art-manifest";
 import { Confetti } from "../../ui/battle/Confetti";
 import shared from "../../ui/battle/results.module.css";
@@ -66,6 +67,7 @@ export function RoyaleResults({ result, playerId, onPlayAgain, onHome }: RoyaleR
             <Action tone="secondary" onClick={onHome}>
               Go home
             </Action>
+            <RankedNote seed={result.seed} className={shared.ranked} />
           </nav>
         </div>
       </div>

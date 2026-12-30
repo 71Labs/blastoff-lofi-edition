@@ -6,6 +6,7 @@ import { BattleScreen } from "@/game/battle/BattleScreen";
 import { useGameStore } from "@/game/session";
 import { PadStatus } from "../PadStatus";
 import { CrewSelect } from "./CrewSelect";
+import { prepareRanked, useAccount } from "../../account";
 import { Results } from "./Results";
 
 declare global {
@@ -18,6 +19,11 @@ declare global {
 export function BattleApp() {
   const screen = useGameStore((s) => s.screen);
   const openSquad = useGameStore((s) => s.openSquad);
+  // Signed in, the next match is a ranked one.
+  const accountId = useAccount().account?.id;
+  useEffect(() => {
+    if (accountId) void prepareRanked("battle");
+  }, [accountId, screen]);
   // The mode opens on the crew (and comes back to it from a battle you leave).
   useEffect(() => {
     if (screen === "menu") openSquad();

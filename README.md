@@ -38,13 +38,13 @@ Find the others, light the beacons, and work out what the last signal was trying
 
 **Pick a game.** The island, a 3v3 or the Royale. Each card keeps count of how you've done.
 
-**Climb the leaderboard.** There are three boards. The Royale and the 3v3 go by wins, then knockouts. The
-island goes by quests finished, then things found. Sign in to be on them. You're "Yeti" and four letters
+**Climb the leaderboard.** There are two boards, one for the Royale and one for the 3v3. Both go by wins,
+then knockouts. Sign in to be on them. You're "Yeti" and four letters
 until you choose a name, and your real name and email are never shown. (The players in the picture are
 made up.)
 
-Scores come from the players' own browsers, and the server turns away the impossible ones. What that does
-and doesn't stop is written down in [docs/accounts.md](docs/accounts.md#the-leaderboard).
+Your browser never reports a score. It sends the server what you pressed, the server plays the whole match
+again on the same engine, and only what it finds is counted. What that does and doesn't stop is written down in [docs/accounts.md](docs/accounts.md#the-leaderboard).
 
 ## 3v3 battles
 
@@ -204,7 +204,8 @@ Freeze. "Adjust aiming", in the pause menu, sets your turning speed and how much
 - **The engine** (`packages/game-core`) is plain TypeScript with no graphics in it. Positions are
   whole millimetres, time is whole ticks, and chance comes from a seed, so the same presses always
   play out the same way. The tests lean on that: they replay whole battles and the whole island and
-  compare the result with a recorded fingerprint.
+  compare the result with a recorded fingerprint. So does the leaderboard, which plays every ranked
+  match again before it counts.
 - **The game** (`apps/web`) is a Next.js app that draws the engine's state with three.js and
   react-three-fiber, and turns the keyboard, touch or controller into the engine's input. It measures
   the device and picks graphics to suit.
@@ -231,9 +232,10 @@ apps/web/src/game
   open-world              the island: walking, driving, fighting, story, map and HUD
   royale                  the Royale: falling, aiming, snow, its map and HUD
   account                 signing in and keeping progress
+  ranked                  recording a ranked match and playing it again
   scene, actors, vfx      the shared scene kit, the yetis and effects
   input, audio, ui        controls, sound, menus, the front page and the hub
-apps/web/src/server       accounts, saved progress and the leaderboard
+apps/web/src/server       accounts, saved progress, the leaderboard and checking ranked matches
 packages/game-core/src    the 3v3's engine
   open-world              the engine for walking and driving round a large world
   royale                  the Royale: its island, guns, match and computer players
@@ -245,7 +247,7 @@ scripts                   how the yetis, guns, clips, map and textures are made
 ## Tests
 
 ```sh
-pnpm test         # 574 tests for the engine, then 923 for the game
+pnpm test         # 574 tests for the engine, then 939 for the game
 pnpm typecheck
 ```
 

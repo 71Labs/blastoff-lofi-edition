@@ -24,8 +24,8 @@ export interface ProgressAnswer {
   kept: "yours" | "account" | null;
 }
 
-export type Board = "royale" | "battle" | "island";
-/** Wins then knockouts in the matches, quests then finds on the island. */
+export type Board = "royale" | "battle";
+/** Wins, then knockouts. */
 export type Tally = [first: number, second: number];
 
 export interface BoardRow {
@@ -47,7 +47,7 @@ export class ApiError extends Error {
   }
 }
 
-async function call<T>(method: string, path: string, body?: unknown, keepalive = false): Promise<T> {
+async function call<T>(method: string, path: string, body?: unknown, keepalive = false, waitMs = 15_000): Promise<T> {
   let response: Response;
   try {
     response = await fetch(path, {
@@ -55,7 +55,7 @@ async function call<T>(method: string, path: string, body?: unknown, keepalive =
       cache: "no-store",
       keepalive,
       ...(body === undefined ? {} : { headers: { "content-type": "application/json" }, body: JSON.stringify(body) }),
-      signal: AbortSignal.timeout(15_000),
+      signal: AbortSignal.timeout(waitMs),
     });
   } catch {
     throw new ApiError(0, "We couldn’t reach the game’s server. Check your connection and try again.");
@@ -77,6 +77,9 @@ export const api = {
   /** Null where accounts aren't set up. */
   boards: () => call<{ boards: Record<Board, BoardRow[]> | null }>("GET", "/api/leaderboard").then((answer) => answer.boards),
   standings: () => call<{ key: string; standings: Record<Board, Standing> }>("GET", "/api/leaderboard/me"),
+  matchTicket: (mode: Board, rules: number) => call<{ ticket: string; seed: number }>("POST", "/api/matches/ticket", { mode, rules }),
+  /** The server plays it again before it answers. */
+  finishMatch: (body: { ticket: string; setup: object; inputs: string }) => call("POST", "/api/matches", body, false, 60_000),
   progress: () => call<ProgressAnswer>("GET", "/api/progress"),
   /** `leaving`: the page may be closing, so the request outlives it (browsers allow that up to 64 KB). */
   saveProgress: (body: { island?: unknown; baseRev?: number | null; restarted?: boolean; batch?: Batch }, leaving: boolean) =>

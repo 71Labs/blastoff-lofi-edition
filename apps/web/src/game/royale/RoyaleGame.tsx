@@ -18,7 +18,7 @@
 import { royale } from "@lofi/game-core";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { recordMatch } from "../account";
+import { finishRanked, isRanked, prepareRanked, recordMatch, takeRankedSeed, useAccount } from "../account";
 import { SceneErrorBoundary, SceneFailurePanel, type SceneFailureKind } from "../battle/SceneFailure";
 import { ContextRecoveryBudget } from "../battle/context-recovery";
 import type { CharacterId } from "../contracts";
@@ -177,7 +177,7 @@ export default function RoyaleGame() {
     mapOpenRef.current = false;
     setPauseOpen(false);
     setMapOpen(false);
-    replaceLoop(new RoyaleLoop({ seed: randomRoyaleSeed(), drop: landing?.index ?? null, character: characterRef.current }));
+    replaceLoop(new RoyaleLoop({ seed: takeRankedSeed("royale") ?? randomRoyaleSeed(), drop: landing?.index ?? null, character: characterRef.current }));
   }, [replaceLoop, landing]);
 
   /** The drop map's pick: rebuild the waiting match with your landing (same seed). */
@@ -190,6 +190,18 @@ export default function RoyaleGame() {
     },
     [replaceLoop],
   );
+
+  // Signed in, the waiting match becomes a ranked one: the server's seed, before you drop.
+  const accountId = useAccount().account?.id;
+  useEffect(() => {
+    if (!accountId || fixedSeed !== null) return;
+    void prepareRanked("royale").then(() => {
+      const current = loopRef.current;
+      if (current !== loop || current.status !== "ready" || isRanked(current.seed)) return;
+      const seed = takeRankedSeed("royale");
+      if (seed !== null) replaceLoop(new RoyaleLoop({ seed, drop: current.drop, character: characterRef.current }));
+    });
+  }, [accountId, fixedSeed, loop, replaceLoop]);
 
   // Another yeti picked on the drop screen: rebuild the waiting match with that character.
   useEffect(() => {
@@ -291,6 +303,7 @@ export default function RoyaleGame() {
           const result = royaleMatchResult(loop.state, loop.characters);
           const place = result.placements[loop.playerIndex];
           if (place) recordMatch("royale", { place, knockouts: result.knockouts[loop.playerIndex] ?? 0, seed: result.seed });
+          if (place) finishRanked(result.seed, { drop: loop.drop }, loop.inputs);
           setEnding({ loop, result });
         },
         out ? RESULTS_DELAY_OUT_MS : RESULTS_DELAY_OVER_MS,

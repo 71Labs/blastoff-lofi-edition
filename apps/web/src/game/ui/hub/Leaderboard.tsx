@@ -1,10 +1,10 @@
 "use client";
 /**
  * The leaderboard (server/leaderboard.ts): one mode at a time, the top twenty and, further down,
- * you. Signing in puts you on it.
+ * you. Matches you play signed in are on it, once the server has checked them.
  */
 import { useCallback, useEffect, useState } from "react";
-import { api, openSheet, useAccount, type Board, type BoardRow, type Standing } from "../../account";
+import { api, openSheet, useAccount, useRankedStore, type Board, type BoardRow, type Standing } from "../../account";
 import { cx } from "../cx";
 import { Action } from "../components/Kit";
 import { SegmentedControl } from "../components/Segmented";
@@ -13,19 +13,11 @@ import styles from "./hub.module.css";
 const TABS = [
   { value: "royale", label: "Royale" },
   { value: "battle", label: "3v3" },
-  { value: "island", label: "Island" },
 ] as const;
-
-const COLUMNS: Record<Board, readonly [string, string]> = {
-  royale: ["Wins", "Knockouts"],
-  battle: ["Wins", "Knockouts"],
-  island: ["Quests", "Finds"],
-};
 
 const EMPTY: Record<Board, string> = {
   royale: "Nobody’s on this board yet. Knock someone out and you’re top of it.",
   battle: "Nobody’s on this board yet. Win a battle and you’re top of it.",
-  island: "Nobody’s on this board yet. Finish a quest and you’re top of it.",
 };
 
 type Boards = Record<Board, BoardRow[]>;
@@ -34,6 +26,7 @@ type Mine = { key: string; standings: Record<Board, Standing> };
 
 export function Leaderboard() {
   const { status, account, sync } = useAccount();
+  const counted = useRankedStore((s) => s.counted);
   const [board, setBoard] = useState<Board>("royale");
   const [loaded, setLoaded] = useState<Loaded>({ state: "loading" });
   const [mine, setMine] = useState<Mine | null>(null);
@@ -62,12 +55,11 @@ export function Leaderboard() {
     return () => {
       gone = true;
     };
-  }, [id, sync]);
+  }, [id, sync, counted]);
 
   const rows = loaded.state === "ready" ? loaded.boards[board] : [];
   const standing = mine?.standings[board] ?? null;
   const listed = rows.some((row) => row.key === mine?.key);
-  const [first, second] = COLUMNS[board];
   return (
     <section id="leaderboard" aria-labelledby="leaderboard-title" className={styles.board}>
       <h2 id="leaderboard-title" className={styles.title}>
@@ -86,8 +78,8 @@ export function Leaderboard() {
                   <span className="sr-only">Place</span>
                 </th>
                 <th scope="col">Yeti</th>
-                <th scope="col">{first}</th>
-                <th scope="col">{second}</th>
+                <th scope="col">Wins</th>
+                <th scope="col">Knockouts</th>
               </tr>
             </thead>
             <tbody>
@@ -111,7 +103,7 @@ export function Leaderboard() {
 
       {loaded.state === "off" ? null : status === "signed-out" ? (
         <div className={styles.join}>
-          <p className={styles.note}>Sign in to put your name on it.</p>
+          <p className={styles.note}>Sign in before you play and your matches count here.</p>
           <Action tone="secondary" aria-haspopup="dialog" onClick={openSheet}>
             Sign in
           </Action>

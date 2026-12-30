@@ -26,6 +26,9 @@ export const LIMITS = {
   rename: { name: "rename", max: 20, windowSeconds: 10 * MINUTE },
   progressRead: { name: "progress-read", max: 120, windowSeconds: 10 * MINUTE },
   standings: { name: "standings", max: 120, windowSeconds: 10 * MINUTE },
+  /** Asking for a match, and sending one back: the shortest takes longer than these allow for. */
+  matchTicket: { name: "match-ticket", max: 60, windowSeconds: 10 * MINUTE },
+  match: { name: "match", max: 60, windowSeconds: 10 * MINUTE },
   progressWrite: { name: "progress-write", max: 120, windowSeconds: 10 * MINUTE },
 } satisfies Record<string, Limit>;
 

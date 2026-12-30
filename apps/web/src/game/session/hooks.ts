@@ -3,6 +3,7 @@
 /** React bindings for the session runtime. */
 import { useEffect, useRef, useSyncExternalStore } from "react";
 import { recordMatch } from "../account/account-store";
+import { finishRanked } from "../account/ranked";
 import type { BattleEvent, BattleSetup, QualityPreset, RenderFrame } from "../contracts";
 import { MatchLoop } from "./match-loop";
 import { QUALITY_PRESETS, RECOVERY_QUALITY, prefersReducedMotion, resolveQualityTier } from "./quality";
@@ -100,6 +101,8 @@ export function useMatchSession(setup: BattleSetup | null): void {
           // You can play any of the three, so what counts is your crew's.
           const knockouts = result.stats.filter((agent) => agent.team === result.playerTeam).reduce((sum, agent) => sum + agent.knockdowns, 0);
           recordMatch("battle", { place: result.playerWon ? 1 : 2, knockouts, seed: setup.seed });
+          const [mine, rival] = setup.squads;
+          finishRanked(setup.seed, { lineup: mine.lineup, strategy: mine.strategy, opponent: rival.id }, loop.inputs);
           useGameStore.getState().finishBattle(result);
         },
       },
