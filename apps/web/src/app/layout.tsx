@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Gluten, Manrope } from "next/font/google";
+import localFont from "next/font/local";
 import type { ReactNode } from "react";
 import { AudioPrimer } from "@/game/audio/AudioPrimer";
 import { BRAND, BRAND_SHORT } from "@/game/brand";
@@ -7,12 +7,12 @@ import { PadMenuNavigator } from "@/game/ui/PadMenuNavigator";
 import "./globals.css";
 
 /*
-  Two faces, self-hosted at build time by next/font; globals.css maps them to Tailwind.
+  Two faces, kept in ./fonts so a build needs nothing from the network; globals.css maps them to Tailwind.
   Gluten: Lofi's own hand-drawn letters, for titles, buttons and big numbers. Manrope: copy and
   labels.
 */
-const display = Gluten({ subsets: ["latin"], display: "swap", variable: "--font-gluten" });
-const sans = Manrope({ subsets: ["latin"], display: "swap", variable: "--font-manrope" });
+const display = localFont({ src: "./fonts/gluten-latin.woff2", weight: "100 900", display: "swap", variable: "--font-gluten" });
+const sans = localFont({ src: "./fonts/manrope-latin.woff2", weight: "200 800", display: "swap", variable: "--font-manrope" });
 
 const DESCRIPTION = "Lofi woke up after ten thousand years in the ice. Explore the thawing island, race a crew of three for fuel, or drop in with nineteen rivals and be the last yeti standing.";
 
