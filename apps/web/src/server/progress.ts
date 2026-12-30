@@ -10,13 +10,15 @@
  * Records are sums, so devices send what happened since they last did, each batch once (its id).
  */
 import { campaign } from "@lofi/game-core";
+import { islandTally } from "../game/account/standing";
 import { HttpError, badRequest } from "./http";
+import { BOARDS, boardKey, scoreOf, type Board, type Tally } from "./leaderboard";
 import type { KeyValueStore } from "./store";
 
 /** The largest request, and the largest island kept: a finished chapter is about a tenth of it. */
 export const PROGRESS_MAX_BYTES = 192 * 1024;
 
-/** How one mode has gone. `bestPlace` is null until a match is finished. */
+/** How one mode has gone. `bestPlace` is null until a match is finished; a 3v3 is won (1) or not (2). */
 export interface ModeRecord {
   played: number;
   wins: number;
@@ -25,7 +27,7 @@ export interface ModeRecord {
 }
 
 export type Records = Partial<Record<Mode, ModeRecord>>;
-export const MODES = ["royale"] as const;
+export const MODES = ["royale", "battle"] as const;
 export type Mode = (typeof MODES)[number];
 
 export interface Progress {
@@ -38,6 +40,11 @@ export interface Progress {
   records: Records;
   /** The last batches of records counted. */
   batches: string[];
+  /** The matches that count on the leaderboard (`allowance`). Never goes down. */
+  ranked: Records;
+  /** Matches the board will still take, as of `creditAtMs`. */
+  credit: number;
+  creditAtMs: number;
   updatedAtMs: number;
 }
 
@@ -49,7 +56,18 @@ export interface ProgressUpdate {
   batch: { id: string; records: Records } | null;
 }
 
-export const emptyProgress = (): Progress => ({ v: 1, islandRev: 0, island: null, islandBefore: null, records: {}, batches: [], updatedAtMs: 0 });
+/**
+ * What the board believes. A browser reports its own matches, so nothing here is proof; this only
+ * keeps a made-up total from being a wild one. An account can report so many matches to start with
+ * (played before signing up), then as many as there's been time for, and no more knockouts in one
+ * than it has rivals. Past that a batch still counts in the player's own records.
+ */
+const CREDIT_START = 30;
+const CREDIT_MAX = 200;
+const CREDIT_EVERY_MS = 30_000;
+const KNOCKOUTS_A_MATCH: Record<Mode, number> = { royale: 19, battle: 40 };
+
+export const emptyProgress = (): Progress => ({ v: 1, islandRev: 0, island: null, islandBefore: null, records: {}, batches: [], ranked: {}, credit: CREDIT_START, creditAtMs: 0, updatedAtMs: 0 });
 
 const isObject = (x: unknown): x is Record<string, unknown> => typeof x === "object" && x !== null && !Array.isArray(x);
 const isCount = (x: unknown, max: number): x is number => typeof x === "number" && Number.isInteger(x) && x >= 0 && x <= max;
@@ -137,8 +155,28 @@ export function mergeProgress(current: Progress, update: ProgressUpdate, nowMs: 
   if (update.batch && !current.batches.includes(update.batch.id)) {
     next.records = addRecords(current.records, update.batch.records);
     next.batches = [...current.batches, update.batch.id].slice(-40);
+    const added = update.batch.records;
+    const played = MODES.reduce((sum, mode) => sum + (added[mode]?.played ?? 0), 0);
+    const earned = current.creditAtMs === 0 ? 0 : Math.max(0, nowMs - current.creditAtMs) / CREDIT_EVERY_MS;
+    next.credit = Math.min(CREDIT_MAX, current.credit + earned);
+    next.creditAtMs = nowMs;
+    if (played <= next.credit && MODES.every((mode) => (added[mode]?.knockouts ?? 0) <= (added[mode]?.played ?? 0) * KNOCKOUTS_A_MATCH[mode])) {
+      next.credit -= played;
+      next.ranked = addRecords(current.ranked, added);
+    }
   }
   return { progress: next, kept };
+}
+
+/** Puts an account's scores on the boards. Scores there only go up: starting the island over keeps your place. */
+async function postScores(store: KeyValueStore, accountId: string, progress: Progress): Promise<void> {
+  const island = progress.island ? islandTally(progress.island) : null;
+  const scores: Record<Board, Tally | null> = {
+    royale: progress.ranked.royale ? [progress.ranked.royale.wins, progress.ranked.royale.knockouts] : null,
+    battle: progress.ranked.battle ? [progress.ranked.battle.wins, progress.ranked.battle.knockouts] : null,
+    island,
+  };
+  await Promise.all(BOARDS.map((board) => (scores[board]?.some((n) => n > 0) ? store.raise(boardKey(board), accountId, scoreOf(scores[board])) : undefined)));
 }
 
 const progressKey = (accountId: string) => `progress/${accountId}`;
@@ -157,6 +195,8 @@ export async function updateProgress(store: KeyValueStore, accountId: string, up
   try {
     const merged = mergeProgress(await readProgress(store, accountId), update, nowMs);
     await store.put(progressKey(accountId), merged.progress);
+    // Written whole each time, so one that fails is put right by the next.
+    await postScores(store, accountId, merged.progress);
     return merged;
   } finally {
     await store.delete(lock).catch(() => undefined);

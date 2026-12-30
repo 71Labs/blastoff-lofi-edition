@@ -174,6 +174,7 @@ function NameForm({ account }: { account: Account }) {
           Save name
         </Action>
       </div>
+      <p className={styles.note}>This is the name everyone sees on the leaderboard.</p>
       <p id={`${id}-note`} role={wrong ? "alert" : "status"} className={wrong ? styles.error : styles.status}>
         {state.text}
       </p>

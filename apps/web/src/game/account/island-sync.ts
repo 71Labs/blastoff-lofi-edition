@@ -8,9 +8,9 @@
  */
 import type { RecordStorage } from "./records";
 
-/** The one save on this device: `openSaveKey("local-playtest")` (checked by a test; importing it would bring the engine to the front page). */
-export const ISLAND_KEY = "lofi.campaign.open.ch1.v2:local-playtest";
-const MARKER_KEY = "lofi.account.sync.v1";
+/** The one save on this device: `openSaveKey("s1")` (checked by a test; importing it would bring the engine to the front page). */
+export const ISLAND_KEY = "lofi.campaign.open.ch1.v2:s1";
+const MARKER_KEY = "lofi.account.sync.s1";
 
 export interface Marker {
   accountId: string;

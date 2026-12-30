@@ -6,6 +6,8 @@ export interface Account {
   provider: "google" | "passkey";
   name: string;
   email: string | null;
+  /** The name everyone else sees (server/accounts/accounts.ts). */
+  boardName: string;
 }
 
 export interface Me {
@@ -21,6 +23,19 @@ export interface ProgressAnswer {
   records: Records;
   kept: "yours" | "account" | null;
 }
+
+export type Board = "royale" | "battle" | "island";
+/** Wins then knockouts in the matches, quests then finds on the island. */
+export type Tally = [first: number, second: number];
+
+export interface BoardRow {
+  key: string;
+  place: number;
+  name: string;
+  tally: Tally;
+}
+
+export type Standing = { place: number; tally: Tally } | null;
 
 export class ApiError extends Error {
   constructor(
@@ -59,6 +74,9 @@ export const api = {
   passkey: (body: { message: string; signature: string; credentialId?: string }) => call<{ account: Account }>("POST", "/api/account/passkey", body),
   /** The public key registered for a passkey, or null. */
   lookupPasskey: (credentialId: string) => call<{ publicKey: string }>("GET", `/api/passkey/${credentialId}`).then((found) => found.publicKey),
+  /** Null where accounts aren't set up. */
+  boards: () => call<{ boards: Record<Board, BoardRow[]> | null }>("GET", "/api/leaderboard").then((answer) => answer.boards),
+  standings: () => call<{ key: string; standings: Record<Board, Standing> }>("GET", "/api/leaderboard/me"),
   progress: () => call<ProgressAnswer>("GET", "/api/progress"),
   /** `leaving`: the page may be closing, so the request outlives it (browsers allow that up to 64 KB). */
   saveProgress: (body: { island?: unknown; baseRev?: number | null; restarted?: boolean; batch?: Batch }, leaving: boolean) =>

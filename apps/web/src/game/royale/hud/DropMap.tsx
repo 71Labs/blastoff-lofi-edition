@@ -99,8 +99,8 @@ export function DropMap({ mode, ready, landing, onPick, character, onCharacter, 
             <button type="button" onClick={() => setSettings(true)} className={styles.textButton}>
               Adjust aiming
             </button>
-            <Link href="/" className={styles.textButton}>
-              Back to home
+            <Link href="/hub" className={styles.textButton}>
+              Back to the hub
             </Link>
           </div>
         </div>

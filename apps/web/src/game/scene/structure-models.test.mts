@@ -235,5 +235,5 @@ describe("island structure models", () => {
         expect(out >= gap.from && Math.abs(across) <= gap.half && c.y >= gap.y[0] && c.y <= gap.y[1], id).toBe(false);
       }
     }
-  }, 30_000); // parses every GLB in the pack: slow when the whole suite runs in parallel
+  }); // parses every GLB in the pack
 });

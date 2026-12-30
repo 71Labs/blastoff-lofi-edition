@@ -23,11 +23,25 @@ The browser sends what changed when you arrive, every 45 seconds while something
 - **The island** is one save, taken whole. Of two, the one further along stays: chapters cleared, then quests, camps, things found, time played. As far along as each other, the newer one stays. **Restart chapter** replaces the account's save only from a device that was up to date, and the old one is set aside in `islandBefore`.
 - **Records** are sums. A device sends each batch of matches with an id, so one sent twice counts once.
 
-A save that arrives while you're on the island isn't put under you: it waits until you're back on the front page. Progress is what the browser says it is, so don't hang prizes on it.
+A save that arrives while you're on the island isn't put under you: it waits until you're back on the hub. Progress is what the browser says it is, so don't hang prizes on it.
+
+## The leaderboard
+
+The hub shows the top twenty of three boards (`GET /api/leaderboard`, `apps/web/src/server/leaderboard.ts`): the Royale and the 3v3 by wins, then knockouts, and the island by quests finished, then things found. `GET /api/leaderboard/me` says where you are on each. Only signed-in players are on it, and starting the island over doesn't cost you your place.
+
+**Your name.** Until you choose one, you're "Yeti" and four letters of your random account id. The name Google gave us, your email and your passkey's address are never shown.
+
+**What it's worth.** The browser reports its own matches, and nothing here proves them. The server only turns away totals nobody could have played: a new account can bring 30 matches with it, then one for every half minute that passes, up to 200 saved up, and no more knockouts in a match than there are rivals to knock out. What it turns away still counts in the player's own records. Before a prize ever hangs on a board, matches need checking: the engine replays exactly, so a match can be sent as its seed and the player's inputs, and played again on the server.
+
+Everyone gets the same answer, kept for 30 seconds by Vercel's edge and by each server.
+
+## Seasons
+
+Everything in the store is under one prefix, `NAMESPACE` in `apps/web/src/server/store.ts`. It is `lofi-s1` now. Changing it starts everyone afresh: new accounts, empty boards, no progress. The season before stays where it was, untouched. The keys the browser keeps its own copy under (`lofi.records.s1`, `lofi.account.sync.s1` and the island's `…:s1`) change with it, or old progress would come straight back at the first sign-in.
 
 ## In the store
 
-Redis over Upstash's REST API, every key under `mainnet-94bb2ec96ef3/`. That prefix is the one production has used since the first account; changing it would lose them all. Vercel previews use `preview-mainnet-94bb2ec96ef3/`.
+Redis over Upstash's REST API, every key under the season's prefix, `lofi-s1/`. Vercel previews use `preview-lofi-s1/`.
 
 | Key | Holds |
 | --- | --- |
@@ -35,7 +49,8 @@ Redis over Upstash's REST API, every key under `mainnet-94bb2ec96ef3/`. That pre
 | `accounts/by-google/<google id>` | which account a Google user is |
 | `accounts/by-passkey/<address>` | which account a passkey is |
 | `passkeys/<sha256 of the credential ID>` | the passkey's public key |
-| `progress/<id>` | the island, records, the save before a restart |
+| `progress/<id>` | the island, records, what counts on the boards, the save before a restart |
+| `board/<mode>` | a sorted set of account ids and their scores |
 | `passkey-used/…`, `progress-lock/…`, `rate/…` | short-lived: used messages, one save at a time, rate limits (by keyed hash, never an address) |
 
 ## Running it

@@ -19,11 +19,11 @@ export class HttpError extends Error {
 
 export const badRequest = (message: string) => new HttpError(400, "bad_request", message);
 
-/** A JSON response, never cached; `cookies` are Set-Cookie values. */
+/** A JSON response, never cached unless `headers` says how; `cookies` are Set-Cookie values. */
 export function json(body: unknown, init: { status?: number; headers?: Record<string, string>; cookies?: readonly string[] } = {}): Response {
   const headers = new Headers(init.headers);
   headers.set("content-type", "application/json; charset=utf-8");
-  headers.set("cache-control", "no-store");
+  if (!headers.has("cache-control")) headers.set("cache-control", "no-store");
   for (const cookie of init.cookies ?? []) headers.append("set-cookie", cookie);
   return new Response(JSON.stringify(body), { status: init.status ?? 200, headers });
 }

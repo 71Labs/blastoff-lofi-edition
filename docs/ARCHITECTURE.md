@@ -41,7 +41,7 @@ where a golem stands or what Drift says, is data in `campaign/chapters/ch1`.
 | `scene`, `actors`, `vfx` | What the modes share: the yetis, plants, light and effects |
 | `input` | Keyboard and mouse, touch and controllers, all turned into the same input |
 | `audio` | Sound effects, music and the island's ambience |
-| `ui` | The front page, menus and shared components |
+| `ui` | The front page, the hub and its leaderboard, menus and shared components |
 
 The picture is drawn with [three.js](https://threejs.org) through
 [react-three-fiber](https://r3f.docs.pmnd.rs). The engine ticks at its own fixed pace, and the scene
@@ -75,8 +75,8 @@ What they make is already in the repo, so you only need them to change the art.
 
 ## Tests
 
-There are 1,489 tests: 574 for the engine and 915 for the game. They cover the rules, the balance of
-the crews, a scripted run through the whole main story, saves, input, the HUD and the graphics
+There are 1,497 tests: 574 for the engine and 923 for the game. They cover the rules, the balance of
+the crews, a scripted run through the whole main story, saves, accounts, the leaderboard, input, the HUD and the graphics
 settings.
 
 ```sh

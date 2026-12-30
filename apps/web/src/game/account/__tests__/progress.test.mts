@@ -12,7 +12,7 @@ import { PROGRESS_MAX_BYTES } from "@/server/progress";
 import { MemoryStore } from "@/server/store";
 import type { ProgressAnswer } from "../api";
 import { ISLAND_KEY, planIsland, settleIsland } from "../island-sync";
-import { afterSync, nextBatch, readRecords, withRoyale, writeRecords } from "../records";
+import { afterSync, nextBatch, readRecords, withMatch, writeRecords } from "../records";
 import { memoryStorage } from "./fake-passkey.mts";
 import { SECRET, request } from "./helpers.mts";
 
@@ -103,7 +103,7 @@ function device() {
     storage,
     island,
     play: (playSeconds: number, more = {}) => storage.map.set(ISLAND_KEY, JSON.stringify(save(playSeconds, more))),
-    match: (place: number, knockouts: number, seed?: number) => writeRecords(storage, withRoyale(readRecords(storage), { place, knockouts, seed })),
+    match: (place: number, knockouts: number, seed?: number) => writeRecords(storage, withMatch(readRecords(storage), "royale", { place, knockouts, seed })),
     royale: () => readRecords(storage).total.royale,
     async sync(id = ANN, options: { playing?: boolean; lost?: boolean } = {}) {
       const plan = planIsland(storage, id);
@@ -120,7 +120,7 @@ function device() {
 
 describe("a device", () => {
   it("keeps the same save the island writes", () => {
-    expect(ISLAND_KEY).toBe(openSaveKey("local-playtest"));
+    expect(ISLAND_KEY).toBe(openSaveKey("s1"));
   });
 
   it("carries the island to another, and back", async () => {

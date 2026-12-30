@@ -25,6 +25,7 @@ export const LIMITS = {
   newAccounts: { name: "new-accounts", max: 60, windowSeconds: DAY },
   rename: { name: "rename", max: 20, windowSeconds: 10 * MINUTE },
   progressRead: { name: "progress-read", max: 120, windowSeconds: 10 * MINUTE },
+  standings: { name: "standings", max: 120, windowSeconds: 10 * MINUTE },
   progressWrite: { name: "progress-write", max: 120, windowSeconds: 10 * MINUTE },
 } satisfies Record<string, Limit>;
 

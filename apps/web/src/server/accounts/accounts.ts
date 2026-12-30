@@ -37,11 +37,19 @@ export interface PublicAccount {
   provider: "google" | "passkey";
   name: string;
   email: string | null;
+  /** The name everyone else sees. */
+  boardName: string;
 }
 
-export const publicAccount = (account: Account): PublicAccount => ({ id: account.id, provider: account.provider, name: account.name, email: account.email });
+/**
+ * The name on the leaderboard: one the player chose. Until they do it's made from their random id,
+ * never the name Google gave us or any of their address.
+ */
+export const boardName = (account: Account): string => (account.named ? account.name : `Yeti ${account.id.slice(0, 4).toUpperCase()}`);
 
-const accountKey = (id: string) => `accounts/${id}`;
+export const publicAccount = (account: Account): PublicAccount => ({ id: account.id, provider: account.provider, name: account.name, email: account.email, boardName: boardName(account) });
+
+export const accountKey = (id: string) => `accounts/${id}`;
 /** Google's ids are digits; anything else is kept under its hash. */
 const googleKey = (sub: string) => `accounts/by-google/${/^[0-9]{1,255}$/.test(sub) ? sub : `h-${createHash("sha256").update(sub).digest("hex")}`}`;
 const passkeyKey = (address: string) => `accounts/by-passkey/${address.replace(/^0x/, "").toLowerCase()}`;

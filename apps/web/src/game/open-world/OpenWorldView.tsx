@@ -262,7 +262,7 @@ function createPlay(chapter: campaign.ChapterWorld, at: View | null, loaded: Loa
 }
 
 /** Whose save the island is: there are no accounts, so everyone's is this one, in their own browser. */
-const DEFAULT_OWNER = "local-playtest";
+const DEFAULT_OWNER = "s1";
 
 export default function OpenWorldView({ owner = DEFAULT_OWNER }: { owner?: string }) {
   // Before the first shader is built.
@@ -820,7 +820,7 @@ function WalkView({ params, owner, data }: { params: URLSearchParams; owner: str
           Restoring the island with lighter graphics…
         </p>
       ) : null}
-      {failure !== null ? <SceneFailurePanel kind={failure} onRetry={retry} onLeave={() => (window.location.href = "/")} /> : null}
+      {failure !== null ? <SceneFailurePanel kind={failure} onRetry={retry} onLeave={() => (window.location.href = "/hub")} /> : null}
       <div aria-hidden="true" className={cx("pointer-events-none absolute inset-0 bg-surface-scene", fading ? (fell ? "opacity-40" : "opacity-70") : "opacity-0", !reduced && "transition-opacity duration-[650ms] ease-out")} />
       <OpenFell open={fell && !paused} place={place} beacon={play.walker.state.respawn >= 0} onRespawn={respawn} />
       <OpenPause
@@ -839,7 +839,7 @@ function WalkView({ params, owner, data }: { params: URLSearchParams; owner: str
         }}
         onLeave={() => {
           save(true);
-          window.location.href = "/";
+          window.location.href = "/hub";
         }}
         onRestart={restart}
         quality={qualitySetting}
@@ -868,7 +868,7 @@ function WalkView({ params, owner, data }: { params: URLSearchParams; owner: str
         onKeepExploring={keepExploring}
         onLeave={() => {
           save(true);
-          window.location.href = "/";
+          window.location.href = "/hub";
         }}
       />
       <OpenBeacon

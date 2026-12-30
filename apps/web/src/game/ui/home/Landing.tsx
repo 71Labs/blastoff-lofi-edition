@@ -1,5 +1,5 @@
 /**
- * The front page: Lofi on his ice block with the three ways in, then what the game is. How he woke up,
+ * The front page: Lofi on his ice block and the way in (the hub, ui/hub), then what the game is. How he woke up,
  * the island, a 3v3 match, the Royale, everyone you can play, who's against you, the controls and the questions
  * people ask. The words are in facts.ts; the paintings come from scripts/yeti, the clips from the game (scripts/clips).
  */
@@ -13,7 +13,7 @@ import { CAMPAIGN_MAP } from "../../open-world/campaign-map-manifest";
 import { GunGlyph } from "../../royale/hud/glyphs";
 import { cx } from "../cx";
 import { Icon } from "../components/Icon";
-import { actionClass, type ActionSize } from "../components/Kit";
+import { actionClass } from "../components/Kit";
 import { Portrait } from "../components/Portrait";
 import { Snow } from "../components/Snow";
 import { ART } from "../art-manifest";
@@ -27,26 +27,10 @@ import styles from "./landing.module.css";
 
 const HERO = { alt: "Lofi, a white-furred yeti with a blue face, plants a yellow flag on a block of ice while his crew cheers", sizes: "max(100vw, 178vh)", loading: "eager", fetchPriority: "high" } as const;
 
-function Explore({ size = "lg", first = false }: { size?: ActionSize; first?: boolean }) {
+function Start({ first = false }: { first?: boolean }) {
   return (
-    <Link href="/world" className={actionClass("primary", size)} data-enter-game="" data-pad-default={first ? "" : undefined}>
-      Explore the island
-    </Link>
-  );
-}
-
-function Battle({ primary = false }: { primary?: boolean }) {
-  return (
-    <Link href="/play" className={actionClass(primary ? "primary" : "secondary", "lg")} data-enter-game="">
-      Start a 3v3 battle
-    </Link>
-  );
-}
-
-function Royale() {
-  return (
-    <Link href="/play/royale" className={actionClass("secondary", "lg")} data-enter-game="">
-      Play the Royale
+    <Link href="/hub" className={actionClass("primary", "lg")} data-enter-game="" data-pad-default={first ? "" : undefined}>
+      Start playing
     </Link>
   );
 }
@@ -90,11 +74,9 @@ export function Landing() {
           </h1>
           <div className={styles.start}>
             <p className={styles.lead}>Ten thousand years in the ice, and he’s finally awake.</p>
-            <nav aria-label="Play" className={styles.ways}>
-              <Explore first />
-              <Battle />
-              <Royale />
-            </nav>
+            <div className={styles.ways}>
+              <Start first />
+            </div>
           </div>
         </div>
       </section>
@@ -122,7 +104,6 @@ export function Landing() {
             A whole island to thaw out
           </h2>
           <p className={styles.intro}>One open world, about a kilometre across, with no loading once you’re in. Follow the story, or get in a car and forget about it for an hour.</p>
-          <Explore />
         </header>
         <Shots shots={ISLAND_SHOTS} className={styles.zigzag} sizes="(max-width: 48rem) 100vw, min(55vw, 914px)" />
 
@@ -160,7 +141,6 @@ export function Landing() {
             Ninety seconds on the frozen lake
           </h2>
           <p className={styles.intro}>Two crews of three, one lake and not enough fuel. You play one yeti; the other two play themselves and listen when you shout.</p>
-          <Battle primary />
         </header>
         <div className={styles.match}>
           <div className={styles.frame}>
@@ -232,7 +212,6 @@ export function Landing() {
             Twenty drop in, one stays standing
           </h2>
           <p className={styles.intro}>A big snowy island, guns that shoot snow and a blizzard closing in. It’s you against nineteen others, all run by the computer.</p>
-          <Royale />
         </header>
         <div className={styles.match}>
           <div className={styles.frame}>
@@ -326,9 +305,7 @@ export function Landing() {
             The beacon’s still dark
           </h2>
           <div className={styles.ways}>
-            <Explore />
-            <Battle />
-            <Royale />
+            <Start />
           </div>
         </div>
       </section>

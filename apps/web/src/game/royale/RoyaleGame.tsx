@@ -18,7 +18,7 @@
 import { royale } from "@lofi/game-core";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { recordRoyale } from "../account";
+import { recordMatch } from "../account";
 import { SceneErrorBoundary, SceneFailurePanel, type SceneFailureKind } from "../battle/SceneFailure";
 import { ContextRecoveryBudget } from "../battle/context-recovery";
 import type { CharacterId } from "../contracts";
@@ -131,7 +131,7 @@ export default function RoyaleGame() {
   const pauseOpenRef = useRef(false);
   const desktop = mode === "desktop";
 
-  const goHome = useCallback(() => router.push("/"), [router]);
+  const goHome = useCallback(() => router.push("/hub"), [router]);
 
   const start = useCallback(() => {
     const current = loopRef.current;
@@ -290,7 +290,7 @@ export default function RoyaleGame() {
           stopRumble();
           const result = royaleMatchResult(loop.state, loop.characters);
           const place = result.placements[loop.playerIndex];
-          if (place) recordRoyale({ place, knockouts: result.knockouts[loop.playerIndex] ?? 0, seed: result.seed });
+          if (place) recordMatch("royale", { place, knockouts: result.knockouts[loop.playerIndex] ?? 0, seed: result.seed });
           setEnding({ loop, result });
         },
         out ? RESULTS_DELAY_OUT_MS : RESULTS_DELAY_OVER_MS,

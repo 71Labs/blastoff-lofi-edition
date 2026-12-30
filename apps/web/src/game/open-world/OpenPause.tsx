@@ -211,7 +211,7 @@ export function OpenPause({
               </section>
             ) : (
               <div className="grid gap-2">
-                <QuietAction label="Leave the island" note="Back to the start page. You can pick up from here any time." onClick={onLeave} />
+                <QuietAction label="Leave the island" note="Back to the hub. You can pick up from here any time." onClick={onLeave} />
                 <QuietAction label="Restart chapter" note="Start the island over. You’ll be asked first." onClick={() => setConfirming(true)} />
               </div>
             )}

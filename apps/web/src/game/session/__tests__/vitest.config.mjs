@@ -18,6 +18,6 @@ export default {
   // Keep vite's cache in game-core rather than a node_modules folder in the web source.
   cacheDir: at("../../../../../../packages/game-core/node_modules/.vite"),
   resolve: { alias: [{ find: /^@\//, replacement: at("../../../") }] },
-  // Some suites play whole battles: give them time on a slow machine.
-  test: { environment: "node", globals: true, include: ["**/*.test.{mts,mjs}"], testTimeout: 60_000 },
+  // Some suites play whole battles: seconds on a laptop, minutes on a busy one. This only stops one that hangs.
+  test: { environment: "node", globals: true, include: ["**/*.test.{mts,mjs}"], testTimeout: 180_000 },
 };

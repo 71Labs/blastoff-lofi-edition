@@ -256,7 +256,7 @@ function PauseMenu({ open, touch, onResume, onLeave }: { open: boolean; touch: b
           Resume match
         </Action>
         <SettingsPanel touch={touch} />
-        <QuietAction label="Leave match" note="Ends this match and takes you home." onClick={onLeave} />
+        <QuietAction label="Leave match" note="Ends this match and takes you back to the hub." onClick={onLeave} />
       </div>
     </Dialog>
   );

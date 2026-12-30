@@ -7,11 +7,11 @@
  * - Anywhere else: this process's memory, gone when it stops, even when an .env file names the
  *   real store, so a dev server can't write to players' accounts.
  *
- * NAMESPACE is the prefix the game has used in production since its first account
- * (`<network>-<first 12 hex digits of the economy package>`). It must not change: every existing
- * account, Google link and passkey is under it. A Vercel preview has its own.
+ * NAMESPACE is the season's prefix: every account, Google link, passkey, save and board is under it,
+ * so a new one starts everybody afresh and leaves the last season's records where they were
+ * (docs/accounts.md). Season 1 began with the game hub. A Vercel preview has its own.
  */
-export const NAMESPACE = "mainnet-94bb2ec96ef3";
+export const NAMESPACE = "lofi-s1";
 
 type Env = Record<string, string | undefined>;
 interface Expiry {
@@ -26,6 +26,19 @@ export interface KeyValueStore {
   delete(key: string): Promise<void>;
   /** Adds one to the counter at `key` (atomic), which expires `ttlSeconds` later; its new value. */
   count(key: string, ttlSeconds: number): Promise<number>;
+  /** Several values at once, null where a key holds nothing. */
+  getMany<T>(keys: readonly string[]): Promise<(T | null)[]>;
+  /** Puts `member` on a board with this score, or lifts it there; a lower score changes nothing. */
+  raise(board: string, member: string, score: number): Promise<void>;
+  /** A board's best, highest first. */
+  top(board: string, count: number): Promise<Ranked[]>;
+  /** Where `member` is on a board (1 is the top), or null. */
+  placeOf(board: string, member: string): Promise<{ place: number; score: number } | null>;
+}
+
+export interface Ranked {
+  member: string;
+  score: number;
 }
 
 const KEY = /^[a-z0-9][a-z0-9._-]*(\/[a-z0-9][a-z0-9._-]*)*$/;
@@ -78,6 +91,33 @@ export class MemoryStore implements KeyValueStore {
     const next = Number(this.#read(key) ?? "0") + 1;
     this.#write(key, next, ttlSeconds);
     return next;
+  }
+
+  getMany<T>(keys: readonly string[]): Promise<(T | null)[]> {
+    return Promise.all(keys.map((key) => this.get<T>(key)));
+  }
+
+  /** As Redis orders them: by score, then by name, both from the top down. */
+  #board(board: string): Ranked[] {
+    const scores = JSON.parse(this.#read(board) ?? "{}") as Record<string, number>;
+    return Object.entries(scores)
+      .map(([member, score]) => ({ member, score }))
+      .sort((a, b) => b.score - a.score || (a.member < b.member ? 1 : -1));
+  }
+
+  async raise(board: string, member: string, score: number): Promise<void> {
+    const scores = Object.fromEntries(this.#board(board).map((row) => [row.member, row.score]));
+    this.#write(board, { ...scores, [member]: Math.max(score, scores[member] ?? -Infinity) });
+  }
+
+  async top(board: string, count: number): Promise<Ranked[]> {
+    return this.#board(board).slice(0, count);
+  }
+
+  async placeOf(board: string, member: string): Promise<{ place: number; score: number } | null> {
+    const rows = this.#board(board);
+    const at = rows.findIndex((row) => row.member === member);
+    return at < 0 ? null : { place: at + 1, score: rows[at]!.score };
   }
 
   /** Every key, for tests. */
@@ -143,15 +183,44 @@ export class RedisStore implements KeyValueStore {
     await this.#command(["DEL", this.#key(key)]);
   }
 
+  async #pipeline(what: string, commands: RedisCommand[]): Promise<unknown[]> {
+    const replies = (await this.#post("/pipeline", commands)) as RedisReply[];
+    const failed = Array.isArray(replies) ? replies.find((reply) => reply.error) : { error: "malformed reply" };
+    if (failed) throw new Error(`The store refused ${what}: ${failed.error}`);
+    return replies.map((reply) => reply.result);
+  }
+
   async count(key: string, ttlSeconds: number): Promise<number> {
     const full = this.#key(key);
-    const replies = (await this.#post("/pipeline", [
+    const [value] = await this.#pipeline("a counter", [
       ["INCR", full],
       ["EXPIRE", full, Math.ceil(ttlSeconds)],
-    ])) as RedisReply[];
-    const failed = Array.isArray(replies) ? replies.find((reply) => reply.error) : { error: "malformed reply" };
-    if (failed) throw new Error(`The store refused a counter: ${failed.error}`);
-    return Number(replies[0]!.result);
+    ]);
+    return Number(value);
+  }
+
+  async getMany<T>(keys: readonly string[]): Promise<(T | null)[]> {
+    if (keys.length === 0) return [];
+    const values = (await this.#command(["MGET", ...keys.map((key) => this.#key(key))])) as (string | null)[];
+    return values.map((value) => (value === null ? null : (JSON.parse(String(value)) as T)));
+  }
+
+  async raise(board: string, member: string, score: number): Promise<void> {
+    await this.#command(["ZADD", this.#key(board), "GT", score, member]);
+  }
+
+  async top(board: string, count: number): Promise<Ranked[]> {
+    const flat = (await this.#command(["ZREVRANGE", this.#key(board), 0, count - 1, "WITHSCORES"])) as (string | number)[];
+    return Array.from({ length: flat.length / 2 }, (_, i) => ({ member: String(flat[i * 2]), score: Number(flat[i * 2 + 1]) }));
+  }
+
+  async placeOf(board: string, member: string): Promise<{ place: number; score: number } | null> {
+    const key = this.#key(board);
+    const [above, score] = await this.#pipeline("a place", [
+      ["ZREVRANK", key, member],
+      ["ZSCORE", key, member],
+    ]);
+    return above === null || score === null ? null : { place: Number(above) + 1, score: Number(score) };
   }
 }
 

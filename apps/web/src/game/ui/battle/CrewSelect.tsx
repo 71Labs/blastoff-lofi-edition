@@ -68,7 +68,7 @@ export function CrewSelect() {
   return (
     <main className={styles.page}>
       <header className={styles.top}>
-        <Link href="/" className={chipClass()} aria-label="Back to the start">
+        <Link href="/hub" className={chipClass()} aria-label="Back to the hub">
           <Glyph name="back" className="size-5" />
         </Link>
         <h1 className={styles.title}>Pick your crew</h1>

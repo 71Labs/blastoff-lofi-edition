@@ -8,8 +8,9 @@
  */
 import { create } from "zustand";
 import { ApiError, api, type Account, type ProgressAnswer } from "./api";
-import { hashText, planIsland, settleIsland } from "./island-sync";
-import { afterSync, nextBatch, readRecords, withRoyale, writeRecords, type RecordStorage, type Records, type RoyaleOutcome } from "./records";
+import { hashText, ISLAND_KEY, planIsland, settleIsland } from "./island-sync";
+import { afterSync, nextBatch, readRecords, withMatch, writeRecords, type Mode, type Outcome, type RecordStorage, type Records } from "./records";
+import { islandTally, type IslandProgress } from "./standing";
 
 export type AccountStatus = "unknown" | "signed-out" | "signed-in";
 export type SyncState = "idle" | "saving" | "saved" | "failed";
@@ -136,7 +137,7 @@ function hasNews(): boolean {
   const account = get().account;
   if (!account) return false;
   const records = readRecords(storage());
-  if (records.sending || records.pending.royale) return true;
+  if (records.sending || Object.keys(records.pending).length > 0) return true;
   const plan = planIsland(storage(), account.id);
   return plan.send !== null && !(islandOpen() && turnedDown === hashText(plan.raw!));
 }
@@ -173,16 +174,26 @@ async function sync(leaving: boolean): Promise<void> {
   }
 }
 
-/** Counts a finished Royale match, here and (signed in) in your account. Safe to call twice with one `seed`. */
-export function recordRoyale(outcome: RoyaleOutcome): void {
+/** Counts a finished match, here and (signed in) in your account. Safe to call twice with one `seed`. */
+export function recordMatch(mode: Mode, outcome: Outcome): void {
   if (typeof window === "undefined") return;
   startAccount();
   const before = readRecords(storage());
-  const after = withRoyale(before, outcome);
+  const after = withMatch(before, mode, outcome);
   if (after === before) return;
   writeRecords(storage(), after);
   set({ records: after.total });
   void syncProgress();
+}
+
+/** Quests finished and things found in the island saved here, or null before you've been. */
+export function savedIsland(): [quests: number, finds: number] | null {
+  try {
+    const save = JSON.parse(storage()?.getItem(ISLAND_KEY) ?? "null") as IslandProgress | null;
+    return save && islandTally(save);
+  } catch {
+    return null;
+  }
 }
 
 /* ---------------------------------------------------------------- sign in */

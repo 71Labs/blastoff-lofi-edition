@@ -42,7 +42,7 @@ describe("the match result", () => {
     // Your early numbers don't change once you're out.
     expect(final.placements[out]).toBe(early.placements[out]);
     expect(final.survivedSeconds[out]).toBe(early.survivedSeconds[out]);
-  }, 20_000);
+  });
 });
 
 /** A result with you (entrant 0) placed as given. */

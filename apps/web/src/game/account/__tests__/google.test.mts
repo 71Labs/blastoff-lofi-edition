@@ -194,11 +194,11 @@ describe("the environment", () => {
     expect(accountDepsFromEnv({ ...live, VERCEL: undefined, NODE_ENV: "development" }).store).toBeInstanceOf(MemoryStore);
   });
 
-  it("keeps everything under the prefix production has always had", async () => {
+  it("keeps everything under the season’s prefix", async () => {
     const sent: unknown[] = [];
     const redis = new RedisStore({ url: "https://kv.example/", token: "t", namespace: NAMESPACE, fetch: (async (_url: string, init: RequestInit) => (sent.push(JSON.parse(String(init.body))), Response.json({ result: null }))) as typeof fetch });
     await redis.get("accounts/by-google/1");
     await redis.putIfAbsent("a/b", { x: 1 }, { ttlSeconds: 5 });
-    expect(sent).toEqual([["GET", "mainnet-94bb2ec96ef3/accounts/by-google/1"], ["SET", "mainnet-94bb2ec96ef3/a/b", '{"x":1}', "NX", "EX", 5]]);
+    expect(sent).toEqual([["GET", "lofi-s1/accounts/by-google/1"], ["SET", "lofi-s1/a/b", '{"x":1}', "NX", "EX", 5]]);
   });
 });

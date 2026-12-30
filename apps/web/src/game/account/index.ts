@@ -3,10 +3,11 @@
  *
  * - `<AccountButton />`: "Sign in", or your name; opens the sheet.
  * - `useAccount()`: { status, account, records, sync }.
- * - `recordRoyale({ place, knockouts, seed })`: when a Royale match ends.
+ * - `recordMatch(mode, { place, knockouts, seed })`: when a match ends.
  */
 export { AccountButton } from "./AccountButton";
-export { recordRoyale } from "./account-store";
+export { openSheet, recordMatch, savedIsland } from "./account-store";
 export { useAccount } from "./use-account";
-export type { Account } from "./api";
-export type { ModeRecord, Records, RoyaleOutcome } from "./records";
+export { api } from "./api";
+export type { Account, Board, BoardRow, Standing } from "./api";
+export type { ModeRecord, Records, Outcome } from "./records";

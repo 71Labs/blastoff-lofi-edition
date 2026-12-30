@@ -32,19 +32,12 @@ export function Footer() {
           <h2 className={styles.label}>Play</h2>
           <ul className={styles.big}>
             <li>
-              <Link href="/world" data-enter-game="">
-                Explore the island
+              <Link href="/hub" data-enter-game="">
+                Pick a game
               </Link>
             </li>
             <li>
-              <Link href="/play" data-enter-game="">
-                Start a 3v3 battle
-              </Link>
-            </li>
-            <li>
-              <Link href="/play/royale" data-enter-game="">
-                Play the Royale
-              </Link>
+              <Link href="/hub#leaderboard">See the leaderboard</Link>
             </li>
           </ul>
         </nav>

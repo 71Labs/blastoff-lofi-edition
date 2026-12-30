@@ -11,7 +11,7 @@ bosses. It runs on a computer or a phone. There's nothing to install, and you do
 
 **[Play it now at playblastoff.fun](https://www.playblastoff.fun)**
 
-[The story](#the-story) · [3v3 battles](#3v3-battles) · [The Royale](#the-royale) ·
+[The story](#the-story) · [The hub](#the-hub) · [3v3 battles](#3v3-battles) · [The Royale](#the-royale) ·
 [The island](#the-island) · [Phones and controllers](#phones-and-controllers) · [Signing in](#signing-in) ·
 [Run it](#run-it) · [Controls](#controls) · [How it is built](#how-it-is-built) · [Tests](#tests) ·
 [Credits](#credits)
@@ -29,6 +29,22 @@ the cove to the lighthouse. And the ice let other things go too.
 Find the others, light the beacons, and work out what the last signal was trying to say.
 
 ![The front page, with Lofi and his crew in the snow](docs/home.jpg)
+
+## The hub
+
+"Start playing" on the front page brings you here, and so does leaving any of the games.
+
+![The hub: the three games side by side, and the leaderboard](docs/hub.jpg)
+
+**Pick a game.** The island, a 3v3 or the Royale. Each card keeps count of how you've done.
+
+**Climb the leaderboard.** There are three boards. The Royale and the 3v3 go by wins, then knockouts. The
+island goes by quests finished, then things found. Sign in to be on them. You're "Yeti" and four letters
+until you choose a name, and your real name and email are never shown. (The players in the picture are
+made up.)
+
+Scores come from the players' own browsers, and the server turns away the impossible ones. What that does
+and doesn't stop is written down in [docs/accounts.md](docs/accounts.md#the-leaderboard).
 
 ## 3v3 battles
 
@@ -132,7 +148,7 @@ Places, quests, people, vehicles, foes, trials and fish are all in [docs/ISLAND.
 | | |
 | --- | --- |
 | ![The island on a phone](docs/phone-island.jpg) | ![A 3v3 on a phone](docs/phone-battle.jpg) |
-| ![The Royale on a phone](docs/phone-royale.jpg) | |
+| ![The Royale on a phone](docs/phone-royale.jpg) | ![The hub on a phone](docs/phone-hub.jpg) |
 
 Hold the phone sideways and play with two thumbs. The game checks what the device can draw and picks
 low, medium or high graphics; you can change it in the pause menu. PlayStation, Xbox and Switch
@@ -141,7 +157,7 @@ controllers work too, with rumble where the browser allows it.
 ## Signing in
 
 You can play everything without it. Sign in with a **passkey** or with **Google** and your island and your
-records follow you to your other devices. A passkey is also a Sui address: your device signs a short
+records follow you to your other devices, and you're on the leaderboard. A passkey is also a Sui address: your device signs a short
 message, and the server checks that signature by itself. There's no wallet to set up and no transaction.
 
 How it works is in [docs/accounts.md](docs/accounts.md).
@@ -151,6 +167,8 @@ How it works is in [docs/accounts.md](docs/accounts.md).
 You need [Node](https://nodejs.org) 22 or newer and [pnpm](https://pnpm.io) 10.
 
 ```sh
+git clone https://github.com/71Labs/blastoff-lofi-edition.git
+cd blastoff-lofi-edition
 pnpm install
 pnpm dev        # http://localhost:3000
 ```
@@ -207,15 +225,15 @@ repo. They use Python 3 with NumPy and Pillow, Blender, FFmpeg, and Chrome throu
 ## Where things are
 
 ```
-apps/web/src/app          pages: the front page, /play (3v3), /play/royale and /world (the island)
+apps/web/src/app          pages: the front page, /hub, /play (3v3), /play/royale and /world (the island)
 apps/web/src/game
   session, battle, arena  the 3v3: its loop, camera and arena
   open-world              the island: walking, driving, fighting, story, map and HUD
   royale                  the Royale: falling, aiming, snow, its map and HUD
   account                 signing in and keeping progress
   scene, actors, vfx      the shared scene kit, the yetis and effects
-  input, audio, ui        controls, sound, menus and the front page
-apps/web/src/server       accounts and saved progress
+  input, audio, ui        controls, sound, menus, the front page and the hub
+apps/web/src/server       accounts, saved progress and the leaderboard
 packages/game-core/src    the 3v3's engine
   open-world              the engine for walking and driving round a large world
   royale                  the Royale: its island, guns, match and computer players
@@ -227,11 +245,12 @@ scripts                   how the yetis, guns, clips, map and textures are made
 ## Tests
 
 ```sh
-pnpm test         # the engine's tests, then the game's
+pnpm test         # 574 tests for the engine, then 923 for the game
 pnpm typecheck
 ```
 
-They need no browser. `.github/workflows/ci.yml` runs both, and a production build, on every push.
+They need no browser. `.github/workflows/ci.yml` runs the types, both sets of tests and a production build
+on every push, each as its own check.
 
 ## Credits
 
