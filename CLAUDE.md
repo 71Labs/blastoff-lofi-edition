@@ -23,16 +23,14 @@ Not checked yet on the live site: a finished Google sign-in, a ranked match from
 
 ## What's left
 
-None of the three is started. No code for them is in the repo. Each plan has the design, the files to add, the steps, what "done" means for each step, the risks and the sources:
+The three features are being built on their own branches: `post-quantum`, `storm-calls` and `hashi`. Each plan has the design, the files to add, the steps, what "done" means for each step, the risks and the sources:
 
 | | Plan | Starts with |
 | --- | --- | --- |
-| 1 | [Shared groundwork](docs/plans/README.md) | `@mysten/sui` 2.33.1 → 3.2.0, then one settings module for flags |
+| 1 | [Shared groundwork](docs/plans/README.md) | Done: `@mysten/sui` 3.2.0, and `server/settings.ts` for flags |
 | 2 | [Post-quantum readiness](docs/plans/post-quantum.md) | Several kinds of key on one account. Nothing looks different |
 | 3 | [DeepBook Predict](docs/plans/deepbook-predict.md) | Storm Calls: call where Bitcoin goes, for points only |
 | 4 | [Hashi](docs/plans/hashi.md) | Linking a Sui wallet, then a yeti for people who hold Bitcoin on Sui |
-
-The SDK upgrade was tried in a scratch copy: types were clean and all 47 account tests passed with no code changes. It is not in the repo.
 
 After that:
 
@@ -59,11 +57,11 @@ Node 22 or newer, pnpm 10. No settings are needed: a dev server keeps accounts i
 pnpm install
 pnpm dev          # localhost:3000
 pnpm typecheck
-pnpm test         # 574 engine tests, 939 game tests
+pnpm test         # 574 engine tests, 942 game tests
 pnpm build
 ```
 
-Settings for production are named in `.env.example`; the values live in Vercel. Ask the owner if you need one.
+Settings for production are named in `apps/web/.env.example`; the values live in Vercel. Ask the owner if you need one.
 
 ## Where things are
 
