@@ -10,12 +10,13 @@ import { create } from "zustand";
 import { ApiError, api, type Account, type ProgressAnswer } from "./api";
 import { hashText, ISLAND_KEY, planIsland, settleIsland } from "./island-sync";
 import { afterSync, nextBatch, readRecords, withMatch, writeRecords, type Mode, type Outcome, type RecordStorage, type Records } from "./records";
+import type { OnPrompt, StoredPasskey } from "./passkey";
 import { islandTally, type IslandProgress } from "./standing";
 
 export type AccountStatus = "unknown" | "signed-out" | "signed-in";
 export type SyncState = "idle" | "saving" | "saved" | "failed";
 /** What the player is waiting on: their device, or a page on its way. */
-export type Busy = "create" | "sign" | "again" | "google" | "check" | null;
+export type Busy = "create" | "sign" | "again" | "lock" | "lock-check" | "google" | "check" | null;
 
 export interface AccountState {
   status: AccountStatus;
@@ -26,7 +27,7 @@ export interface AccountState {
   busy: Busy;
   error: string | null;
   /** The ways in that work here; null until asked. */
-  methods: { google: boolean; passkey: boolean } | null;
+  methods: { google: boolean; passkey: boolean; secondLock: boolean } | null;
 }
 
 export const useAccountStore = create<AccountState>(() => ({
@@ -88,8 +89,8 @@ function signedOut(): void {
 /** Asks who's signed in, and which ways in work here. */
 async function checkAccount(): Promise<void> {
   try {
-    const { account, google, passkey } = await api.me();
-    set({ methods: { google, passkey } });
+    const { account, google, passkey, secondLock } = await api.me();
+    set({ methods: { google, passkey, secondLock } });
     if (account) signedIn(account);
     else signedOut();
   } catch (error) {
@@ -223,6 +224,16 @@ export async function continueWithGoogle(): Promise<void> {
   }
 }
 
+const showPrompt: OnPrompt = (busy) => set({ busy });
+
+function remember(key: string, passkey: StoredPasskey): void {
+  try {
+    storage()?.setItem(key, JSON.stringify(passkey));
+  } catch {
+    // Storage is off: the registry knows the passkey too.
+  }
+}
+
 /** Signs in with a passkey: a new one, or one you have. */
 export async function continueWithPasskey(kind: "create" | "use"): Promise<void> {
   if (get().busy) return;
@@ -232,21 +243,55 @@ export async function continueWithPasskey(kind: "create" | "use"): Promise<void>
     const here = storage();
     const key = passkeys.passkeyStorageKey(window.location.hostname);
     const device = passkeys.browserPasskeys();
-    const onPrompt = (busy: "create" | "sign" | "again") => set({ busy });
-    const { stored, ...proof } =
+    const proof =
       kind === "create"
-        ? await passkeys.createPasskey(device, challenge, onPrompt)
-        : await passkeys.signWithPasskey(device, challenge, { known: passkeys.readStoredPasskey(here, key), lookup: api.lookupPasskey, onPrompt });
+        ? await passkeys.createPasskey(device, challenge, showPrompt)
+        : await passkeys.signWithPasskey(device, challenge, { known: passkeys.readStoredPasskey(here, key), lookup: api.lookupPasskey, onPrompt: showPrompt });
     set({ busy: "check" });
-    const { account } = await api.passkey(proof);
-    try {
-      here?.setItem(key, JSON.stringify(stored));
-    } catch {
-      // Storage is off: the registry has the key too.
-    }
+    const { account } = await passkeys.withBothKeys(proof, api.passkey);
+    remember(key, proof.stored);
     signedIn(account);
   } catch (error) {
     set({ busy: null, error: message(error) });
+  }
+}
+
+/**
+ * Whether this browser and your passkey can hold a second lock: false once either has said no, true
+ * once the passkey has shown it can, null when only trying will tell.
+ */
+export async function canHoldLock(): Promise<boolean | null> {
+  const passkeys = await import("./passkey");
+  const said = passkeys.readStoredPasskey(storage(), passkeys.passkeyStorageKey(window.location.hostname))?.prf;
+  const can = await window.PublicKeyCredential?.getClientCapabilities?.().catch(() => null);
+  if (can?.["extension:prf"] === false) return false;
+  return said ?? null;
+}
+
+/** Turns the second lock on or off. Null once it has, or why it hasn't. */
+export async function changeSecondLock(on: boolean): Promise<string | null> {
+  const { account, busy } = get();
+  if (busy || !account) return "One moment, then try again.";
+  set({ busy: "check", error: null });
+  let key = "";
+  let known: StoredPasskey | null = null;
+  try {
+    const [passkeys, { turnOnLock, turnOffLock }] = await Promise.all([import("./passkey"), import("./second-lock")]);
+    key = passkeys.passkeyStorageKey(window.location.hostname);
+    known = passkeys.readStoredPasskey(storage(), key);
+    const change = { device: passkeys.browserPasskeys(), routes: { challenge: api.lockChallenge, change: api.changeLock }, known, lookup: api.lookupPasskey, onPrompt: showPrompt };
+    const done = on ? await turnOnLock(account.id, change) : await turnOffLock(change);
+    remember(key, done.stored);
+    set({ account: done.account });
+    return null;
+  } catch (error) {
+    const problem = (error as { problem?: unknown } | null)?.problem;
+    if (problem === "no-lock" && known) remember(key, { ...known, prf: false });
+    // It may have changed all the same, if only the answer was lost, or on another device: ask.
+    if (error instanceof ApiError) void checkAccount();
+    return problem === "cancelled" ? `No passkey was used. The second lock is still ${on ? "off" : "on"}.` : message(error);
+  } finally {
+    set({ busy: null });
   }
 }
 

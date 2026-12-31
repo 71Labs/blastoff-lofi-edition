@@ -35,7 +35,7 @@ function mac(secret: string, payload: string): Buffer {
   return createHmac("sha256", secret).update(`blastoff-account-session-v1.${payload}`).digest();
 }
 
-/** The cookie value for `accountId`'s session, ending `ttlSeconds` from `nowMs`. */
+/** Used by openSession (open-session.ts) and nothing else. The cookie value for `accountId`'s session, ending `ttlSeconds` from `nowMs`. */
 export function signAccountSession(secret: string, accountId: string, nowMs: number, ttlSeconds = ACCOUNT_SESSION_TTL_SECONDS): string {
   if (!ACCOUNT_ID.test(accountId)) throw new Error("Session account id is malformed");
   const payload = b64url(JSON.stringify({ v: 1, sub: accountId, exp: Math.floor(nowMs / 1000) + ttlSeconds }));

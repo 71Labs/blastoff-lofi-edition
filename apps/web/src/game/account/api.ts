@@ -1,4 +1,5 @@
 /** The account routes (src/app/api), from the browser. A failure throws ApiError in words the player can read. */
+import type { WrappedKey } from "./protocol";
 import type { Batch, Records } from "./records";
 
 export interface Account {
@@ -8,6 +9,8 @@ export interface Account {
   email: string | null;
   /** The name everyone else sees (server/accounts/accounts.ts). */
   boardName: string;
+  /** Signing in takes both keys (docs/accounts.md). */
+  secondLock: boolean;
 }
 
 export interface Me {
@@ -15,6 +18,8 @@ export interface Me {
   /** Which ways in work here. */
   google: boolean;
   passkey: boolean;
+  /** Whether a second lock can be turned on here. */
+  secondLock: boolean;
 }
 
 export interface ProgressAnswer {
@@ -41,6 +46,9 @@ export class ApiError extends Error {
   constructor(
     readonly status: number,
     message: string,
+    /** The server's word for it, and anything it sent along. */
+    readonly code = "",
+    readonly details: Record<string, unknown> = {},
   ) {
     super(message);
     this.name = "ApiError";
@@ -60,9 +68,9 @@ async function call<T>(method: string, path: string, body?: unknown, keepalive =
   } catch {
     throw new ApiError(0, "We couldn’t reach the game’s server. Check your connection and try again.");
   }
-  const answer = (await response.json().catch(() => null)) as (T & { message?: unknown }) | null;
+  const answer = (await response.json().catch(() => null)) as (T & { message?: unknown; error?: unknown }) | null;
   if (response.ok && answer) return answer;
-  throw new ApiError(response.status, typeof answer?.message === "string" ? answer.message : "Something went wrong on our side. Try again in a moment.");
+  throw new ApiError(response.status, typeof answer?.message === "string" ? answer.message : "Something went wrong on our side. Try again in a moment.", typeof answer?.error === "string" ? answer.error : "", { ...answer });
 }
 
 export const api = {
@@ -71,9 +79,11 @@ export const api = {
   signOut: () => call("POST", "/api/account/signout"),
   startGoogle: (back: string) => call<{ url: string }>("POST", "/api/account/google/start", { return: back }),
   challenge: () => call<{ message: string }>("POST", "/api/account/passkey/challenge"),
-  passkey: (body: { message: string; signature: string; credentialId?: string }) => call<{ account: Account }>("POST", "/api/account/passkey", body),
-  /** The public key registered for a passkey, or null. */
-  lookupPasskey: (credentialId: string) => call<{ publicKey: string }>("GET", `/api/passkey/${credentialId}`).then((found) => found.publicKey),
+  passkey: (body: { message: string; signature: string; credentialId?: string; secondSignature?: string }) => call<{ account: Account }>("POST", "/api/account/passkey", body),
+  /** The fingerprint of the public key registered for a passkey; for one we don't know, it fits nothing. */
+  lookupPasskey: (credentialId: string) => call<{ fingerprint: string }>("GET", `/api/passkey/${credentialId}`).then((found) => found.fingerprint),
+  lockChallenge: (change: { action: "add"; commitment: string } | { action: "remove" }) => call<{ message: string }>("POST", "/api/account/second-lock/challenge", change),
+  changeLock: (body: { message: string; signature: string; secondSignature?: string; wrapped?: WrappedKey }) => call<{ account: Account }>("POST", "/api/account/second-lock", body),
   /** Null where accounts aren't set up. */
   boards: () => call<{ boards: Record<Board, BoardRow[]> | null }>("GET", "/api/leaderboard").then((answer) => answer.boards),
   standings: () => call<{ key: string; standings: Record<Board, Standing> }>("GET", "/api/leaderboard/me"),

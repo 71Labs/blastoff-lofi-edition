@@ -2,6 +2,8 @@
 
 **The traffic is already protected. The keys aren't yet: passkeys and wallets use signatures a large quantum computer could forge. First make keys easy to change, then give players a second lock.**
 
+**Status, 31 December 2026:** steps 1 and 2 are built and tested, not live yet. The second lock is off until `SECOND_LOCK` is on. How it works now is in [accounts.md](../accounts.md#the-second-lock). Steps 3 and 4 aren't started.
+
 Two different things break when quantum computers get big enough. Secrets sent today could be recorded now and read later, so that needs fixing early. Signatures can only be forged once the machine exists, so there's time, but moving keys takes a while.
 
 ## Where the game stands
@@ -10,7 +12,7 @@ Measured or read in the code on 30 December 2026.
 
 | What | Uses | Holds up? |
 | --- | --- | --- |
-| Browser to site | TLS 1.3 with X25519MLKEM768 | Yes. Measured on playblastoff.fun |
+| Browser to site | TLS 1.3 with X25519MLKEM768 | Yes. Measured on playblastoff.fun, last on 31 December 2026 |
 | Session cookie | HMAC-SHA256, 32 characters or more of secret | Yes |
 | Sign-in challenges, rate limits | HMAC-SHA256 | Yes |
 | Google sign-in code | PKCE with SHA-256 | Yes |
@@ -20,7 +22,7 @@ Measured or read in the code on 30 December 2026.
 | Site to its database | TLS; which key exchange is unknown | To check |
 | Build packages | SHA-512 in the lockfile | Yes |
 
-One finding of our own: `GET /api/passkey/:credentialId` gives out a passkey's public key. That's harmless today. A quantum computer would need exactly that to forge the passkey, so step 1 changes it.
+One finding of our own: `GET /api/passkey/:credentialId` gave out a passkey's public key. That's harmless today. A quantum computer would need exactly that to forge the passkey, so step 1 changed it to a fingerprint.
 
 ## What Sui offers now
 
@@ -41,7 +43,7 @@ Tried with `@mysten/sui` 3.2.0 on this Mac:
 | Signing | the phone does it | 8.3 ms |
 | Checking on the server | | 1.5 ms |
 
-That's nothing for a sign-in that happens once a month. It does break one limit of ours: the server refuses signatures over 4,096 characters, and one of these is 7,016.
+That's nothing for a sign-in that happens once a month. It did break one limit of ours: the server refused signatures over 4,096 characters, and one of these is 7,016. Each kind of key now has its own limit.
 
 ## The design: two locks, both needed
 
@@ -58,32 +60,39 @@ They don't see any of this. They press "Use my passkey" once, as now.
 
 PRF works with a hash, not with the curve, so a quantum computer doesn't get in that way. Not every device has it. Where it's missing, the switch isn't offered, and we say why.
 
-### Changes in the code
+### In the code
 
-| File | Change |
+| File | What |
 | --- | --- |
-| `server/accounts/passkey.ts` | Becomes `signatures.ts`: one checker for each kind of key, picked from a fixed list. Limits per kind |
+| `server/accounts/signatures.ts` | One checker for each kind of key, picked from a fixed list. Limits per kind |
+| `server/accounts/challenges.ts` | The messages keys sign, for signing in and for changing the lock |
+| `server/accounts/open-session.ts` | The only place a session is made, and the check that both keys are there |
+| `server/accounts/second-lock.ts` | Puts the lock on an account and takes it off |
 | `server/accounts/accounts.ts` | `keys: [{ kind, publicKey, addedAtMs }]` and `needs: "passkey" \| "both"` |
 | `server/accounts/passkeys.ts` | Answers with a fingerprint of the key, not the key |
 | `game/account/passkey.ts` | Asks for the PRF secret with the signature |
 | `game/account/second-lock.ts` | Makes, wraps, opens and uses the ML-DSA key |
-| `game/account/SignInSheet.tsx` | One switch: "Add a second lock" |
+| `game/account/SecondLock.tsx` | One switch: "Add a second lock" |
 
 An account set to `both` can never be signed in to with one. That check lives in a single function, with a test that tries every other combination.
 
 ## The steps
 
-### 1. Be able to change
+### 1. Be able to change (built)
 
 The list of key kinds, limits for each, keys stored on the account, and the registry's fingerprint. Upgrade the SDK. Nothing looks different.
 
 **Done when** all of today's accounts still sign in, and adding a kind of key means adding one entry and its tests.
 
-### 2. The second lock for players
+### 2. The second lock for players (built, off)
 
 Everything under "The design", off by default. It opens to the team, then to everyone as a choice.
 
 **Done when** it works on the current iPhone, Android, Mac and Windows browsers that have PRF, a lost second key can be recovered (below), and sign-in takes no more than half a second longer.
+
+Measured on 31 December in Chrome on a Mac, with a stand-in passkey device and a local server: about 10 ms longer, or 30 to 50 ms with the processor held back six times. On the live site, add one trip to the server.
+
+**Still to do before it opens to everyone:** try it by hand on a real iPhone, Android phone, Mac and Windows PC, and build Google linking (below).
 
 ### 3. The player's own address
 
@@ -100,10 +109,10 @@ When browsers and Sui support them, they become one more entry in the list, and 
 | Lost | What happens |
 | --- | --- |
 | The passkey | Same as today: a synced passkey comes back with the phone's account. Otherwise the game account is gone, unless Google is linked |
-| The second key's wrapped copy | Sign in with Google if it's linked, then make a new one. There's no "email us" route: that would be the weakest lock of all |
+| The second key's wrapped copy, or the passkey's secret | Today the account can't be opened. Once Google can be linked: sign in with it, then make a new one. There's no "email us" route: that would be the weakest lock of all |
 | Google | The passkey still works |
 
-Linking Google and a passkey doesn't exist yet. Step 2 needs it first, or the second lock would make lockouts more likely than theft.
+Linking Google and a passkey still doesn't exist. Without it, the second lock may make lockouts more likely than theft, so the sheet warns about that before it goes on. Build linking before offering the lock to everyone. A linked Google account must not become a way round `both`: decide that first.
 
 ## What we can say
 

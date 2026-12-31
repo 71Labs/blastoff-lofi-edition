@@ -186,7 +186,7 @@ describe("the environment", () => {
     expect(accountDepsFromEnv({ ...live, KV_REST_API_URL: "" }).store).toBeNull();
     expect(accountDepsFromEnv({ NODE_ENV: "production" })).toMatchObject({ store: null, sessionSecret: null, devGoogle: false });
     setAccountDeps(accountDepsFromEnv({ NODE_ENV: "production" }));
-    expect(await (await me(request("GET", "/api/account/me"))).json()).toEqual({ account: null, google: false, passkey: false });
+    expect(await (await me(request("GET", "/api/account/me"))).json()).toEqual({ account: null, google: false, passkey: false, secondLock: false });
     expect((await start(request("POST", "/api/account/google/start", {}))).status).toBe(503);
   });
 

@@ -7,6 +7,7 @@
  */
 import { signInWithGoogle } from "@/server/accounts/accounts";
 import { limitByIp, limitNewAccounts, requireAccounts } from "@/server/accounts/deps";
+import { openSession } from "@/server/accounts/open-session";
 import { GOOGLE_CALLBACK_PATH, devGoogleIdentity, googleAuthorizeUrl } from "@/server/accounts/google";
 import {
   GOOGLE_COOKIE_PATH,
@@ -17,8 +18,6 @@ import {
   GOOGLE_VERIFIER_COOKIE,
   accountReturnPath,
   accountReturnUrl,
-  accountSessionCookie,
-  signAccountSession,
 } from "@/server/accounts/session";
 import { isHttps, isSameSite, randomToken, requestOrigin, serializeCookie } from "@/server/cookies";
 import { HttpError, handle, json, readJson } from "@/server/http";
@@ -36,8 +35,9 @@ export const POST = handle("account/google/start", async (request: Request) => {
   const secure = isHttps(origin);
 
   if (!deps.google && deps.devGoogle) {
-    const account = await signInWithGoogle(deps.store, devGoogleIdentity(body.devEmail), { nowMs: deps.now(), beforeCreate: limitNewAccounts(deps, request) });
-    return json({ url: accountReturnUrl("", back, "ok") }, { cookies: [accountSessionCookie(signAccountSession(deps.sessionSecret, account.id, deps.now()), secure)] });
+    const identity = devGoogleIdentity(body.devEmail);
+    const account = await signInWithGoogle(deps.store, identity, { nowMs: deps.now(), beforeCreate: limitNewAccounts(deps, request) });
+    return json({ url: accountReturnUrl("", back, "ok") }, { cookies: [openSession(deps, account, { google: identity.sub }, origin, deps.now())] });
   }
   if (!deps.google) throw new HttpError(503, "unavailable", "Google sign-in isn’t switched on here yet.");
 

@@ -7,13 +7,15 @@
  *
  * Test-only: node:crypto, never imported by app code.
  */
-import { createHash, createSign, generateKeyPairSync, randomBytes, type KeyObject } from "node:crypto";
+import { createHash, createHmac, createSign, generateKeyPairSync, randomBytes, type KeyObject } from "node:crypto";
 import type { PasskeyProvider } from "@mysten/sui/keypairs/passkey";
 
 interface FakeCredential {
   rawId: Uint8Array;
   privateKey: KeyObject;
   spki: Uint8Array;
+  /** What its PRF secret comes from. */
+  prfKey: Uint8Array;
 }
 
 export interface FakeAuthenticator extends PasskeyProvider {
@@ -24,6 +26,8 @@ export interface FakeAuthenticator extends PasskeyProvider {
   choose: (credentials: FakeCredential[], call: number) => FakeCredential;
   /** When set, the next prompt fails with this DOMException name ("NotAllowedError" = cancel). */
   failNext: string | null;
+  /** Whether it gives a PRF secret; "unsteady" gives another each time. */
+  prf: boolean | "unsteady";
 }
 
 const toBuffer = (bytes: Uint8Array): ArrayBuffer => bytes.slice().buffer as ArrayBuffer;
@@ -38,6 +42,7 @@ export function fakeAuthenticator(options: { rpId?: string; origin?: string } = 
     prompts: { create: 0, get: 0 },
     choose: (credentials) => credentials[0]!,
     failNext: null,
+    prf: true,
 
     async create() {
       device.prompts.create += 1;
@@ -47,6 +52,7 @@ export function fakeAuthenticator(options: { rpId?: string; origin?: string } = 
         rawId: new Uint8Array(randomBytes(16)),
         privateKey,
         spki: new Uint8Array(publicKey.export({ type: "spki", format: "der" })),
+        prfKey: new Uint8Array(randomBytes(32)),
       };
       device.credentials.unshift(credential);
       return {
@@ -81,6 +87,8 @@ export function fakeAuthenticator(options: { rpId?: string; origin?: string } = 
           clientDataJSON: toBuffer(clientDataJSON),
           signature: toBuffer(signature),
         },
+        getClientExtensionResults: () =>
+          device.prf ? { prf: { results: { first: toBuffer(createHmac("sha256", device.prf === "unsteady" ? randomBytes(32) : credential.prfKey).update("salt").digest()) } } } : {},
       } as unknown as Awaited<ReturnType<PasskeyProvider["get"]>>;
     },
   };

@@ -125,6 +125,39 @@
   font-variant-numeric: tabular-nums;
 }
 
+.lock {
+  display: grid;
+  gap: 0.5rem;
+  outline: none;
+}
+
+.warning {
+  display: grid;
+  gap: 1rem;
+  padding: 1rem;
+  border: 2.5px solid var(--color-ink);
+  border-radius: 1.125rem;
+  background-color: var(--color-surface-raised);
+  outline: none;
+}
+
+.warningTitle {
+  margin: 0;
+  font-weight: 800;
+}
+
+.warning ul {
+  display: grid;
+  gap: 0.5rem;
+  margin: 0;
+  padding-inline-start: 1.125rem;
+  list-style: disc;
+  color: var(--color-text-secondary);
+  font-size: 0.9375rem;
+  line-height: 1.45;
+  text-wrap: pretty;
+}
+
 .form {
   display: grid;
   gap: 0.5rem;
