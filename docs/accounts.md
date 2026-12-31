@@ -28,7 +28,7 @@ The kinds of key are a fixed list in `apps/web/src/server/accounts/signatures.ts
 
 ## The second lock
 
-A passkey account can add an ML-DSA-65 key, a kind quantum computers aren't known to break. Signing in then takes both signatures. It's off by default, behind `SECOND_LOCK`. Switching the flag off stops new locks only: accounts that have one still need both keys, and can still take it off.
+A passkey account can add an ML-DSA-65 key, a kind quantum computers aren't known to break. Signing in then takes both signatures. It's a choice each player makes. `SECOND_LOCK=off` switches the feature off, which stops new locks only: accounts that have one still need both keys, and can still take it off.
 
 **Where the key lives.** The browser makes it from 32 random bytes and encrypts those with AES-256-GCM. The key for that comes from HKDF-SHA256 over a secret only the passkey can give (WebAuthn's PRF extension), tied to the account id and the credential ID. The account keeps the encrypted copy, which the server can't open. The secret and the 32 bytes never leave the page.
 

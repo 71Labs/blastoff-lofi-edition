@@ -16,6 +16,7 @@ Done and live on `main`:
 - A fresh season (`lofi-s1`): accounts, scores and progress started from zero on 30 December
 - [Proof of play](docs/PROOF.md): each ranked match recorded on Sui's testnet, for anyone to check. Its referee needs testnet gas now and then: `GET /api/proof/referee` says when
 - Storm Calls, the wallet link with the Miner, and the Thaw (test networks only)
+- The second lock: a post-quantum key a passkey player can add
 
 In progress, with the owner:
 
@@ -30,7 +31,7 @@ The three features are built as far as the table says. Each plan has the design,
 | | Plan | Starts with |
 | --- | --- | --- |
 | 1 | [Shared groundwork](docs/plans/README.md) | Done: `@mysten/sui` 3.2.0, and `server/settings.ts` for flags |
-| 2 | [Post-quantum readiness](docs/plans/post-quantum.md) | Steps 1 and 2 are built. The second lock is off until `SECOND_LOCK` is on, and needs trying on real phones first |
+| 2 | [Post-quantum readiness](docs/plans/post-quantum.md) | Steps 1 and 2 are built and switched on. The second lock still needs trying on real phones |
 | 3 | [DeepBook Predict](docs/plans/deepbook-predict.md) | Storm Calls, for points only: built and switched on. Real orders: not started |
 | 4 | [Hashi](docs/plans/hashi.md) | Step 1 (wallet link, the Miner) is built, and step 2 (the Thaw, test networks only) up to deposits. Both are switched on. No withdrawals yet, and no whole deposit has been made through our page |
 

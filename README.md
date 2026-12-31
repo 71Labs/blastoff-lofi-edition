@@ -19,7 +19,7 @@ a phone. There's nothing to install, and you don't need an account.
 | **Scores you can trust** | The browser never reports a score. The server replays every ranked match from the player's inputs and counts only what it finds | [`server/matches.ts`](apps/web/src/server/matches.ts), [`game/ranked`](apps/web/src/game/ranked) |
 | **Matches anyone can check** | Each ranked match is written to our Move contract on Sui's testnet. Your browser can play it again and compare | [The contract](https://suiscan.xyz/testnet/object/0x0fc2ad17a6aa5a89f46e73dae640a3c58a32a72dc6b830425d9e44b7a9c6ed6a), [docs/PROOF.md](docs/PROOF.md) |
 | **Accounts on Sui, without a wallet** | A passkey is a Sui address. Your face or fingerprint signs you in: no app, no seed phrase, no fee | [docs/accounts.md](docs/accounts.md) |
-| **Getting ready for quantum computers** | Accounts can hold several kinds of key. A second, post-quantum one (ML-DSA-65) is built and checked against NIST's published values, and not switched on for players yet | [`server/accounts`](apps/web/src/server/accounts), [the plan](docs/plans/post-quantum.md) |
+| **Getting ready for quantum computers** | A passkey player can add a second, post-quantum key (ML-DSA-65), checked against NIST's published values. Signing in then takes both | [`server/accounts`](apps/web/src/server/accounts), [the plan](docs/plans/post-quantum.md) |
 | **Live DeepBook Predict markets** | Storm Calls: say whether Bitcoin settles above or below the line of a real market on Sui mainnet. For points only, with the market's own odds and its own settlement | [Try it on the hub](https://www.playblastoff.fun/hub), [`server/calls`](apps/web/src/server/calls), [the plan](docs/plans/deepbook-predict.md) |
 | **Bitcoin on Sui, with Hashi** | Link a Sui wallet that holds Hashi's Bitcoin and Lofi wears gold: a look, never an advantage. The Thaw follows a Hashi deposit on test networks | [`server/bitcoin`](apps/web/src/server/bitcoin), [`game/thaw`](apps/web/src/game/thaw), [the plan](docs/plans/hashi.md) |
 | **Our own engine** | Deterministic and whole-number: the same presses give the same match in every browser and on the server | [`packages/game-core`](packages/game-core) |
@@ -61,7 +61,7 @@ Players never pay, and never need a wallet or a coin. If Sui is down, all three 
 | **Storm Calls**, on DeepBook Predict | Mainnet, read only | Live, for points | [`server/calls`](apps/web/src/server/calls) |
 | **The Miner**, for holders of Hashi's Bitcoin | Mainnet, read only | Live | [`server/bitcoin/holdings.ts`](apps/web/src/server/bitcoin/holdings.ts) |
 | **The Thaw**, a Hashi deposit | Testnet and Bitcoin's signet | Live up to deposits, with test money | [`game/thaw`](apps/web/src/game/thaw) |
-| **The second lock**, a post-quantum key | Sui's ML-DSA-65 signatures, checked by our server | Built and tested, switched off | [`signatures.ts`](apps/web/src/server/accounts/signatures.ts) |
+| **The second lock**, a post-quantum key | Sui's ML-DSA-65 signatures, checked by our server | Live, for players who choose it | [`signatures.ts`](apps/web/src/server/accounts/signatures.ts) |
 
 ### Proof of play
 
@@ -79,6 +79,13 @@ Sui mainnet. You get 20 calls a day, and a right one pays more the less likely i
 no orders, no money and nothing to win.
 
 ![The hub, with Storm Calls showing a live Bitcoin market under the three games](docs/storm-calls.jpg)
+
+### The second lock
+
+A quantum computer could one day forge the kind of signature a passkey makes. So a passkey player can add a second lock:
+an ML-DSA-65 key (FIPS 204), a kind quantum computers aren't known to break. Signing in then takes both, still in one step.
+The key is wrapped with a secret only the passkey can give, and our server keeps the wrapped copy without being able to open it.
+[How it works](docs/accounts.md#the-second-lock).
 
 ### The Miner and the Thaw
 
@@ -346,6 +353,7 @@ on every push, each as its own check.
 - **The Thaw is test money, one way.** It follows deposits on Bitcoin's signet and Sui's testnet. Withdrawals aren't built, and we haven't yet sent a whole deposit through our own page.
 - **Storm Calls places no orders.** It reads DeepBook Predict's markets and never trades on them. We compared 21 markets in a row with the chain, and every line and settlement matched.
 - **Our server is the referee.** The proof shows a recorded match is true. It can't show that no match was left out.
+- **The second lock covers signing in with a passkey.** It doesn't cover Google sign-in, and it hasn't been tried on every device. Lose the passkey and the account is gone, which the game says before you turn it on.
 - **The proof board is on Sui's testnet**, which has no value and can be wiped.
 
 - **It hasn't been tried on every phone.** We test phone sizes in Chrome, and Safari's engine for the replay.
