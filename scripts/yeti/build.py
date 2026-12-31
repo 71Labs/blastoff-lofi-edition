@@ -491,7 +491,7 @@ def shock():
     return out
 
 
-WARDROBE = {"crown": crown, "nubs": nubs, "shock": shock, **{n: (lambda n=n: gear(n)) for n in ("scarf", "beanie", "headphones", "goggles", "horns", "cap", "earmuffs", "straw-hat", "belt", "pack")}}
+WARDROBE = {"crown": crown, "nubs": nubs, "shock": shock, **{n: (lambda n=n: gear(n)) for n in ("scarf", "beanie", "headphones", "goggles", "horns", "cap", "earmuffs", "straw-hat", "belt", "pack", "helmet")}}
 
 # --------------------------------------------------------------------------- the file
 

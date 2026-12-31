@@ -1,7 +1,10 @@
+"use client";
 import Image from "next/image";
 import type { CSSProperties } from "react";
 import type { CharacterId } from "../../contracts";
-import { getYeti } from "../../data/crew";
+import { MINER_ACCENT, getYeti } from "../../data/crew";
+import { useLook } from "../../look/look-store";
+import { ART } from "../art-manifest";
 import { cx } from "../cx";
 import styles from "../ui.module.css";
 
@@ -9,6 +12,7 @@ import styles from "../ui.module.css";
  * A character portrait (a render with alpha, ui/art-manifest.ts) on a tint of the character's accent.
  * Decorative: always pair it with the character's name in text (visible or sr-only).
  * Size it with `className` (e.g. "size-10 rounded-xl").
+ * Lofi is shown in whatever he's wearing (look/look-store.ts).
  * `art` draws any other character (a rival) instead of a roster `id`.
  */
 export function Portrait({
@@ -26,7 +30,8 @@ export function Portrait({
   /** On screen from the start: don't wait to load it. */
   eager?: boolean;
 }) {
-  const character = art ?? getYeti(id!);
+  const look = useLook(id ?? "tashi");
+  const character = art ?? (look === "miner" ? { accent: MINER_ACCENT, portraitUrl: ART.portraits.miner } : getYeti(look));
   return (
     <span
       className={cx(

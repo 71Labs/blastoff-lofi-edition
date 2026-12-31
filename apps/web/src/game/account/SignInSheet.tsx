@@ -7,6 +7,7 @@ import { Dialog } from "../ui/components/Dialog";
 import { Glyph } from "../ui/components/Icon";
 import { Action } from "../ui/components/Kit";
 import { SheetHeader } from "../ui/components/SheetHeader";
+import { WalletSection } from "../wallet/WalletSection";
 import type { Account } from "./api";
 import { closeSheet, continueWithGoogle, continueWithPasskey, rename, signOut, useAccountStore, type Busy, type SyncState } from "./account-store";
 import { SecondLock } from "./SecondLock";
@@ -113,6 +114,7 @@ function Signed({ account }: { account: Account }) {
           </dl>
         </section>
       ) : null}
+      <WalletSection />
       <NameForm account={account} />
       <SecondLock account={account} />
       <div className={styles.way}>

@@ -18,6 +18,7 @@ import { decalAtlas, kitTexture } from "../arena/materials";
 import { ARENA_PLACEMENTS } from "../arena/placements";
 import { BUILT_MODELS, propGeometry } from "../arena/props-art";
 import type { CharacterId, QualityPreset } from "../contracts";
+import { useLookStore } from "../look/look-store";
 
 /** Work on the main thread without a breath (ms). */
 const STRETCH = 8;
@@ -74,7 +75,7 @@ function steps(quality: QualityPreset, crew: readonly CharacterId[]): (() => unk
     ...BUILT_MODELS.filter((id) => shown.has(id)).map((id) => () => propGeometry(id)),
     ...KIT_TEXTURES.map((id, i) => async () => kitTexture((await settled(() => useLoader(TextureLoader, KIT_TEXTURE_URLS)))[i]!, id, settings)),
     () => yeti().then(({ scene, animations }) => characterTemplate(scene, animations)),
-    ...[...new Set(crew)].map((id) => () => yeti().then(({ scene }) => yetiScene(scene, id))),
+    ...[...new Set(crew)].map((id) => () => yeti().then(({ scene }) => yetiScene(scene, id, useLookStore.getState().dress))),
   ];
 }
 

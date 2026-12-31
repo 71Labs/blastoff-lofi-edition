@@ -9,6 +9,7 @@ export const ART = {
     "howl": "/ui/portraits/howl-df3a627100.webp",
     "juniper": "/ui/portraits/juniper-a8035be34a.webp",
     "lofi": "/ui/portraits/lofi-f7dfa631de.webp",
+    "miner": "/ui/portraits/miner-c32aa452ff.webp",
     "momo": "/ui/portraits/momo-47a4910920.webp",
     "nima": "/ui/portraits/nima-89c33b9ca4.webp",
     "pema": "/ui/portraits/pema-816e4f17ac.webp",
@@ -26,6 +27,7 @@ export const ART = {
     "howl": "/ui/badges/howl-da0ab6c1fe.webp",
     "juniper": "/ui/badges/juniper-c32acb9f7b.webp",
     "lofi": "/ui/badges/lofi-5852ae07a5.webp",
+    "miner": "/ui/badges/miner-9586ec2331.webp",
     "momo": "/ui/badges/momo-a5fab719b9.webp",
     "nima": "/ui/badges/nima-e04ef89440.webp",
     "pema": "/ui/badges/pema-d9ab06716e.webp",
@@ -74,6 +76,11 @@ export const ART = {
       "lost": "/ui/figures/lofi-lost-15e6dd1ae9.webp",
       "ready": "/ui/figures/lofi-ready-d6df5ed71c.webp",
       "won": "/ui/figures/lofi-won-dac4acb443.webp"
+    },
+    "miner": {
+      "lost": "/ui/figures/miner-lost-d7881acb42.webp",
+      "ready": "/ui/figures/miner-ready-5d56b9470b.webp",
+      "won": "/ui/figures/miner-won-9c0e540055.webp"
     },
     "momo": {
       "lost": "/ui/figures/momo-lost-9b73b020bd.webp",

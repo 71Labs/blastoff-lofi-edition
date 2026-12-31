@@ -74,7 +74,7 @@ export const accountSessionCookie = (value: string, secure: boolean) => serializ
 /* ------------------------------------------------------------------ return */
 
 /** The pages a Google sign-in may come back to. */
-const RETURN_PATHS: readonly string[] = ["/", "/hub", "/play", "/play/royale", "/royale", "/world"];
+const RETURN_PATHS: readonly string[] = ["/", "/hub", "/play", "/play/royale", "/royale", "/world", "/thaw"];
 
 /** Where a Google sign-in comes back to: one of the game's own pages, else the front page. */
 export function accountReturnPath(raw: unknown): string {

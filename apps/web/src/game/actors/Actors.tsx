@@ -19,6 +19,8 @@ import { Component, Suspense, useEffect, useLayoutEffect, useState, type ReactNo
 import { Group } from "three";
 import type { ActorsProps, CharacterId, QualityPreset } from "../contracts";
 import { getCharacter } from "../data/roster";
+import { dressedAs, useLookStore } from "../look/look-store";
+import { ART } from "../ui/art-manifest";
 import { useBattleEvents, useReducedMotion, useRenderFrameRef } from "../session";
 import type { ActorController } from "./actor-controller";
 import { ActorsRuntime } from "./actors-runtime";
@@ -94,14 +96,16 @@ function ActorSlot({ controller, characterId, quality }: SlotProps) {
 function SkinnedRig({ controller, characterId, quality }: SlotProps) {
   const gltf = useModel(YETI_URL);
   const shadows = quality.shadows;
+  // Only your own crew wears what you've earned.
+  const dress = useLookStore((s) => (controller.team === 0 ? s.dress : null));
   useLayoutEffect(() => {
-    const body = new SkinnedBody(yetiScene(gltf.scene, characterId), characterTemplate(gltf.scene, gltf.animations), controller.index, shadows);
+    const body = new SkinnedBody(yetiScene(gltf.scene, characterId, dress), characterTemplate(gltf.scene, gltf.animations), controller.index, shadows);
     controller.attach(body, true);
     return () => {
       controller.detach(body);
       body.dispose();
     };
-  }, [gltf, controller, characterId, shadows]);
+  }, [gltf, controller, characterId, dress, shadows]);
   return null;
 }
 
@@ -126,9 +130,10 @@ function StandIn({ controller, color, castShadow }: StandInProps) {
 function Overlays({ runtime, squads }: { runtime: ActorsRuntime; squads: ActorsProps["squads"] }) {
   const [group] = useState(() => new Group());
   const [overlays, setOverlays] = useState<TeamOverlays | null>(null);
+  const dress = useLookStore((s) => s.dress);
   // One string, so the portraits redraw only when a lineup really changes.
   const portraitKey = runtime.controllers
-    .map((controller) => getCharacter(squads[controller.team].lineup[(controller.index % 3) as 0 | 1 | 2]).badgeUrl)
+    .map((controller) => ART.badges[dressedAs(squads[controller.team].lineup[(controller.index % 3) as 0 | 1 | 2], controller.team === 0 ? dress : null)])
     .join("|");
   useLayoutEffect(() => {
     const created = new TeamOverlays();

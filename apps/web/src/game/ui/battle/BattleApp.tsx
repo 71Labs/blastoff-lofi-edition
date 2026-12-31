@@ -7,6 +7,7 @@ import { useGameStore } from "@/game/session";
 import { PadStatus } from "../PadStatus";
 import { CrewSelect } from "./CrewSelect";
 import { prepareRanked, useAccount } from "../../account";
+import { useWallet } from "../../wallet/wallet-store";
 import { Results } from "./Results";
 
 declare global {
@@ -24,6 +25,7 @@ export function BattleApp() {
   useEffect(() => {
     if (accountId) void prepareRanked("battle");
   }, [accountId, screen]);
+  useWallet();
   // The mode opens on the crew (and comes back to it from a battle you leave).
   useEffect(() => {
     if (screen === "menu") openSquad();

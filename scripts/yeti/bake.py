@@ -3,6 +3,8 @@ Boils the sculpt down for the game: a light head and wardrobe, and two textures 
 from the full thing (the face, and a tile of the fur). build.py puts them on the skeleton.
 
     blender -b --factory-startup -P scripts/yeti/bake.py && python3 scripts/yeti/build.py
+
+Named pieces of gear are added to what's baked already, and nothing else changes: `-- helmet` after bake.py.
 """
 import sys
 from pathlib import Path
@@ -174,18 +176,20 @@ def fur():
     return np.clip((light - lo) / (hi - lo), 0, 1)
 
 
-def wardrobe():
-    """Every piece of gear, light: its triangles and which of the two colours each is."""
+def wardrobe(names=None):
+    """Every piece of gear (or those named), light: its triangles and which of the two colours each is."""
     out = {}
     budget = {"straw": 420, "straw-hat": 420}
     for name, make in {**R.ON_HEAD, **R.ON_BODY}.items():
+        if names and name not in names:
+            continue
         pieces = []
 
         def add(part, f, box, mat):
             colour = mat.node_tree.nodes["Principled BSDF"].inputs["Base Color"].default_value
-            second = 1 if colour[0] > 0.5 else 2 if colour[2] > 0.5 else 0
+            second = 2 if part == "housing" else 1 if colour[0] > 0.5 else 2 if colour[2] > 0.5 else 0
             size = np.abs(np.subtract(box[1], box[0])).max()
-            small = part in ("button", "badge", "buckle", "stripes", "ribbon", "lens")
+            small = part in ("button", "badge", "buckle", "stripes", "ribbon", "lens", "housing")
             pos, tri, nrm = light_mesh(f, box, max(0.0065, size / 130), budget.get(part, 130 if small else 300))
             pieces.append((pos, tri, nrm, second))
 
@@ -198,8 +202,23 @@ def wardrobe():
     return out
 
 
+def packed(name, pieces):
+    out = {}
+    for i, (pos, tri, nrm, second) in enumerate(pieces):
+        out |= {f"gear/{name}/{i}/pos": pos, f"gear/{name}/{i}/tri": tri, f"gear/{name}/{i}/nrm": nrm, f"gear/{name}/{i}/colour": np.array(second)}
+    return out
+
+
 def main():
     OUT.mkdir(exist_ok=True)
+    names = sys.argv[sys.argv.index("--") + 1 :] if "--" in sys.argv else []
+    if names:
+        with np.load(OUT / "yeti.npz") as held:
+            data = {k: held[k] for k in held.files if not k.startswith(tuple(f"gear/{n}/" for n in names))}
+        for name, pieces in wardrobe(names).items():
+            data |= packed(name, pieces)
+        np.savez_compressed(OUT / "yeti.npz", **data)
+        return
     # The head: the face keeps its shape, the skull under the fur doesn't need to. The eyes are filled in.
     ball = lambda p: np.linalg.norm(np.stack([np.abs(p[..., 0]), p[..., 1], p[..., 2]], -1) - (S.EYE_X, S.EYE_Y, S.EYE_Z), axis=-1) - S.EYE_R + 0.006
     f = lambda p: np.minimum(S.head(p, detail=False)[0], ball(p))
@@ -209,8 +228,7 @@ def main():
     pos, tri, nrm = light_mesh(lambda p: np.minimum(S.horn(p, 1), S.horn(p, -1)), ((-0.24, 0.86, 0.0), (0.24, 1.06, 0.16)), 0.007, 90)
     data["nubs_pos"], data["nubs_tri"], data["nubs_nrm"] = pos, tri, nrm
     for name, pieces in wardrobe().items():
-        for i, (pos, tri, nrm, second) in enumerate(pieces):
-            data |= {f"gear/{name}/{i}/pos": pos, f"gear/{name}/{i}/tri": tri, f"gear/{name}/{i}/nrm": nrm, f"gear/{name}/{i}/colour": np.array(second)}
+        data |= packed(name, pieces)
     data["face"] = np.round(face() * 255).astype(np.uint8)
     data["fur"] = np.round(fur() * 255).astype(np.uint8)
     np.savez_compressed(OUT / "yeti.npz", **data)

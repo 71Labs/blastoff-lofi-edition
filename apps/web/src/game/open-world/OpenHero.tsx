@@ -62,6 +62,7 @@ import { dampAngle, fadeFor, poseTimeScale, stabilizePose, type BasePose } from 
 import { SkinnedBody } from "@/game/actors/bodies";
 import { characterTemplate } from "@/game/actors/character-clips";
 import { YETI_URL, yetiScene } from "@/game/actors/yeti";
+import { useLookStore } from "@/game/look/look-store";
 import { AIM_TURN_RATE, LAND_MIN_AIR } from "@/game/actors/tuning";
 import { blobTexture } from "@/game/scene/blob";
 import { addStaffParts, disposeObject } from "./staff";
@@ -242,6 +243,7 @@ export function OpenHero({
 }) {
   const { scene, animations } = useGLTF(YETI_URL, false);
   const template = useMemo(() => characterTemplate(scene, animations), [scene, animations]);
+  const dress = useLookStore((s) => s.dress);
   const holder = useMemo(() => new Group(), []);
   const rig = useMemo(() => ({ current: null as HeroRig | null }), []);
   const feet = useMemo<Feet>(() => ({ x: 0, y: 0, z: 0 }), []);
@@ -259,7 +261,7 @@ export function OpenHero({
   }, [clips]);
 
   useEffect(() => {
-    const body = new SkinnedBody(yetiScene(scene, "lofi"), template, 0, castShadow);
+    const body = new SkinnedBody(yetiScene(scene, "lofi", dress), template, 0, castShadow);
     const group = new Group();
     const lift = new Group();
     const lean = new Group();
@@ -352,7 +354,7 @@ export function OpenHero({
       shadowMaterial.map?.dispose();
       shadowMaterial.dispose();
     };
-  }, [scene, template, castShadow, holder, rig, walker, viewYaw]);
+  }, [scene, template, dress, castShadow, holder, rig, walker, viewYaw]);
   const seatAt = useMemo(() => new Vector3(), []);
   const seatTurn = useMemo(() => ({ position: new Vector3(), quaternion: new Quaternion(), scale: new Vector3() }), []);
   // The staff's skin: the equipped one, put on when it changes (a string compare a frame).

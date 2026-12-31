@@ -5,10 +5,12 @@ import { useEffect } from "react";
 import { LoadingScreen } from "@/game/ui/LoadingScreen";
 import { PadStatus } from "@/game/ui/PadStatus";
 import { resetLoad } from "@/game/ui/load-progress";
+import { useWallet } from "@/game/wallet/wallet-store";
 
 const OpenWorldView = dynamic(() => import("./OpenWorldView"), { ssr: false });
 
 export function WorldApp() {
+  useWallet();
   useEffect(() => () => resetLoad("world"), []);
   return (
     <>
