@@ -5,20 +5,25 @@
  * A browser only reveals a passkey's public key when the passkey is created. Afterwards a
  * signature narrows it to a few candidates (secp256r1 key recovery), so the app used to
  * ask twice and keep the key both signatures agree on. With the registry the app asks
- * once, looks up the credential ID it got back, and uses the registered key only if it is
- * one of that signature's candidates. So the registry is a hint the client verifies, not
- * a source of truth: a wrong entry can't match a fresh signature over a random challenge,
- * and the client then falls back to the two-prompt path.
+ * once, looks up the credential ID it got back, and uses the candidate the registry's
+ * fingerprint fits. So the registry is a hint the client verifies, not a source of truth: a
+ * wrong entry can't match a fresh signature over a random challenge, and the client then
+ * falls back to the two-prompt path.
+ *
+ * It answers with a fingerprint, never the key: the public key is what a quantum computer
+ * would need to forge the passkey. And it answers for a passkey it doesn't know as well, with a
+ * made-up fingerprint that fits nothing, so asking doesn't say which passkeys have an account.
  *
  * Write-once: an entry is never replaced, and only a sign-in whose signature checked out adds one
- * (accounts/passkey.ts). Keys are `passkeys/<sha256(credential ID) hex>`.
+ * (accounts/challenges.ts). Keys are `passkeys/<sha256(credential ID) hex>`.
  */
-import { createHash } from "node:crypto";
-import { PasskeyPublicKey } from "@mysten/sui/keypairs/passkey";
+import { createHash, createHmac } from "node:crypto";
+import { passkeyFingerprint } from "@/game/account/protocol";
 import { badRequest } from "../http";
 import type { KeyValueStore } from "../store";
+import type { ProvenKey } from "./signatures";
 
-/** What the registry keeps per credential ID. Public data only. */
+/** What the registry keeps per credential ID. It stays on the server. */
 export interface PasskeyRecord {
   /** The 33-byte compressed secp256r1 public key, base64. */
   publicKey: string;
@@ -56,14 +61,16 @@ export function passkeyRecordKey(credentialId: Uint8Array): string {
  * Keeps a passkey's public key under its credential ID, once. The caller has just checked a
  * signature by that key. False when the credential ID already has another key, which stays.
  */
-export async function registerPasskey(store: KeyValueStore, credentialId: Uint8Array, publicKeyBytes: Uint8Array, nowMs: number): Promise<boolean> {
-  const publicKey = Buffer.from(publicKeyBytes).toString("base64");
-  const record: PasskeyRecord = { publicKey, address: new PasskeyPublicKey(publicKeyBytes).toSuiAddress(), createdAt: nowMs };
+export async function registerPasskey(store: KeyValueStore, credentialId: Uint8Array, { publicKey, address }: ProvenKey, nowMs: number): Promise<boolean> {
+  const record: PasskeyRecord = { publicKey, address, createdAt: nowMs };
   const key = passkeyRecordKey(credentialId);
   if (await store.putIfAbsent(key, record)) return true;
   return (await store.get<PasskeyRecord>(key))?.publicKey === publicKey;
 }
 
-export async function lookupPasskey(store: KeyValueStore, credentialId: Uint8Array): Promise<PasskeyRecord | null> {
-  return store.get<PasskeyRecord>(passkeyRecordKey(credentialId));
+/** The fingerprint of the key registered for a passkey, or one that fits no key. */
+export async function lookupFingerprint(store: KeyValueStore, secret: string, credentialId: Uint8Array): Promise<string> {
+  const record = await store.get<PasskeyRecord>(passkeyRecordKey(credentialId));
+  if (record) return passkeyFingerprint(Buffer.from(record.publicKey, "base64"));
+  return createHmac("sha256", secret).update("lofi-passkey-unknown-v1.").update(credentialId).digest("base64url");
 }

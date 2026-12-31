@@ -8,13 +8,52 @@ There are two ways, and both end in the same session: `bo_account`, a signed, Ht
 
 **Passkey.** Your passkey is a Sui address. The server writes a short message (the site, a nonce, the time, and an HMAC of them), your device signs it as a Sui personal message, and the server checks the signature by itself. Each message works once, for five minutes, on this site only. No wallet, no transaction, no network.
 
-A browser shows a passkey's public key only when it's made. Later, a signature narrows it to a few, so the server keeps a registry of credential ID to public key (`GET /api/passkey/:credentialId`). The browser trusts an entry only if its own fresh signature recovers to that key. With no entry it asks for a second signature.
+A browser shows a passkey's public key only when it's made. Later, a signature narrows it to a few, so the server keeps a registry of credential ID to public key. `GET /api/passkey/:credentialId` answers with a fingerprint of that key (SHA-256), never the key: a quantum computer would need the key to forge the passkey. The browser takes the one of its few that fits. A passkey we don't know gets a fingerprint too, one that fits nothing, so asking doesn't say who has an account. When nothing fits, the browser asks for a second signature.
 
 Making a passkey takes two prompts: one to create it, one to sign in with it.
 
 **Google.** OpenID Connect with the authorization code flow, PKCE, a state and a nonce. The ID token's signature is checked against Google's published keys, then its issuer, audience, times, nonce and verified email. We keep the Google id, email, name and picture address. We don't keep or use an access token.
 
 A passkey account and a Google account are separate; there is no linking yet.
+
+## Keys
+
+An account lists its keys (`keys`) and says what signing in takes (`needs`: "passkey" or "both"). Accounts from before those fields have neither and work the same: `sub` is the passkey's address. Nothing was migrated.
+
+The kinds of key are a fixed list in `apps/web/src/server/accounts/signatures.ts`: a passkey (P-256) and ML-DSA-65. Each has its own checker and size limit, and the route says which kind it expects; what's sent never picks its own checker. A new kind is one entry there and its tests.
+
+**Every session is made in one place**, `openSession` in `open-session.ts`. It asks `requireKeys` whether what was shown is everything the account needs. Half-written fields, or a value it doesn't know, count as needing more. Don't call `signAccountSession` anywhere else; a test fails if you do.
+
+**Change an account with `changeAccount`**, never by writing back a copy you read earlier. That could take off a second lock that went on in between.
+
+## The second lock
+
+A passkey account can add an ML-DSA-65 key, a kind quantum computers aren't known to break. Signing in then takes both signatures. It's off by default, behind `SECOND_LOCK`. Switching the flag off stops new locks only: accounts that have one still need both keys, and can still take it off.
+
+**Where the key lives.** The browser makes it from 32 random bytes and encrypts those with AES-256-GCM. The key for that comes from HKDF-SHA256 over a secret only the passkey can give (WebAuthn's PRF extension), tied to the account id and the credential ID. The account keeps the encrypted copy, which the server can't open. The secret and the 32 bytes never leave the page.
+
+**Turning it on** takes a session and two prompts:
+
+1. The passkey gives its secret, and the browser makes and wraps the new key.
+2. The server writes a message with the action, the account, the site, the time, and a hash of the new key and its wrapped copy. The passkey signs it. The browser opens the wrapped copy again with the secret from this second prompt and signs the same message with what's inside. So a lock that this passkey couldn't open again never goes on.
+
+Sessions opened before that, on any device, end. The one that turned it on carries on.
+
+**Signing in** is still one prompt:
+
+1. The passkey signs the challenge and gives its secret. The browser sends the signature.
+2. The server answers 401 `second_key_needed` with the wrapped key. There is no session yet.
+3. The browser opens the key, signs the same challenge and sends both signatures. The server checks both.
+
+**Who gets the wrapped key:** only someone who has just signed one of our fresh messages with that account's passkey, once for each message. Without that, an account with a lock answers exactly like one without. Someone who has the passkey, or could forge it, does learn there's a lock; they can't open the copy without the secret.
+
+**Turning it off** takes a session and both keys, in one prompt.
+
+**When it can't work.** Some browsers, devices and password managers don't give the secret. There the switch isn't offered, and the sheet says why. Signing in there to an account that has a lock says to use a device where it worked, or turn it off there first. The player is told this before turning it on, and that losing the passkey loses the account. There's no way round it and no "email us": that would be the weakest lock of all.
+
+**What it doesn't cover.** Google sign-in, the site's certificate, or someone who can change the site's own code or its database.
+
+To check it in a real browser: `node scripts/accounts/second-lock.mjs`, with a dev server on port 3243.
 
 ## Progress
 
@@ -55,10 +94,10 @@ Redis over Upstash's REST API, every key under the season's prefix, `lofi-s1/`. 
 
 | Key | Holds |
 | --- | --- |
-| `accounts/<id>` | the account |
+| `accounts/<id>` | the account, its keys, and the second key's encrypted copy |
 | `accounts/by-google/<google id>` | which account a Google user is |
 | `accounts/by-passkey/<address>` | which account a passkey is |
-| `passkeys/<sha256 of the credential ID>` | the passkey's public key |
+| `passkeys/<sha256 of the credential ID>` | the passkey's public key, never given out |
 | `progress/<id>` | the island, records, what counts on the boards, the save before a restart |
 | `verified/<mode>` | a sorted set of account ids and their checked scores |
 | `match-used/<ticket>` | a match that has been counted, for a day |

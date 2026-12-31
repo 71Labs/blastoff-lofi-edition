@@ -6,6 +6,7 @@
  */
 import { signInWithGoogle } from "@/server/accounts/accounts";
 import { accountsReady, getAccountDeps, limitByIp, limitNewAccounts } from "@/server/accounts/deps";
+import { openSession } from "@/server/accounts/open-session";
 import { GOOGLE_CALLBACK_PATH, exchangeGoogleCode, verifyGoogleIdToken } from "@/server/accounts/google";
 import {
   GOOGLE_COOKIE_PATH,
@@ -14,8 +15,6 @@ import {
   GOOGLE_STATE_COOKIE,
   GOOGLE_VERIFIER_COOKIE,
   accountReturnUrl,
-  accountSessionCookie,
-  signAccountSession,
   type SignInOutcome,
 } from "@/server/accounts/session";
 import { clearCookie, isHttps, readCookies, redirect, requestOrigin, tokensMatch } from "@/server/cookies";
@@ -47,7 +46,7 @@ export async function GET(request: Request): Promise<Response> {
     const idToken = await exchangeGoogleCode(deps.fetch, deps.google, { code, verifier, redirectUri: `${origin}${GOOGLE_CALLBACK_PATH}` });
     const identity = await verifyGoogleIdToken(idToken, { clientId: deps.google.clientId, nonce, nowMs: deps.now(), fetch: deps.fetch, jwks: deps.jwks });
     const account = await signInWithGoogle(deps.store, identity, { nowMs: deps.now(), beforeCreate: limitNewAccounts(deps, request) });
-    return back("ok", [accountSessionCookie(signAccountSession(deps.sessionSecret, account.id, deps.now()), secure)]);
+    return back("ok", [openSession(deps, account, { google: identity.sub }, origin, deps.now())]);
   } catch (error) {
     if (error instanceof HttpError && (error.status === 429 || error.status === 409)) return back("busy");
     // The message names the step that failed, never a token (GoogleAuthError).

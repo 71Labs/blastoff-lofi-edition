@@ -23,6 +23,12 @@ export interface KeyValueStore {
   put(key: string, value: unknown, options?: Expiry): Promise<void>;
   /** Writes only when the key holds nothing (atomic); true when it wrote. */
   putIfAbsent(key: string, value: unknown, options?: Expiry): Promise<boolean>;
+  /**
+   * Changes the value at `key` from what it is at that moment (atomic): `change` runs again if
+   * something else wrote in between. It may throw, or return null, to leave the value alone. For keys
+   * that don't expire. The new value, or null.
+   */
+  update<T>(key: string, change: (current: T | null) => T | null): Promise<T | null>;
   delete(key: string): Promise<void>;
   /** Adds one to the counter at `key` (atomic), which expires `ttlSeconds` later; its new value. */
   count(key: string, ttlSeconds: number): Promise<number>;
@@ -83,6 +89,13 @@ export class MemoryStore implements KeyValueStore {
     return true;
   }
 
+  async update<T>(key: string, change: (current: T | null) => T | null): Promise<T | null> {
+    const text = this.#read(key);
+    const next = change(text === null ? null : (JSON.parse(text) as T));
+    if (next !== null) this.#write(key, next);
+    return next;
+  }
+
   async delete(key: string): Promise<void> {
     this.#data.delete(checkKey(key));
   }
@@ -125,6 +138,10 @@ export class MemoryStore implements KeyValueStore {
     return [...this.#data.keys()].sort();
   }
 }
+
+const UPDATE_TRIES = 6;
+/** Writes the new value only while the old one is still there ("" stands for none). */
+const SWAP = `if (redis.call("GET", KEYS[1]) or "") == ARGV[1] then redis.call("SET", KEYS[1], ARGV[2]) return 1 end return 0`;
 
 type RedisCommand = (string | number)[];
 type RedisReply = { result?: unknown; error?: string };
@@ -177,6 +194,19 @@ export class RedisStore implements KeyValueStore {
 
   async putIfAbsent(key: string, value: unknown, options: Expiry = {}): Promise<boolean> {
     return (await this.#command(["SET", this.#key(key), JSON.stringify(value), "NX", ...(options.ttlSeconds ? ["EX", Math.ceil(options.ttlSeconds)] : [])])) === "OK";
+  }
+
+  async update<T>(key: string, change: (current: T | null) => T | null): Promise<T | null> {
+    const full = this.#key(key);
+    for (let tries = 0; tries < UPDATE_TRIES; tries += 1) {
+      if (tries > 0) await new Promise((done) => setTimeout(done, 40 * tries));
+      const value = await this.#command(["GET", full]);
+      const text = value === null || value === undefined ? null : String(value);
+      const next = change(text === null ? null : (JSON.parse(text) as T));
+      if (next === null) return null;
+      if (Number(await this.#command(["EVAL", SWAP, 1, full, text ?? "", JSON.stringify(next)])) === 1) return next;
+    }
+    throw new Error("The store was too busy to change a value");
   }
 
   async delete(key: string): Promise<void> {

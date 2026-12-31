@@ -28,7 +28,7 @@ The three features are being built on their own branches: `post-quantum`, `storm
 | | Plan | Starts with |
 | --- | --- | --- |
 | 1 | [Shared groundwork](docs/plans/README.md) | Done: `@mysten/sui` 3.2.0, and `server/settings.ts` for flags |
-| 2 | [Post-quantum readiness](docs/plans/post-quantum.md) | Several kinds of key on one account. Nothing looks different |
+| 2 | [Post-quantum readiness](docs/plans/post-quantum.md) | Steps 1 and 2 are built. The second lock is off until `SECOND_LOCK` is on, and needs trying on real phones first |
 | 3 | [DeepBook Predict](docs/plans/deepbook-predict.md) | Storm Calls: call where Bitcoin goes, for points only |
 | 4 | [Hashi](docs/plans/hashi.md) | Linking a Sui wallet, then a yeti for people who hold Bitcoin on Sui |
 

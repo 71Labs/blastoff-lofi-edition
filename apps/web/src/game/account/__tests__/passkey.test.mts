@@ -15,6 +15,7 @@ import { setAccountDeps } from "@/server/accounts/deps";
 import { JwksCache } from "@/server/accounts/google";
 import { ACCOUNT_COOKIE } from "@/server/accounts/session";
 import { MemoryStore } from "@/server/store";
+import { passkeyFingerprint } from "../protocol";
 import { createPasskey, signWithPasskey, type PasskeySignature, type StoredPasskey } from "../passkey";
 import { fakeAuthenticator, type FakeAuthenticator } from "./fake-passkey.mts";
 import { ORIGIN, SECRET, request, setCookies } from "./helpers.mts";
@@ -35,7 +36,7 @@ const ask = async () => ((await (await challenge(request("POST", "/api/account/p
 const send = ({ message, signature, credentialId }: Partial<PasskeySignature>, headers: Record<string, string> = {}) => signin(request("POST", "/api/account/passkey", { message, signature, credentialId }, headers));
 const find = async (credentialId: string) => {
   const response = await lookup(request("GET", `/api/passkey/${credentialId}`), { params: Promise.resolve({ credentialId }) });
-  return response.ok ? ((await response.json()) as { publicKey: string }).publicKey : null;
+  return response.ok ? ((await response.json()) as { fingerprint: string }).fingerprint : null;
 };
 const use = async (known: StoredPasskey | null = null, registry = find) => signWithPasskey(device, await ask(), { known, lookup: registry });
 const accountOf = async (response: Response) => ((await response.json()) as { account: { id: string; name: string } }).account;
@@ -58,7 +59,7 @@ describe("a passkey", () => {
       await use(null),
       await use(null, async () => Promise.reject(new Error("down"))),
       // A wrong entry in the registry can't match a fresh signature.
-      await use(null, async () => wrong),
+      await use(null, async () => passkeyFingerprint(fromBase64(wrong))),
     ]) {
       expect(addressOf(proof)).toBe(addressOf(made));
       expect((await accountOf(await send(proof))).id).toBe(account.id);
@@ -80,6 +81,32 @@ describe("a passkey", () => {
     expect(store.keys()).toContain(`accounts/by-passkey/${addressOf(made).slice(2)}`);
   });
 
+  it("is never given out by its public key, or by whether we know it", async () => {
+    const made = await createPasskey(device, await ask());
+    await send(made);
+    const answer = async (credentialId: string) => (await lookup(request("GET", `/api/passkey/${credentialId}`), { params: Promise.resolve({ credentialId }) })).json();
+    const known = (await answer(made.credentialId!)) as object;
+    const unknown = (await answer("A".repeat(22))) as object;
+    expect(known).toEqual({ fingerprint: await passkeyFingerprint(fromBase64(made.stored.publicKey)) });
+    expect(JSON.stringify(known)).not.toContain(made.stored.publicKey);
+    expect(unknown).toEqual({ fingerprint: expect.stringMatching(/^[A-Za-z0-9_-]{43}$/) });
+    expect(await answer("A".repeat(22))).toEqual(unknown);
+  });
+
+  it("whose account is from before the list of keys signs in, and the account stays as it was", async () => {
+    const made = await createPasskey(device, "before");
+    const address = addressOf(made);
+    const old = { id: "abcdefghijklmnopqrstuvwx", provider: "passkey", sub: address, email: null, name: "Player old", picture: null, createdAtMs: 1, suiAddress: address, suiAddressAtMs: 1 };
+    await store.put(`accounts/${old.id}`, old);
+    await store.put(`accounts/by-passkey/${address.slice(2)}`, { id: old.id });
+    // This device's own note, as it was kept before too.
+    const { prf: _, ...note } = made.stored;
+    device.prompts.get = 0;
+    expect(await accountOf(await send(await use(note)))).toMatchObject({ id: old.id, name: "Player old", secondLock: false });
+    expect(device.prompts.get).toBe(1);
+    expect(await store.get(`accounts/${old.id}`)).toEqual(old);
+  });
+
   it("signs in once per challenge, and only while it's fresh", async () => {
     const proof = await createPasskey(device, await ask());
     expect((await send(proof)).status).toBe(200);
@@ -97,12 +124,16 @@ describe("a passkey", () => {
     const other = await use(proof.stored);
     const madeUp = message.replace(/nonce: .*/, `nonce: ${"A".repeat(32)}`);
     const elsewhere = await createPasskey(fakeAuthenticator({ origin: "https://evil.example" }), await ask());
+    // Written by this server for another address it answers on, and signed here.
+    const preview = ((await (await challenge(request("POST", "/api/account/passkey/challenge", undefined, { host: "preview.example", origin: "https://preview.example" }))).json()) as { message: string }).message;
+    expect(preview).toContain("site: https://preview.example");
     const wallet = await ask();
     const { signature } = await Ed25519Keypair.generate().signPersonalMessage(new TextEncoder().encode(wallet));
     for (const bad of [
       { message: madeUp, signature: (await createPasskey(device, madeUp)).signature },
       { message, signature: other.signature },
       elsewhere,
+      await createPasskey(device, preview),
       { message: wallet, signature },
       { message, signature: "AAAA" },
       { message },

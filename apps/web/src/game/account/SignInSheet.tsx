@@ -9,9 +9,10 @@ import { Action } from "../ui/components/Kit";
 import { SheetHeader } from "../ui/components/SheetHeader";
 import type { Account } from "./api";
 import { closeSheet, continueWithGoogle, continueWithPasskey, rename, signOut, useAccountStore, type Busy, type SyncState } from "./account-store";
+import { SecondLock } from "./SecondLock";
 import styles from "./account.module.css";
 
-const WAITING: Record<Exclude<Busy, null>, string> = {
+const WAITING: Partial<Record<Exclude<Busy, null>, string>> = {
   create: "Follow your device to create the passkey…",
   sign: "Now confirm it’s you on your device…",
   again: "Once more with the same passkey, so we’re sure which one it is…",
@@ -113,6 +114,7 @@ function Signed({ account }: { account: Account }) {
         </section>
       ) : null}
       <NameForm account={account} />
+      <SecondLock account={account} />
       <div className={styles.way}>
         <Action block tone="secondary" aria-disabled={busy !== null || undefined} onClick={() => void signOut()}>
           Sign out

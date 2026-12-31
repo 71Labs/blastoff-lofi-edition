@@ -19,7 +19,10 @@ const DAY = 86_400;
 export const LIMITS = {
   /** Starting or finishing a Google sign-in, per IP (a phone network shares one between many). */
   google: { name: "google", max: 60, windowSeconds: 10 * MINUTE },
-  passkey: { name: "passkey", max: 60, windowSeconds: 10 * MINUTE },
+  /** Three requests a sign-in with a second lock, two without. */
+  passkey: { name: "passkey", max: 90, windowSeconds: 10 * MINUTE },
+  /** Asking to turn the second lock on or off, and doing it, per account. */
+  secondLock: { name: "second-lock", max: 40, windowSeconds: 10 * MINUTE },
   passkeyLookup: { name: "passkey-lookup", max: 60, windowSeconds: 10 * MINUTE },
   /** New accounts a day, per network (a /24, or a /48). */
   newAccounts: { name: "new-accounts", max: 60, windowSeconds: DAY },

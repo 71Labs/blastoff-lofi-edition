@@ -1,22 +1,21 @@
 /**
- * GET /api/account/me: { account, google, passkey }: who is signed in (null when nobody is) and
- * which ways in work here. PATCH { name }: changes the name.
+ * GET /api/account/me: { account, google, passkey, secondLock }: who is signed in (null when nobody is),
+ * which ways in work here, and whether a second lock can be turned on. PATCH { name }: changes the name.
  */
-import { getAccount, publicAccount, renameAccount } from "@/server/accounts/accounts";
-import { accountsReady, getAccountDeps, requireAccount, requireAccounts } from "@/server/accounts/deps";
-import { accountSessionOf } from "@/server/accounts/session";
+import { publicAccount, renameAccount } from "@/server/accounts/accounts";
+import { accountsReady, getAccountDeps, requireAccount, requireAccounts, signedInAccount } from "@/server/accounts/deps";
 import { isSameSite } from "@/server/cookies";
 import { HttpError, handle, json, readJson } from "@/server/http";
 import { LIMITS, enforceLimit } from "@/server/rate-limit";
+import { settings } from "@/server/settings";
 
 export const dynamic = "force-dynamic";
 
 export const GET = handle("account/me", async (request: Request) => {
   const deps = getAccountDeps();
-  if (!accountsReady(deps)) return json({ account: null, google: false, passkey: false });
-  const session = accountSessionOf(request, deps.sessionSecret, deps.now());
-  const account = session ? await getAccount(deps.store, session.accountId) : null;
-  return json({ account: account ? publicAccount(account) : null, google: deps.google !== null || deps.devGoogle, passkey: true });
+  if (!accountsReady(deps)) return json({ account: null, google: false, passkey: false, secondLock: false });
+  const account = await signedInAccount(deps, request);
+  return json({ account: account ? publicAccount(account) : null, google: deps.google !== null || deps.devGoogle, passkey: true, secondLock: settings().secondLock });
 });
 
 export const PATCH = handle("account/me", async (request: Request) => {

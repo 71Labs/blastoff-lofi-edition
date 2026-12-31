@@ -10,10 +10,15 @@
  * nothing about the person.
  */
 import { createHash, randomInt } from "node:crypto";
+import type { WrappedKey } from "@/game/account/protocol";
 import { HttpError } from "../http";
 import type { KeyValueStore } from "../store";
 import type { GoogleIdentity } from "./google";
 import { ACCOUNT_ID } from "./session";
+import type { ProvenKey } from "./signatures";
+
+/** A key on an account: a passkey, or the second lock's with its wrapped copy. */
+export type AccountKey = { publicKey: string; addedAtMs: number } & ({ kind: "passkey" } | { kind: "mldsa65"; wrapped: WrappedKey });
 
 export interface Account {
   id: string;
@@ -29,7 +34,13 @@ export interface Account {
   /** A passkey's own address; one a Google player added in the game before this one. */
   suiAddress?: string | null;
   suiAddressAtMs?: number | null;
+  /** Its keys. An account from before this list has none here: `sub` says which passkey is its. */
+  keys?: AccountKey[];
+  /** What signing in takes; unset means "passkey". Enforced in open-session.ts and nowhere else. */
+  needs?: "passkey" | "both";
 }
+
+export const secondKeyOf = (account: Account) => account.keys?.find((key) => key.kind === "mldsa65") ?? null;
 
 /** What the browser is told about its own account. */
 export interface PublicAccount {
@@ -39,6 +50,8 @@ export interface PublicAccount {
   email: string | null;
   /** The name everyone else sees. */
   boardName: string;
+  /** Signing in takes both keys. */
+  secondLock: boolean;
 }
 
 /**
@@ -47,7 +60,7 @@ export interface PublicAccount {
  */
 export const boardName = (account: Account): string => (account.named ? account.name : `Yeti ${account.id.slice(0, 4).toUpperCase()}`);
 
-export const publicAccount = (account: Account): PublicAccount => ({ id: account.id, provider: account.provider, name: account.name, email: account.email, boardName: boardName(account) });
+export const publicAccount = (account: Account): PublicAccount => ({ id: account.id, provider: account.provider, name: account.name, email: account.email, boardName: boardName(account), secondLock: secondKeyOf(account) !== null });
 
 export const accountKey = (id: string) => `accounts/${id}`;
 /** Google's ids are digits; anything else is kept under its hash. */
@@ -61,6 +74,16 @@ export async function getAccount(store: KeyValueStore, id: string): Promise<Acco
   if (!ACCOUNT_ID.test(id) || id !== id.toLowerCase()) return null;
   const account = await store.get<Account>(accountKey(id));
   return account?.id === id ? account : null;
+}
+
+/**
+ * Changes an account from what it is at that moment. Every change to one that exists goes through
+ * here: writing back a copy read earlier could undo a second lock put on since.
+ */
+export async function changeAccount(store: KeyValueStore, id: string, change: (account: Account) => Account): Promise<Account> {
+  const next = await store.update<Account>(accountKey(id), (account) => (account ? change(account) : null));
+  if (!next) throw new HttpError(401, "signed_out", "You’re signed out. Sign in again to keep saving.");
+  return next;
 }
 
 async function linkedAccount(store: KeyValueStore, linkKey: string): Promise<Account | null> {
@@ -89,15 +112,17 @@ export async function signInWithGoogle(store: KeyValueStore, identity: GoogleIde
   const key = googleKey(identity.sub);
   const existing = await linkedAccount(store, key);
   if (existing) {
-    const next: Account = { ...existing, email: identity.email, name: existing.named ? existing.name : identity.name, picture: identity.picture };
-    if (next.email !== existing.email || next.name !== existing.name || next.picture !== existing.picture) await store.put(accountKey(existing.id), next);
-    return next;
+    const refreshed = (account: Account): Account => ({ ...account, email: identity.email, name: account.named ? account.name : identity.name, picture: identity.picture });
+    const next = refreshed(existing);
+    const same = next.email === existing.email && next.name === existing.name && next.picture === existing.picture;
+    return same ? existing : changeAccount(store, existing.id, refreshed);
   }
   await options.beforeCreate();
   return createAccount(store, key, { provider: "google", ...identity, createdAtMs: options.nowMs, suiAddress: null, suiAddressAtMs: null });
 }
 
-export async function signInWithPasskey(store: KeyValueStore, address: string, options: SignInOptions): Promise<Account> {
+/** The account of a passkey that has just signed, made if it has none. It isn't signed in yet: see openSession. */
+export async function signInWithPasskey(store: KeyValueStore, { address, publicKey }: ProvenKey, options: SignInOptions): Promise<Account> {
   const key = passkeyKey(address);
   const existing = await linkedAccount(store, key);
   if (existing) return existing;
@@ -111,6 +136,8 @@ export async function signInWithPasskey(store: KeyValueStore, address: string, o
     createdAtMs: options.nowMs,
     suiAddress: address,
     suiAddressAtMs: options.nowMs,
+    keys: [{ kind: "passkey", publicKey, addedAtMs: options.nowMs }],
+    needs: "passkey",
   });
 }
 
@@ -126,7 +153,6 @@ export function parseName(raw: unknown): string {
 }
 
 export async function renameAccount(store: KeyValueStore, account: Account, raw: unknown): Promise<Account> {
-  const next: Account = { ...account, name: parseName(raw), named: true };
-  await store.put(accountKey(account.id), next);
-  return next;
+  const name = parseName(raw);
+  return changeAccount(store, account.id, (now) => ({ ...now, name, named: true }));
 }
