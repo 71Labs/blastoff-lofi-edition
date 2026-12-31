@@ -114,9 +114,9 @@ function Signed({ account }: { account: Account }) {
           </dl>
         </section>
       ) : null}
-      <WalletSection />
       <NameForm account={account} />
       <SecondLock account={account} />
+      <WalletSection />
       <div className={styles.way}>
         <Action block tone="secondary" aria-disabled={busy !== null || undefined} onClick={() => void signOut()}>
           Sign out

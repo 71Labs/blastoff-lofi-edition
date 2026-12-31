@@ -55,6 +55,18 @@ Sessions opened before that, on any device, end. The one that turned it on carri
 
 To check it in a real browser: `node scripts/accounts/second-lock.mjs`, with a dev server on port 3243.
 
+## A linked wallet
+
+A signed-in player can link one Sui wallet they already own (`server/accounts/wallet.ts`, `/api/wallet`, behind `WALLET_LINK`). It proves an address is theirs and does nothing else: no transaction, no permission to spend, no other way to sign in.
+
+It works like the messages above. The server writes one naming the site, the account, a nonce and the time, with an HMAC under its own label; the wallet signs it; it works once, for five minutes, for that account on that site. Every kind of Sui key is checked here with no network, except zkLogin (a wallet opened with Google or the like), which only Sui can check: if Sui doesn't answer, we say so and link nothing.
+
+One address belongs to one account, claimed with a write-once key. Unlinking is one press and frees it. The address goes to its owner only, never to other players. A passkey made on our own site is refused: it can't be used anywhere else, so nothing of worth should go to it.
+
+**The Miner.** If the linked wallet holds any of Hashi's Bitcoin on Sui mainnet, Lofi can wear gold fur and a miner's lamp. The server reads the balance (`server/bitcoin/holdings.ts`), keeps yes or no for ten minutes and never the amount. If Sui can't be read, the last answer stands until it's ten minutes old, and then the sheet says we don't know. It's a look (`game/look/look-store.ts`): no rule, match setup or input log has it, and `look.test.mts` holds that.
+
+**The Thaw** (`/thaw`, behind `HASHI_THAW`, needs `WALLET_LINK` too) follows a test Bitcoin deposit through Hashi. We keep the transaction and the address it's for, and read the rest live. Test networks only: [the plan](plans/hashi.md).
+
 ## Progress
 
 The browser sends what changed when you arrive, every 45 seconds while something is new, and when you leave the page (`apps/web/src/game/account`). `PUT /api/progress` folds it in (`apps/web/src/server/progress.ts`):
@@ -100,8 +112,12 @@ Redis over Upstash's REST API, every key under the season's prefix, `lofi-s1/`. 
 | `passkeys/<sha256 of the credential ID>` | the passkey's public key, never given out |
 | `progress/<id>` | the island, records, what counts on the boards, the save before a restart |
 | `verified/<mode>` | a sorted set of account ids and their checked scores |
+| `wallets/<id>` | the account's linked wallet, and whether it wears the Miner |
+| `wallets/by-address/<address>` | which account a wallet is linked to |
+| `holdings/<address>` | whether it holds Hashi's Bitcoin, for ten minutes |
+| `thaw/<id>` | the test deposit an account is following |
 | `match-used/<ticket>` | a match that has been counted, for a day |
-| `passkey-used/…`, `progress-lock/…`, `rate/…` | short-lived: used messages, one save at a time, rate limits (by keyed hash, never an address) |
+| `passkey-used/…`, `wallet-used/…`, `progress-lock/…`, `wallet-lock/…`, `rate/…` | short-lived: used messages, one save at a time, rate limits (by keyed hash, never an address) |
 
 ## Running it
 

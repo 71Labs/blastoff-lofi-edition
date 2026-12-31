@@ -86,7 +86,7 @@ async function findRequest(owner: string, txid: string): Promise<string | null> 
   if (!data) throw new Error("Sui’s index gave no answer");
   // Hashi keeps the id backwards, as Bitcoin does inside a block.
   const backwards = `0x${Buffer.from(txid, "hex").reverse().toString("hex")}`;
-  return data.events.nodes.findLast((event) => event.contents.json.utxo_id.txid === backwards)?.transaction?.digest ?? null;
+  return data.events.nodes.filter((event) => event.contents.json.utxo_id.txid === backwards).at(-1)?.transaction?.digest ?? null;
 }
 
 const millis = (at: bigint | null) => (at === null ? null : Number(at));
