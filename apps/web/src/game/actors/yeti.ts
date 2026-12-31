@@ -21,11 +21,12 @@ import {
 } from "three";
 import { clone } from "three/examples/jsm/utils/SkeletonUtils.js";
 import type { CharacterId } from "../contracts";
+import { dressedAs, type Dress, type LookId } from "../look/look-store";
 import { asset } from "@/game/asset";
 
 export const YETI_URL = asset("/models/yeti.glb");
 
-type Gear = "crown" | "nubs" | "shock" | "scarf" | "beanie" | "headphones" | "goggles" | "horns" | "cap" | "earmuffs" | "straw-hat" | "belt" | "pack";
+type Gear = "crown" | "nubs" | "shock" | "scarf" | "beanie" | "headphones" | "goggles" | "horns" | "cap" | "earmuffs" | "straw-hat" | "belt" | "pack" | "helmet";
 
 interface Look {
   fur: string;
@@ -36,7 +37,7 @@ interface Look {
 }
 
 const INK = "#070b1c";
-const LOOKS: Record<CharacterId, Look> = {
+const LOOKS: Record<LookId, Look> = {
   lofi: { fur: "#ffffff", skin: "#7aa7dc", gear: ["#ffffff", "#ffffff"], wears: ["crown"] },
   tashi: { fur: "#8fd3c4", skin: "#2f7f8c", gear: ["#ff6b5b", "#ffd23f"], wears: ["crown", "goggles", "belt"] },
   pema: { fur: "#fff3f8", skin: "#f28fb8", gear: ["#7cc4ff", "#ffffff"], wears: ["crown", "earmuffs", "scarf"] },
@@ -52,6 +53,7 @@ const LOOKS: Record<CharacterId, Look> = {
   echo: { fur: "#d6e4ff", skin: "#6f8cff", gear: ["#ff6b5b", "#22306b"], wears: ["crown", "headphones"] },
   flint: { fur: "#5f7fd6", skin: "#dfe9ff", gear: ["#dfe5f2", "#ff6b5b"], wears: ["crown", "horns", "belt"] },
   dorje: { fur: "#ffffff", skin: "#ff8a5b", gear: ["#ff6b5b", "#ffd23f"], wears: ["beanie", "scarf"] },
+  miner: { fur: "#ffa81c", skin: "#7aa7dc", gear: ["#2c479c", "#fff3b8"], wears: ["helmet"] },
 };
 
 /** The outline's width, a share of the distance, so it stays an even line on screen; metres at the least and the most. */
@@ -67,7 +69,7 @@ function skins(source: MeshStandardMaterial): { face: Texture; fur: Texture } {
   return { face, fur };
 }
 
-function paint(id: CharacterId, look: Look, { face, fur }: { face: Texture; fur: Texture }): MeshLambertMaterial {
+function paint(id: LookId, look: Look, { face, fur }: { face: Texture; fur: Texture }): MeshLambertMaterial {
   // In the order of the regions in scripts/yeti/build.py.
   const palette = [look.fur, mix(look.fur, "#b9c4e0", 0.35), look.skin, mix(look.skin, INK, 0.45), INK, "#ffffff", ...look.gear];
   const material = new MeshLambertMaterial({ name: `yeti-${id}` });
@@ -175,10 +177,11 @@ export function ownPaint(material: Material): MeshLambertMaterial | null {
   return paints.get(material)?.() ?? null;
 }
 
-const dressed = new WeakMap<Object3D, Map<CharacterId, Object3D>>();
+const dressed = new WeakMap<Object3D, Map<LookId, Object3D>>();
 
-/** A character's model, from the loaded yeti.glb scene: built once, then shared by its clones. */
-export function yetiScene(source: Object3D, id: CharacterId): Object3D {
+/** A character's model, from the loaded yeti.glb scene: built once, then shared by its clones. `dress` is what you wear as Lofi. */
+export function yetiScene(source: Object3D, character: CharacterId, dress: Dress | null = null): Object3D {
+  const id = dressedAs(character, dress);
   let all = dressed.get(source);
   if (!all) dressed.set(source, (all = new Map()));
   const made = all.get(id);

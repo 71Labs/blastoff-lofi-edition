@@ -5,10 +5,12 @@ import { useEffect } from "react";
 import { LoadingScreen } from "@/game/ui/LoadingScreen";
 import { PadStatus } from "@/game/ui/PadStatus";
 import { resetLoad } from "@/game/ui/load-progress";
+import { useWallet } from "@/game/wallet/wallet-store";
 
 const RoyaleGame = dynamic(() => import("./RoyaleGame"), { ssr: false });
 
 export function RoyaleApp() {
+  useWallet();
   useEffect(() => () => resetLoad("royale"), []);
   return (
     <>

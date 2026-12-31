@@ -55,7 +55,7 @@ export class ApiError extends Error {
   }
 }
 
-async function call<T>(method: string, path: string, body?: unknown, keepalive = false, waitMs = 15_000): Promise<T> {
+export async function call<T>(method: string, path: string, body?: unknown, keepalive = false, waitMs = 15_000): Promise<T> {
   let response: Response;
   try {
     response = await fetch(path, {

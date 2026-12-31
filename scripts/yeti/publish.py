@@ -5,6 +5,10 @@ so a browser that kept the old one asks for the new one; apps/web/src/game/ui/ar
 them. (preview.mjs makes the picture a shared link shows, from the site itself.)
 
     python3 scripts/yeti/publish.py <folder of portraits> <folder of pictures> <folder of figures>
+
+To add somebody and leave every other picture as it is, leave out the pictures:
+
+    python3 scripts/yeti/publish.py <folder of portraits> - <folder of figures>
 """
 import hashlib
 import io
@@ -20,6 +24,7 @@ MANIFEST = WEB / "src/game/ui/art-manifest.ts"
 # What a phone sees of a wide picture, at full size: (which one, from, to) across it.
 CUTS = {"world-tall": ("world", 0.303, 0.798)}
 faces, art, figures = map(Path, sys.argv[1:4])
+ADDING = sys.argv[2] == "-"
 total = 0
 
 
@@ -62,6 +67,8 @@ def shaded(figure):
 
 
 listed = {"portraits": {}, "badges": {}, "figures": {}, "home": {}}
+if ADDING:
+    listed = json.loads(MANIFEST.read_text().split("export const ART = ")[1].removesuffix(" as const;\n"))
 for file in sorted(faces.glob("*.png")):
     if file.stem != "sheet":
         face = Image.open(file).convert("RGBA")
@@ -78,6 +85,7 @@ for file in sorted(art.glob("*.png")):
         if of == file.stem:
             cut = picture.crop((round(picture.width * start), 0, round(picture.width * end), picture.height))
             listed["home"][name] = {"src": publish(cut, "home", name, 88), "width": cut.width, "height": cut.height}
+listed = {k: dict(sorted(v.items())) if k != "home" else v for k, v in listed.items()}
 MANIFEST.write_text(f"/** Every rendered picture's address: written by scripts/yeti/publish.py. */\nexport const ART = {json.dumps(listed, indent=2)} as const;\n")
 
 
@@ -96,6 +104,8 @@ def badge(px, round_=0.0):
     return out.resize((px, px), Image.LANCZOS)
 
 
+if ADDING:
+    sys.exit()
 save(badge(192, 0.22), WEB / "src/app/icon.png", optimize=True)
 save(badge(180).convert("RGB"), WEB / "src/app/apple-icon.png", optimize=True)
 save(badge(1024).convert("RGB"), WEB.parent.parent / "docs/logo.jpg", quality=92, optimize=True)

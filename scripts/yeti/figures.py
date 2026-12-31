@@ -49,7 +49,8 @@ def main():
     R.FINE = a.fine
     crew = R.looks()
     moods = [m for m in a.what if m in MOODS] or list(MOODS)
-    for n, who in enumerate(sorted(crew)):
+    for who in sorted(crew):
+        n = R.place(crew, who)
         if who not in a.what and "all" not in a.what:
             continue
         for mood in moods:
@@ -60,7 +61,7 @@ def main():
             way = np.random.default_rng(n * 11 + len(mood))
             R.stage([round(v * a.scale) for v in size], a.samples)
             P.sky()
-            P.stand(crew, who, (0, 0, 0), way.uniform(-0.2, 0.2), a.strands, pose=pose, sleepy=0.0 if who == "lofi" and mood != "lost" else sleepy, tilt=(nod, way.uniform(-0.1, 0.1), way.uniform(-0.07, 0.07)))
+            P.stand(crew, who, (0, 0, 0), way.uniform(-0.2, 0.2), a.strands, pose=pose, sleepy=0.0 if who in ("lofi", "miner") and mood != "lost" else sleepy, tilt=(nod, way.uniform(-0.1, 0.1), way.uniform(-0.07, 0.07)))
             bpy.ops.mesh.primitive_plane_add(size=30)
             floor = bpy.context.object
             floor.is_shadow_catcher = True

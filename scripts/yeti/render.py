@@ -310,6 +310,35 @@ def straw_hat(a, b, add):
     return []
 
 
+def helmet(a, b, add):
+    """A miner's: a hard shell with a ridge and a short brim, and a lamp on the front that's lit."""
+    ridge = lambda p: 0.012 * S.smooth(0.045, 0.02, np.abs(p[..., 0])) * S.smooth(0.0, 0.05, brim_plane(p))
+    shell = shiny("shell", a, rough=0.4)
+    add("helmet", lambda p: np.maximum(dome(p, 0.215, 0.012) - ridge(p), -brim_plane(p)), HAT, shell)
+
+    def brim(p):
+        flat = S.oval(p * (1, 0, 1), (0, 0, 0.022), (0.318, 1, 0.332))
+        h = brim_plane(p) - 0.004 + 0.9 * np.maximum(np.hypot(p[..., 0], p[..., 2]) - 0.25, 0) ** 1.3
+        return np.hypot(np.maximum(flat + 0.008, 0), np.maximum(np.abs(h) - 0.005, 0)) - 0.009
+
+    add("brim", brim, ((-0.4, 0.72, -0.4), (0.4, 1.0, 0.42)), shell)
+
+    # Along the lamp, a touch upward, and out from its middle.
+    def lamp_at(p):
+        q = p - np.array((0, 0.985, 0.235))
+        return np.hypot(q[..., 0], q[..., 1] * 0.98 - q[..., 2] * 0.2), q[..., 2] * 0.98 + q[..., 1] * 0.2
+
+    def tube(p, r, z0, z1, soft):
+        out, along = lamp_at(p)
+        return np.hypot(np.maximum(out - r + soft, 0), np.maximum(np.abs(along - (z0 + z1) / 2) - (z1 - z0) / 2 + soft, 0)) - soft
+
+    box = ((-0.12, 0.86, 0.1), (0.12, 1.12, 0.36))
+    add("housing", lambda p: S.cut(tube(p, 0.079, -0.06, 0.062, 0.012), tube(p, 0.062, 0.03, 0.12, 0.004), 0.006), box, shiny("housing", "#1b2547", 0.4, 0.35))
+    lit = material("lens", Base_Color=(*linear(b), 1), Emission_Color=(*linear(b), 1), Emission_Strength=3.0, Roughness=0.2)[0]
+    add("lens", lambda p: tube(p, 0.064, 0.0, 0.05, 0.012), box, lit)
+    return []
+
+
 def goggles(a, b, add):
     add("strap", lambda p: band(p, 0.026, 0.066, 0.012, 0.02), HAT, cloth("felt a", a, "felt"))
 
@@ -420,9 +449,9 @@ def belt(a, b, add):
     return []
 
 
-ON_HEAD = {"beanie": beanie, "cap": cap, "straw-hat": straw_hat, "goggles": goggles, "headphones": headphones, "earmuffs": earmuffs, "horns": big_horns}
+ON_HEAD = {"beanie": beanie, "cap": cap, "straw-hat": straw_hat, "helmet": helmet, "goggles": goggles, "headphones": headphones, "earmuffs": earmuffs, "horns": big_horns}
 ON_BODY = {"scarf": scarf, "pack": pack, "belt": belt}
-HATS = {"beanie", "cap", "straw-hat"}
+HATS = {"beanie", "cap", "straw-hat", "helmet"}
 
 # --------------------------------------------------------------------------- a yeti
 
@@ -434,6 +463,11 @@ def looks():
     text = (HERE.parents[1] / "apps/web/src/game/actors/yeti.ts").read_text()
     row = r'^  (\w+): \{ fur: "(#\w+)", skin: "(#\w+)", gear: \["(#\w+)", "(#\w+)"\], wears: \[([^\]]*)\]'
     return {m[0]: {"fur": m[1], "skin": m[2], "gear": (m[3], m[4]), "wears": re.findall(r'"([\w-]+)"', m[5])} for m in re.findall(row, text, re.M)}
+
+
+def place(crew, who):
+    """Where they are in the crew: it seeds how they stand and how their fur falls. The Miner is Lofi dressed up, so he has Lofi's."""
+    return sorted(w for w in crew if w != "miner").index("lofi" if who == "miner" else who)
 
 
 def tinted(kind, crease, look):
@@ -697,10 +731,10 @@ def main():
             bpy.data.objects.remove(o)
         t = time.time()
         full = view == "full"
-        n = sorted(crew).index(who) + 4
+        n = place(crew, who) + 4
         mood = np.random.default_rng(n * 7)
         tilt = (0, 0, 0) if view else (mood.uniform(-0.05, 0.05), mood.uniform(-0.16, 0.12), mood.uniform(-0.09, 0.09))
-        make_yeti(crew[who], bust=not full, seed=n, tilt=tilt, sleepy=round(mood.uniform(0, 0.9) * 2) / 2 if who != "lofi" else 0.0)
+        make_yeti(crew[who], bust=not full, seed=n, tilt=tilt, sleepy=round(mood.uniform(0, 0.9) * 2) / 2 if who not in ("lofi", "miner") else 0.0)
         to = np.array((0, 0.05, 0.03) if full else (0, 0.675, 0.03))
         lights(to if full else (0, 0.6, 0), 1.8 if full else 1.0)
         camera(to + {"front": (0.0, 0.03, 3.3), "side": (-3.2, 0.05, 0.6), "full": (-2.4, 0.3, 6.6)}.get(view, (-1.25, 0.06, 3.0)), to + (0, 0.02, 0), 99)

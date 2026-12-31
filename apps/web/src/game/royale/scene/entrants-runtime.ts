@@ -59,6 +59,7 @@ import { combatStance, dampAngle, fadeFor, fireKick, poseTimeScale, stabilizePos
 import { SkinnedBody, StandInBody, type Body } from "../../actors/bodies";
 import type { CharacterTemplate } from "../../actors/character-clips";
 import { yetiScene } from "../../actors/yeti";
+import type { Dress } from "../../look/look-store";
 import { blobTexture } from "../../scene/blob";
 import { AIM_TURN_RATE, CHEST_HEIGHT, LAND_MIN_AIR, TURN_RATE } from "../../actors/tuning";
 import { getCharacter } from "../../data/roster";
@@ -284,10 +285,10 @@ export class EntrantsRuntime {
     this.root.add(this.wakes);
   }
 
-  /** The yetis and their guns are in: everyone swaps their stand-in for their own yeti. `shadows`: they cast real ones, and the blobs go. */
-  attach(scene: Object3D, template: CharacterTemplate, kit: GunKit, shadows: boolean): () => void {
+  /** The yetis and their guns are in: everyone swaps their stand-in for their own yeti. `shadows`: they cast real ones, and the blobs go. `dress`: what you, the first of them, wear as Lofi. */
+  attach(scene: Object3D, template: CharacterTemplate, kit: GunKit, shadows: boolean, dress: Dress | null = null): () => void {
     for (const view of this.views) {
-      const body = new SkinnedBody(yetiScene(scene, view.character), template, view.index, shadows);
+      const body = new SkinnedBody(yetiScene(scene, view.character, view.index === 0 ? dress : null), template, view.index, shadows);
       view.setBody(body, true);
       // The gun sits under the body's root, which holds the model in model metres.
       view.weapon = new HeldGun(body.modelRoot, kit, shadows);

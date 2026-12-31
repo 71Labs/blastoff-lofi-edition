@@ -3,6 +3,7 @@ import localFont from "next/font/local";
 import type { ReactNode } from "react";
 import { AudioPrimer } from "@/game/audio/AudioPrimer";
 import { BRAND, BRAND_SHORT } from "@/game/brand";
+import { KEEP_EARLY_TAP } from "@/game/early-tap";
 import { PadMenuNavigator } from "@/game/ui/PadMenuNavigator";
 import "./globals.css";
 
@@ -30,9 +31,6 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = { width: "device-width", initialScale: 1, viewportFit: "cover", themeColor: "#0b1230", colorScheme: "dark" };
-
-/** The page is on screen before its code is: this keeps a tap on a [data-early] button for when it can answer. */
-const KEEP_EARLY_TAP = `addEventListener("click",function(e){if(e.target.closest&&e.target.closest("[data-early]"))document.documentElement.dataset.early=""},true)`;
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (

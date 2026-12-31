@@ -32,6 +32,10 @@ export const LIMITS = {
   /** Asking for a match, and sending one back: the shortest takes longer than these allow for. */
   matchTicket: { name: "match-ticket", max: 60, windowSeconds: 10 * MINUTE },
   match: { name: "match", max: 60, windowSeconds: 10 * MINUTE },
+  /** Your linked wallet, and a deposit you're following. */
+  walletRead: { name: "wallet-read", max: 120, windowSeconds: 10 * MINUTE },
+  walletWrite: { name: "wallet-write", max: 40, windowSeconds: 10 * MINUTE },
+  thaw: { name: "thaw", max: 120, windowSeconds: 10 * MINUTE },
   progressWrite: { name: "progress-write", max: 120, windowSeconds: 10 * MINUTE },
 } satisfies Record<string, Limit>;
 

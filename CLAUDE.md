@@ -30,7 +30,7 @@ The three features are being built on their own branches: `post-quantum`, `storm
 | 1 | [Shared groundwork](docs/plans/README.md) | Done: `@mysten/sui` 3.2.0, and `server/settings.ts` for flags |
 | 2 | [Post-quantum readiness](docs/plans/post-quantum.md) | Steps 1 and 2 are built. The second lock is off until `SECOND_LOCK` is on, and needs trying on real phones first |
 | 3 | [DeepBook Predict](docs/plans/deepbook-predict.md) | Storm Calls: call where Bitcoin goes, for points only |
-| 4 | [Hashi](docs/plans/hashi.md) | Linking a Sui wallet, then a yeti for people who hold Bitcoin on Sui |
+| 4 | [Hashi](docs/plans/hashi.md) | Step 1 (wallet link, the Miner) is built, and step 2 (the Thaw, test networks only) up to deposits. Both off until `WALLET_LINK` and `HASHI_THAW` are on. No withdrawals yet, and no whole deposit has been made through our page |
 
 After that:
 
@@ -47,7 +47,7 @@ The plans end with decisions that aren't made yet. Don't settle these yourself:
 
 ### Before you trust a number in the plans
 
-They were researched on 30 December from public docs, which disagree in places. Read these from the chain or the SDK before writing code: DeepBook Predict's protocol version, entry prices, pool cap and IDs, and Hashi's coin type. `@mysten/hashi` 0.7.6 calls itself "Not production-ready" and stops on mainnet; check whether that has changed.
+They were researched on 30 December from public docs, which disagree in places. Read these from the chain or the SDK before writing code: DeepBook Predict's protocol version, entry prices, pool cap and IDs. Hashi's coin type is settled ([how](docs/plans/hashi.md#the-coin)). `@mysten/hashi` 0.7.6 calls itself "Not production-ready" and stops on mainnet; check whether that has changed.
 
 ## Run it
 
@@ -57,7 +57,7 @@ Node 22 or newer, pnpm 10. No settings are needed: a dev server keeps accounts i
 pnpm install
 pnpm dev          # localhost:3000
 pnpm typecheck
-pnpm test         # 574 engine tests, 942 game tests
+pnpm test         # 574 engine tests, 1056 game tests
 pnpm build
 ```
 
@@ -87,6 +87,7 @@ Read [docs/accounts.md](docs/accounts.md) before touching sign-in or scores, and
 - **The engine must give the same answer everywhere.** No `Math.random`, `Date`, `sin`, `cos`, `atan2`, `pow` or `hypot` in anything that decides a match. The server replays in Node what someone played in Safari.
 - **The browser never reports a score.** Anything ranked is worked out on the server. Storm Calls has to follow this too.
 - **Don't change `NAMESPACE`** in `server/store.ts`. It wipes everyone's accounts and scores from view.
+- **The Thaw is test networks only.** Its code can't name mainnet, and a test holds that. `/thaw` has its own content policy (`proxy.ts`), so link to it and away from it with a plain `<a>`, not `<Link>`.
 - **A game never waits on a chain.** If Sui, DeepBook or Hashi is down, all three modes still work.
 - **Never send money to a player's passkey address.** A passkey made on our site only works on our site.
 - **Never commit** `.env*`, `.sui/` or `.vercel/`. `next dev` writes `apps/web/AGENTS.md` and `apps/web/CLAUDE.md`; delete those.

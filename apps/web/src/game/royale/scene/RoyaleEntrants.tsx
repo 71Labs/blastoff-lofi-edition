@@ -10,6 +10,7 @@ import type { CharacterId, QualityTier } from "../../contracts";
 import { characterTemplate } from "../../actors/character-clips";
 import { useModel } from "../../actors/use-model";
 import { YETI_URL } from "../../actors/yeti";
+import { useLookStore } from "../../look/look-store";
 import type { RoyaleLoop } from "../session/royale-loop";
 import { EntrantsRuntime } from "./entrants-runtime";
 import { GUNS_URL, gunKit } from "./gun-kit";
@@ -51,7 +52,8 @@ export function RoyaleEntrants({
     };
   }, [runtime, runtimeRef]);
   useEffect(() => () => runtime.dispose(), [runtime]);
-  useLayoutEffect(() => runtime.attach(scene, template, kit, shadows), [runtime, scene, template, kit, shadows]);
+  const dress = useLookStore((s) => s.dress);
+  useLayoutEffect(() => runtime.attach(scene, template, kit, shadows, dress), [runtime, scene, template, kit, shadows, dress]);
   useEffect(() => {
     runtime.reducedMotion = reducedMotion;
     runtime.tier = tier;

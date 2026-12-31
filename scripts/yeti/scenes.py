@@ -514,7 +514,8 @@ def grip(wrist, toward, back, x):
 
 
 def stand(crew, who, at, turn=0.0, density=1.0, **more):
-    return R.make_yeti(crew[who], at=np.array(at, float) + (0, FEET, 0), turn=turn, density=density, seed=len(who) * 5 + ord(who[0]), **more)
+    name = "lofi" if who == "miner" else who
+    return R.make_yeti(crew[who], at=np.array(at, float) + (0, FEET, 0), turn=turn, density=density, seed=len(name) * 5 + ord(name[0]), **more)
 
 
 WAVE = {"r_elbow": (-0.47, 0.2, 0.05), "r_hand": (-0.52, 0.5, 0.12)}

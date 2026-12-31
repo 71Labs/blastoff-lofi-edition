@@ -46,6 +46,9 @@ const YETIS: Readonly<Record<CharacterId, Yeti>> = {
   dorje: yeti("dorje", "Dorje", "Defender", "#ff8a5b", "Captain’s call", "Shields from further away, but a little slower."),
 };
 
+/** The Miner's: Lofi with gold fur and a lamp, for holding Bitcoin on Sui. A look, not one of the crew. */
+export const MINER_ACCENT = "#ffa81c";
+
 /** Everyone, Lofi first. */
 export const CREW: readonly Yeti[] = Object.values(YETIS);
 
