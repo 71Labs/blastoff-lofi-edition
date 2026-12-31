@@ -25,7 +25,7 @@ const VARIABLES = {
 
 export type Feature = keyof typeof VARIABLES;
 /** On in production. To turn one off there, set its variable to "off" and deploy again. */
-const LIVE: ReadonlySet<Feature> = new Set<Feature>(["calls", "miner", "thaw"]);
+const LIVE: ReadonlySet<Feature> = new Set<Feature>(["calls", "miner", "thaw", "proof"]);
 
 export type Settings = Readonly<Record<Feature, boolean>>;
 

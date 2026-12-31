@@ -66,7 +66,7 @@ A badge has to go to an address. So for a passkey player whose win earned one, t
 
 ## Switching it on
 
-1. Deploy with `MATCH_PROOFS=on`. It also needs the `ACCOUNT_SESSION_SECRET` that sign-in uses.
+1. Deploy. Proofs are on in production, listed in `server/settings.ts` (`MATCH_PROOFS=off` turns them off). They also need the `ACCOUNT_SESSION_SECRET` that sign-in uses.
 2. Let its referee on the board, with the Sui client config that holds the admin cap:
    ```sh
    node scripts/proof/set-referee.mjs --config <client.yaml> --site https://www.playblastoff.fun
