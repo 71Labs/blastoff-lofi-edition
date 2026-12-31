@@ -21,6 +21,15 @@ describe("the panel", () => {
     expect(panel.lineFor([one], "five", T)).toBeNull();
   });
 
+  it("keeps the newest line it has been told settled", () => {
+    const [older, newer] = [{ id: "0x1", line: 1, expiryMs: T, price: 2 }, { id: "0x2", line: 2, expiryMs: T + 60_000, price: 3 }];
+    expect(panel.newerOf(null, older)).toBe(older);
+    expect(panel.newerOf(older, newer)).toBe(newer);
+    expect(panel.newerOf(newer, older)).toBe(newer);
+    expect(panel.newerOf(newer, null)).toBe(newer);
+    expect(panel.newerOf(null, null)).toBeNull();
+  });
+
   it("knows when a line can be called", () => {
     const at = (one: Market | null, nowMs = T, answer: MarketsAnswer | null = one ? live(one) : { state: "between", markets: [], last: null }) => panel.momentOf(answer, one, nowMs);
     expect(at(market())).toBe("open");

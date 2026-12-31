@@ -13,7 +13,7 @@ import { cx } from "../cx";
 import { formatClock } from "../format";
 import { Action } from "../components/Kit";
 import { SegmentedControl } from "../components/Segmented";
-import { CALLS_A_DAY, callOn, lastLine, lastResult, lineFor, momentOf, pays, percents, picture, settling, usd, withSample, type Length, type Moment, type Sample } from "./storm-calls";
+import { CALLS_A_DAY, callOn, lastLine, lastResult, lineFor, momentOf, newerOf, pays, percents, picture, settling, usd, withSample, type Length, type Moment, type Sample } from "./storm-calls";
 import styles from "./storm-calls.module.css";
 
 const LENGTHS = [
@@ -69,7 +69,7 @@ export function StormCalls() {
         const { nowMs: at, ...lines } = await api.callLines();
         if (gone) return;
         setClock(at);
-        setAnswer(lines);
+        setAnswer((before) => ({ ...lines, last: newerOf(before?.last ?? null, lines.last) }));
         const soonest = lines.markets[0];
         if (soonest) setSamples((before) => withSample(before, soonest));
         if (lines.state === "unreachable") next = REST_EVERY_MS;

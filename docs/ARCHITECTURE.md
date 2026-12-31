@@ -75,7 +75,7 @@ What they make is already in the repo, so you only need them to change the art.
 
 ## Tests
 
-There are 1,513 tests: 574 for the engine and 939 for the game. They cover the rules, the balance of
+There are 1,717 tests: 574 for the engine, 1,104 for the game and 39 for the Move contract. They cover the rules, the balance of
 the crews, a scripted run through the whole main story, saves, accounts, the leaderboard, ranked matches played again, input, the HUD and the graphics
 settings.
 

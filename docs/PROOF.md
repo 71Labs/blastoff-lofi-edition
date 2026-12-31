@@ -22,6 +22,8 @@ pnpm verify:match https://www.playblastoff.fun/proof/<id>
 
 It ends with 0 when everything passes, 1 when something fails, and 2 when it couldn't be checked.
 
+To try it without playing, check a match we saved: `pnpm verify:match 3ba3bd4781f4b9cd716da697d4ac84d6 --file docs/sample-proof.json`.
+
 ## What it proves, and what it doesn't
 
 It proves that these inputs, with this seed and these rules, earn this result, and that neither the result nor the inputs have changed since they were recorded.

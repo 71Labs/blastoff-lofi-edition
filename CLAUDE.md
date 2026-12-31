@@ -4,7 +4,7 @@ A fan-made browser game about Lofi the Yeti: a 3v3, a Royale with snow guns, and
 
 **We don't submit until DeepBook Predict, Hashi and post-quantum readiness are built and really live.** That is the work left, and it's yours if you're the developer joining now. Start at [What's left](#whats-left).
 
-Last updated 30 December 2026. When you finish something, change this file in the same commit.
+Last updated 31 December 2026. When you finish something, change this file in the same commit.
 
 ## Where things stand
 
@@ -14,12 +14,12 @@ Done and live on `main`:
 - Sign-in with a passkey or Google. It's optional, and progress follows the account
 - A leaderboard for the Royale and 3v3. The server plays every ranked match again before it counts
 - A fresh season (`lofi-s1`): accounts, scores and progress started from zero on 30 December
-
-Built, but not switched on: [proof of play](docs/PROOF.md), a public record of each ranked match on Sui's testnet that anyone can check. It needs `MATCH_PROOFS=on`, its referee let on the board, and testnet gas; the steps are at the end of that page. Don't call it live until those are done.
+- [Proof of play](docs/PROOF.md): each ranked match recorded on Sui's testnet, for anyone to check. Its referee needs testnet gas now and then: `GET /api/proof/referee` says when
+- Storm Calls, the wallet link with the Miner, and the Thaw (test networks only)
 
 In progress, with the owner:
 
-- The demo film. Its places for the three new features are empty until those are live and can be filmed
+- The demo film. Its places for the three new features are still empty
 
 Not checked yet on the live site: a finished Google sign-in, a ranked match from start to finish, a real phone, and a controller on the hub.
 

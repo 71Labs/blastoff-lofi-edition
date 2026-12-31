@@ -55,6 +55,9 @@ export const usd = (price: number) => dollars.format(Math.floor(Math.round(price
 
 export const lastLine = ({ price, line }: Settled) => `The last line was ${usd(line)}. Bitcoin settled ${price > line ? "above" : "at or below"} it, at ${usd(price)}.`;
 
+/** The newest line to have settled of two. Any of several servers may answer, and one that has just started hasn't seen one. */
+export const newerOf = (known: Settled | null, told: Settled | null): Settled | null => (known && (!told || told.expiryMs < known.expiryMs) ? known : told);
+
 /** One sample a price, oldest first, for the picture. */
 export interface Sample {
   atMs: number;
