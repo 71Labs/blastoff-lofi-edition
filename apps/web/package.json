@@ -13,7 +13,7 @@
   },
   "dependencies": {
     "@lofi/game-core": "workspace:*",
-    "@mysten/sui": "2.33.1",
+    "@mysten/sui": "3.2.0",
     "@react-three/drei": "10.7.8",
     "@react-three/fiber": "9.8.0",
     "next": "16.3.6",
