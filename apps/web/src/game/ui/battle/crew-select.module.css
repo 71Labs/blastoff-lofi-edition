@@ -223,6 +223,8 @@
 }
 
 .rival {
+  /* Holds its hidden radio button, which would otherwise widen the page from inside the scrolling row. */
+  position: relative;
   display: grid;
   gap: 0.25rem;
   padding: 0.75rem 0.875rem;
