@@ -11,6 +11,6 @@ export { finishRanked, isRanked, prepareRanked, takeRankedSeed, useRankedStore }
 export { AccountButton } from "./AccountButton";
 export { openSheet, recordMatch, savedIsland } from "./account-store";
 export { useAccount } from "./use-account";
-export { api } from "./api";
-export type { Account, Board, BoardRow, Standing } from "./api";
+export { ApiError, api } from "./api";
+export type { Account, Board, BoardRow, Boards, Standing } from "./api";
 export type { ModeRecord, Records, Outcome } from "./records";

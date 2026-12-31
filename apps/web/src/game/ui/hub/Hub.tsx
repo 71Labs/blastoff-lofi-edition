@@ -10,6 +10,7 @@ import { ART } from "../art-manifest";
 import { Snow } from "../components/Snow";
 import { FullscreenButton } from "../shell/FullscreenButton";
 import { Leaderboard } from "./Leaderboard";
+import { StormCalls } from "./StormCalls";
 import { YourRecord } from "./YourRecord";
 import styles from "./hub.module.css";
 
@@ -20,7 +21,8 @@ const MODES = [
   { board: "royale", href: "/play/royale", art: ART.home.royale, focus: "20% 50%", name: "Play the Royale", line: "Twenty yetis with snow guns. Be the last one standing." },
 ] as const;
 
-export function Hub() {
+/** `calls`: Storm Calls is switched on (server/settings.ts). Without it the hub is as it was. */
+export function Hub({ calls = false }: { calls?: boolean }) {
   return (
     <main className={styles.page}>
       <div aria-hidden="true" className={styles.sky}>
@@ -54,7 +56,8 @@ export function Hub() {
         ))}
       </nav>
 
-      <Leaderboard />
+      <Leaderboard calls={calls} />
+      {calls ? <StormCalls /> : null}
     </main>
   );
 }

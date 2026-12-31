@@ -52,7 +52,7 @@ it("counts a 3v3 and a Royale by what the server finds, each once", async () => 
   expect(await store.get(`progress/${ANN}`)).toMatchObject({
     verified: { battle: { played: 1, knockouts: claim.knockouts }, royale: { played: 1, bestPlace: royale.claim.place, knockouts: royale.claim.knockouts } },
   });
-  const standings = await readStandings(store, ANN);
+  const standings = await readStandings(store, ANN, ["royale", "battle"]);
   expect(standings.battle?.tally ?? [0, 0]).toEqual([claim.place === 1 ? 1 : 0, claim.knockouts]);
   expect(standings.royale?.tally ?? [0, 0]).toEqual([royale.claim.place === 1 ? 1 : 0, royale.claim.knockouts]);
 });
@@ -75,7 +75,7 @@ it("turns down what wasn't played", async () => {
   await refused({ ticket: `${next.body.ticket.slice(0, -2)}xx` }, 422);
   await refused({ ticket: undefined }, 422);
   await refused({}, 422, BO);
-  expect(await readStandings(store, ANN)).toEqual({ royale: null, battle: null });
+  expect(await readStandings(store, ANN, ["royale", "battle"])).toEqual({ royale: null, battle: null });
 
   for (const change of [
     { inputs: Buffer.from(next.body.inputs, "base64").subarray(0, 900).toString("base64") },
@@ -92,7 +92,7 @@ it("turns down what wasn't played", async () => {
     const answer = await finish({ ...next.body, ...change, ticket: fresh.ticket });
     expect([400, 422]).toContain(answer.status);
   }
-  expect(await readStandings(store, ANN)).toEqual({ royale: null, battle: null });
+  expect(await readStandings(store, ANN, ["royale", "battle"])).toEqual({ royale: null, battle: null });
 });
 
 it("lets a ticket go stale, and asks an old page to reload", async () => {

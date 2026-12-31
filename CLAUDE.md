@@ -23,13 +23,13 @@ Not checked yet on the live site: a finished Google sign-in, a ranked match from
 
 ## What's left
 
-The three features are being built on their own branches: `post-quantum`, `storm-calls` and `hashi`. Each plan has the design, the files to add, the steps, what "done" means for each step, the risks and the sources:
+The three features are built as far as the table says. Each plan has the design, the files to add, the steps, what "done" means for each step, the risks and the sources:
 
 | | Plan | Starts with |
 | --- | --- | --- |
 | 1 | [Shared groundwork](docs/plans/README.md) | Done: `@mysten/sui` 3.2.0, and `server/settings.ts` for flags |
 | 2 | [Post-quantum readiness](docs/plans/post-quantum.md) | Steps 1 and 2 are built. The second lock is off until `SECOND_LOCK` is on, and needs trying on real phones first |
-| 3 | [DeepBook Predict](docs/plans/deepbook-predict.md) | Storm Calls: call where Bitcoin goes, for points only |
+| 3 | [DeepBook Predict](docs/plans/deepbook-predict.md) | Storm Calls, for points only: built, off in production until `STORM_CALLS` is on. Real orders: not started |
 | 4 | [Hashi](docs/plans/hashi.md) | Step 1 (wallet link, the Miner) is built, and step 2 (the Thaw, test networks only) up to deposits. Both off until `WALLET_LINK` and `HASHI_THAW` are on. No withdrawals yet, and no whole deposit has been made through our page |
 
 After that:

@@ -7,8 +7,9 @@ import { addVerified } from "@/server/progress";
 import { setAccountDeps } from "@/server/accounts/deps";
 import { JwksCache } from "@/server/accounts/google";
 import { ACCOUNT_COOKIE, signAccountSession } from "@/server/accounts/session";
-import { BOARDS, BOARD_SIZE, scoreOf, tallyOf } from "@/server/leaderboard";
+import { BOARDS, BOARD_SIZE, openBoards, scoreOf, tallyOf } from "@/server/leaderboard";
 import { MODES as SERVER_MODES } from "@/server/progress";
+import { settingsFromEnv } from "@/server/settings";
 import { MemoryStore, RedisStore } from "@/server/store";
 import type { Board, BoardRow, Standing } from "../api";
 import { MODES } from "../records";
@@ -65,7 +66,7 @@ describe("the leaderboard", () => {
     const { royale } = await boards();
     expect(royale).toHaveLength(BOARD_SIZE);
     const last = await mine(ids.at(-1)!);
-    expect(last.standings).toEqual({ royale: { place: ids.length, tally: [0, 1] }, battle: null });
+    expect(last.standings).toEqual({ royale: { place: ids.length, tally: [0, 1] }, battle: null, calls: null });
     expect(royale.some((row) => row.key === last.key)).toBe(false);
     const listed = royale[3]!;
     const owner = (await Promise.all(ids.map(mine))).filter((me) => me.key === listed.key);
@@ -101,9 +102,14 @@ describe("the leaderboard", () => {
 
   it("agrees with the browser about the modes, and packs two numbers in one", () => {
     expect(SERVER_MODES).toEqual(MODES);
-    expect(BOARDS).toEqual(MODES);
+    expect(BOARDS).toEqual([...MODES, "calls"]);
     for (const tally of [[0, 0], [1, 0], [0, 999_999], [1_000_000, 42]] as [number, number][]) expect(tallyOf(scoreOf(tally))).toEqual(tally);
     expect(tallyOf(scoreOf([2, 5_000_000]))).toEqual([2, 999_999]);
+  });
+
+  it("shows the calls board only where Storm Calls is on", () => {
+    expect(openBoards(settingsFromEnv({ VERCEL: "1" }))).toEqual(["royale", "battle"]);
+    expect(openBoards(settingsFromEnv({ VERCEL: "1", STORM_CALLS: "on" }))).toEqual(["royale", "battle", "calls"]);
   });
 
   it("asks Redis for the same things", async () => {

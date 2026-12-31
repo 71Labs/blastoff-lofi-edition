@@ -2,45 +2,47 @@
 
 **Build it for points first. Real stakes come later, behind a legal sign-off, and never between a player and a game.**
 
-DeepBook Predict is live on Sui mainnet: people call whether Bitcoin will be up, down or inside a range one or five minutes from now. The game can use its live markets today without touching anyone's money. That version, **Storm Calls**, is worth shipping by itself. The version with real stakes is a betting product, and has to be treated as one.
+**Status, 31 December 2026:** steps 1 and 2 are built, behind `STORM_CALLS`, which is off in production until the owner turns it on. Steps 3 and 4 are not started and there is no code for them. See [what was checked](#what-was-checked) and what's still open.
+
+DeepBook Predict is live on Sui mainnet: people call whether Bitcoin will be up, down or inside a range, from one minute to an hour from now. The game can use its live markets today without touching anyone's money. That version, **Storm Calls**, is worth shipping by itself. The version with real stakes is a betting product, and has to be treated as one.
 
 ## What the player gets
 
 A panel in the hub called Storm Calls. A storm is coming over the island and it follows Bitcoin.
 
-1. The panel shows a line to beat and a clock: "Bitcoin above 94,200 in 4:12?"
+1. The panel shows a line to beat and a clock, for the next minute or the next five-minute mark: "Bitcoin above $94,200.00? 4:12"
 2. You press **Call up** or **Call down**. That spends one of your 20 calls for the day.
-3. When the market settles, the storm breaks or clears, and your points go up or they don't.
+3. When the market settles, the panel says how it went, and your points go up or they don't.
 4. A third leaderboard tab, **Calls**, ranks points for the season.
 
 Points can't be bought, sold, sent or swapped, and nothing is paid out for them. That is what keeps steps 1 and 2 a game.
 
 ### How points work
 
-Each call stakes 10 points of a daily allowance. A right call pays `10 ÷ the market's own chance` at the moment you called; a wrong one pays nothing. Calling a sure thing earns little and calling a long shot earns a lot, so always picking the favourite is no better than guessing. A call at 0.62 pays 16. A call at 0.25 pays 40.
+Each call stakes 10 points of a daily allowance. A right call pays `10 ÷ the market's own chance` at the moment you called; a wrong one pays nothing. Calling a sure thing earns little and calling a long shot earns a lot, so always picking the favourite is no better than guessing. A call at 0.62 pays 16. A call at 0.25 pays 40. It's rounded to the nearest whole point.
+
+A line can only be called while its chance is inside the band the protocol takes orders in, 0.15 to 0.85 today. Outside it the answer is all but known and there is no real market to take the chance from, so a call pays 12 to 67.
 
 ## What we know about the protocol
 
-| | |
-| --- | --- |
-| Where | Sui mainnet and testnet, since 12 September 2026 |
-| Markets | Bitcoin only. One-minute and five-minute expiries, up, down or a range |
-| Money | USDC. At least 1 USDC of premium, plus a flat 0.02 USDC an order |
-| Orders | Queued. They fill about 800 ms later or are refunded. No cancelling. They stop about 16 seconds before expiry |
-| Payouts | Settled and paid by the protocol, with no claim to make |
-| Builder fee | Allowed, capped at 5 cents a contract. Referral 10%, set when the account is made |
-| Sessions | A temporary key can trade for up to 30 days but can't withdraw. It can reach the whole balance |
-| SDK | `@mysten/deepbook-v3/predict`, 3.5.0 today. It needs `@mysten/sui` ^3.2.0 |
+Checked on 31 December 2026 with `@mysten/deepbook-v3` 3.5.0 and against mainnet itself. "Chain" means we read the protocol's own objects through Sui's public GraphQL and gRPC.
 
-### Where the sources disagree
+| | | Checked with |
+| --- | --- | --- |
+| Where | Sui mainnet (chain `35834a8a`). Testnet runs its own, newer deployment | SDK, chain |
+| Version | Predict 6: package `0x28d67af320c2d0a31463518780be98e65e734e280492054286ef9075aef6aebb`, and the protocol's version floor is 6 too, so 4 and 5 are retired. Orders are at version 3 | SDK's config, the package's version on chain, `version_watermark` in the `ProtocolConfig` object |
+| Execution | Delayed. Instant orders are over | `read.executionMode()` |
+| Objects | Registry `0x94327dbc…b4beba`, `ProtocolConfig` `0x5fa6efbe…279580`, pool `0x4d227a1b…3be3b99`, Bitcoin's price feed `0x4c5d2b4c…2e1a20`. The code takes all of them from the SDK's config | SDK, chain |
+| Markets | Bitcoin and ETH. One Bitcoin market an expiry, on every minute. The one on a five-minute mark runs for five, except where a longer one ends: the one on the hour ran for sixty | `read.markets()`, and each market's own start time |
+| The line | The market's reference price: where the window before it settled, cut to the $0.01 grid. Empty for the first moments | Each market's `reference_tick` |
+| Prices and chances | Whole numbers scaled by 1e9. The up chance is the protocol's own `range_price` for (line, ∞] | SDK, chain |
+| Settlement | One price, recorded within a couple of seconds of expiry and readable by market ID from then on (tried a month back). Up is over the line; **exactly on the line is down** | `settlement_price` on each market; the SDK's `settledPayout`, which mirrors the contract |
+| Fresh prices | The protocol won't price a market on a Pyth or Block Scholes price over 2 seconds old. That happens for a moment about once in a hundred reads | `pricing_config`; 220 reads |
+| Entry band | A chance of 0.15 to 0.85 | Each market's own limits, and the template |
+| Pool cap | 15,000 USDC | `max_lp_pool_value` |
+| Last orders | 15 seconds before expiry | `no_trade_window_ms` |
 
-These must be read from the chain and the SDK before step 3. Don't copy them from here.
-
-- The protocol version is given as v4, v5 and v6 in different places. Delayed execution took over on 14 October.
-- The price band an order may enter at is 0.15–0.75 in one place and 0.15–0.85 in another.
-- The pool cap is 15,000 in one place and 20,000 in another.
-- The older package `@mysten/deepbook-predict` and the testnet IDs in this repo's own skill notes are out of date.
-- I found nothing on sponsored gas, so assume the player pays it.
+Not checked, because the points game doesn't need them (step 3 does): the 1 USDC minimum, the 0.02 USDC order fee, builder and referral fees, and sessions. The older package `@mysten/deepbook-predict` and this repo's own skill notes are out of date. We found nothing on sponsored gas, so assume the player pays it.
 
 ## How it fits together
 
@@ -50,7 +52,7 @@ The browser never decides a result. It sends a side; the server stamps the time 
 
 | File | Job |
 | --- | --- |
-| `apps/web/src/server/calls/markets.ts` | Reads the open markets and prices from the SDK. Caches for 2 seconds, so a crowd costs one read |
+| `apps/web/src/server/calls/markets.ts` | Reads the open markets and prices from the SDK. Caches for 2 seconds, so a crowd costs one read. `chain.ts` beside it does the reading |
 | `apps/web/src/server/calls/calls.ts` | Makes a call, settles it, adds the points. Pure rules, tested without a network |
 | `apps/web/src/app/api/calls/route.ts` | `GET` the open market and your calls, `POST` one |
 | `apps/web/src/game/ui/hub/StormCalls.tsx` | The panel |
@@ -61,23 +63,26 @@ The browser never decides a result. It sends a side; the server stamps the time 
 
 | Key | Holds |
 | --- | --- |
-| `calls/<account>/<market>` | side, the chance when called, when, and the result once known. Written once |
-| `calls-day/<account>/<day>` | how many of today's 20 are used. Gone after two days |
+| `calls/<account>/<day>/<0 to 19>` | one of the day's 20 calls: side, line, the chance when called, when, and the result once known |
+| `calls-market/<account>/<market>` | that this market has been called. Gone after an hour, when it has long closed |
+| `calls-days/<account>`, `calls-won/<account>` | sorted sets: the days with calls, and the points each right call earned |
 | `market/<id>` | the settlement, kept once it has been read |
 
-A call settles the next time anyone asks about it, so there's no job to run. If the chain can't be read, the call stays open and says so.
+A day is 20 slots that can each be written once, so two requests at once can't make a 21st call. Points are kept by market and summed, so settling a call twice pays it once.
+
+A call settles the next time its player asks, so there's no job to run. If the chain can't be read, the call stays open and says so.
 
 ## The steps
 
 ### 1. Read the markets
 
-Upgrade the SDK, add `markets.ts`, and show the live line and clock in the hub behind a flag.
+**Built.** Upgrade the SDK, add `markets.ts`, and show the live line and clock in the hub behind a flag.
 
 **Done when** the panel shows the same line, chance and settlement as the DeepBook App for 50 markets in a row, and the hub still loads when Sui can't be reached.
 
 ### 2. Storm Calls, for points
 
-Calls, settling, points and the board.
+**Built.** Calls, settling, points and the board.
 
 **Done when** the rules are tested, a call sent late or twice is refused, and a week with real players shows no way to farm it.
 
@@ -122,10 +127,11 @@ The last point is a real problem. A cartoon yeti next to a one-minute bet is wha
 | Risk | What we do |
 | --- | --- |
 | A player calls after they've seen the answer | The server's clock decides, and calls close 20 seconds before expiry |
-| The price is stale | A price older than 5 seconds closes the panel until it's fresh |
+| The price is stale | A price older than 5 seconds can't be called on, and each call reads its own |
+| A player watches a faster price than the chain's | The chance is at most about a second behind. That is a small edge in the last half minute of a line. Watch for it in the first week; nothing hangs on it but a place on a board |
 | Points get treated as money | They can't move between accounts, and no prize is given for them |
 | Many accounts, one person | Sign-in attempts are limited per network already, and there's nothing to win |
-| The protocol changes | The SDK version is pinned, IDs come from its config, and a daily test reads one live market |
+| The protocol changes | The SDK version is pinned, IDs come from its config, and a test replays a recorded run of real markets. A daily live check isn't set up |
 | An order's fate is unknown | Never send again by ourselves. Look it up by its record ID |
 
 ## Tests
@@ -135,9 +141,20 @@ The last point is a real problem. A cartoon yeti next to a one-minute bet is wha
 - The panel with no network, a slow network and a market that disappears.
 - From step 3: every ending of an order against testnet, on a computer and on a phone.
 
+## What was checked
+
+On 31 December 2026, against mainnet:
+
+- **21 markets in a row**, one a minute. What `/api/calls` said was compared with each market's own object, read afterwards from Sui's public GraphQL, which is another service and doesn't go through the SDK. The line matched on 21 of 21 and the settlement on 21 of 21. 20 of them are the test fixture (`game/calls/__tests__/recorded-markets.json`); the other never had a chance inside the band.
+- 25 fresh chances read at the same moment through the SDK's own `read.price`: the widest gap was 0.000002.
+- A signed-in call in a real browser, from the press to the settlement, on a computer and at two phone sizes, and the hub with the calls API cut off.
+- The daily limit and paying once, with calls sent together, against a real Redis 8.
+
+Still open from "done when": the comparison is with the chain, not with the DeepBook App's screen, and is 21 markets, not 50. The week with real players hasn't happened. Neither has a real phone.
+
 ## Decisions for the owner
 
-1. Storm Calls for points: yes or no? I'd say yes.
+1. Turn Storm Calls on: set `STORM_CALLS` to `on` in Vercel and deploy again.
 2. Is step 4 something you want to be in business for at all? The points game doesn't need it.
 3. Would you take a builder fee? I'd say no until the lawyer has answered.
 

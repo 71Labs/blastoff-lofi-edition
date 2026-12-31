@@ -36,6 +36,9 @@ export const LIMITS = {
   walletRead: { name: "wallet-read", max: 120, windowSeconds: 10 * MINUTE },
   walletWrite: { name: "wallet-write", max: 40, windowSeconds: 10 * MINUTE },
   thaw: { name: "thaw", max: 120, windowSeconds: 10 * MINUTE },
+  /** Making a call, and seeing how yours went: the hub asks again while one settles. */
+  call: { name: "call", max: 60, windowSeconds: 10 * MINUTE },
+  callsRead: { name: "calls-read", max: 300, windowSeconds: 10 * MINUTE },
   progressWrite: { name: "progress-write", max: 120, windowSeconds: 10 * MINUTE },
 } satisfies Record<string, Limit>;
 

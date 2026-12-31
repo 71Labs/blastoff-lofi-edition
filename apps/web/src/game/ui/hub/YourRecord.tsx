@@ -1,12 +1,12 @@
 "use client";
 /** How you've done in one mode, on this device or in your account: a line on its card. */
 import { useEffect, useState } from "react";
-import { savedIsland, useAccount, type Board } from "../../account";
+import { savedIsland, useAccount, type Records } from "../../account";
 import styles from "./hub.module.css";
 
 const many = (n: number, one: string, more = `${one}s`) => `${n} ${n === 1 ? one : more}`;
 
-export function YourRecord({ board }: { board: Board | "island" }) {
+export function YourRecord({ board }: { board: keyof Records | "island" }) {
   const { records, sync } = useAccount();
   const [island, setIsland] = useState<ReturnType<typeof savedIsland>>(null);
   // Read again once a sync may have brought a newer island.

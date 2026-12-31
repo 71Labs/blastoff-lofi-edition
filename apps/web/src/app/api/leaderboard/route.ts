@@ -5,7 +5,8 @@
  */
 import { accountsReady, getAccountDeps } from "@/server/accounts/deps";
 import { handle, json } from "@/server/http";
-import { readBoards } from "@/server/leaderboard";
+import { openBoards, readBoards } from "@/server/leaderboard";
+import { settings } from "@/server/settings";
 import type { KeyValueStore } from "@/server/store";
 
 export const dynamic = "force-dynamic";
@@ -19,7 +20,7 @@ export const GET = handle("leaderboard", async () => {
   const nowMs = deps.now();
   let answer = kept.get(deps.store);
   if (!answer || nowMs - answer.atMs >= FRESH_MS) {
-    answer = { atMs: nowMs, boards: readBoards(deps.store) };
+    answer = { atMs: nowMs, boards: readBoards(deps.store, openBoards(settings())) };
     kept.set(deps.store, answer);
     answer.boards.catch(() => kept.delete(deps.store));
   }

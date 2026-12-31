@@ -1,10 +1,11 @@
 "use client";
 /**
  * The leaderboard (server/leaderboard.ts): one mode at a time, the top twenty and, further down,
- * you. Matches you play signed in are on it, once the server has checked them.
+ * you. Matches you play signed in are on it, once the server has checked them, and so are your
+ * settled calls while Storm Calls is on.
  */
 import { useCallback, useEffect, useState } from "react";
-import { api, openSheet, useAccount, useRankedStore, type Board, type BoardRow, type Standing } from "../../account";
+import { api, openSheet, useAccount, useRankedStore, type Board, type BoardRow, type Boards, type Standing } from "../../account";
 import { cx } from "../cx";
 import { Action } from "../components/Kit";
 import { SegmentedControl } from "../components/Segmented";
@@ -14,17 +15,22 @@ const TABS = [
   { value: "royale", label: "Royale" },
   { value: "battle", label: "3v3" },
 ] as const;
+const CALLS_TAB = { value: "calls", label: "Calls" } as const;
+
+/** What a board's two numbers are. */
+const HEADS: Record<Board, [string, string]> = { royale: ["Wins", "Knockouts"], battle: ["Wins", "Knockouts"], calls: ["Points", "Right calls"] };
 
 const EMPTY: Record<Board, string> = {
   royale: "Nobody’s on this board yet. Knock someone out and you’re top of it.",
   battle: "Nobody’s on this board yet. Win a battle and you’re top of it.",
+  calls: "Nobody’s on this board yet. Make a right call and you’re top of it.",
 };
 
-type Boards = Record<Board, BoardRow[]>;
-type Loaded = { state: "loading" | "failed" | "off" } | { state: "ready"; boards: Boards };
-type Mine = { key: string; standings: Record<Board, Standing> };
+type Loaded = { state: "loading" | "failed" | "off" } | { state: "ready"; boards: Boards<BoardRow[]> };
+type Mine = { key: string; standings: Boards<Standing> };
 
-export function Leaderboard() {
+/** `calls`: whether Storm Calls is on, which brings its board. */
+export function Leaderboard({ calls = false }: { calls?: boolean }) {
   const { status, account, sync } = useAccount();
   const counted = useRankedStore((s) => s.counted);
   const [board, setBoard] = useState<Board>("royale");
@@ -42,7 +48,7 @@ export function Leaderboard() {
   }, []);
   useEffect(() => void load(), [load]);
 
-  // Where you are, once what you've just played has been counted.
+  // Where you are, once what you've just played has been counted. Changing tabs asks again: a call may have settled.
   const id = account?.id;
   useEffect(() => {
     if (!id) return setMine(null);
@@ -55,9 +61,9 @@ export function Leaderboard() {
     return () => {
       gone = true;
     };
-  }, [id, sync, counted]);
+  }, [id, sync, counted, board]);
 
-  const rows = loaded.state === "ready" ? loaded.boards[board] : [];
+  const rows = loaded.state === "ready" ? (loaded.boards[board] ?? []) : [];
   const standing = mine?.standings[board] ?? null;
   const listed = rows.some((row) => row.key === mine?.key);
   return (
@@ -66,7 +72,7 @@ export function Leaderboard() {
         Leaderboard
       </h2>
       <div data-pad-tabs="">
-        <SegmentedControl name="board" legend="Which game" hideLegend options={TABS} value={board} onChange={setBoard} />
+        <SegmentedControl name="board" legend="Which game" hideLegend options={calls ? [...TABS, CALLS_TAB] : TABS} value={board} onChange={setBoard} />
       </div>
 
       <div className={styles.rows} tabIndex={rows.length > 6 ? 0 : undefined} role="region" aria-label="Standings">
@@ -78,8 +84,8 @@ export function Leaderboard() {
                   <span className="sr-only">Place</span>
                 </th>
                 <th scope="col">Yeti</th>
-                <th scope="col">Wins</th>
-                <th scope="col">Knockouts</th>
+                <th scope="col">{HEADS[board][0]}</th>
+                <th scope="col">{HEADS[board][1]}</th>
               </tr>
             </thead>
             <tbody>
@@ -103,7 +109,7 @@ export function Leaderboard() {
 
       {loaded.state === "off" ? null : status === "signed-out" ? (
         <div className={styles.join}>
-          <p className={styles.note}>Sign in before you play and your matches count here.</p>
+          <p className={styles.note}>{board === "calls" ? "Sign in and your calls count here." : "Sign in before you play and your matches count here."}</p>
           <Action tone="secondary" aria-haspopup="dialog" onClick={openSheet}>
             Sign in
           </Action>
