@@ -4,21 +4,90 @@
 
 **Ten thousand years in the ice, and he's finally awake.**
 
-A browser game about [Lofi the Yeti](https://lofitheyeti.com), made by fans. There are three ways to
-play: quick 3v3 battles on a frozen lake, a Royale where twenty yetis drop in and one is left standing,
-and an open island about a kilometre across with a story to follow, cars to take and two very large
-bosses. It runs on a computer or a phone. There's nothing to install, and you don't need an account.
+A browser game about [Lofi the Yeti](https://lofitheyeti.com), made by fans for the CLAY Hackathon III.
+Quick 3v3 battles on a frozen lake, a Royale where twenty yetis drop in and one is left standing, and an
+open island about a kilometre across with a story, cars and two very large bosses. It runs on a computer or
+a phone. There's nothing to install, and you don't need an account.
 
 **[Play it now at playblastoff.fun](https://www.playblastoff.fun)**
 
-[The story](#the-story) · [The hub](#the-hub) · [3v3 battles](#3v3-battles) · [The Royale](#the-royale) ·
-[The island](#the-island) · [Phones and controllers](#phones-and-controllers) · [Signing in](#signing-in) ·
-[Run it](#run-it) · [Controls](#controls) · [How it is built](#how-it-is-built) · [Tests](#tests) ·
-[Credits](#credits)
+## At a glance
+
+| | | Where to check |
+| --- | --- | --- |
+| **Three games in one** | 3v3, a 20-yeti Royale and an open world, sharing one crew | [playblastoff.fun/hub](https://www.playblastoff.fun/hub) |
+| **Scores you can trust** | The browser never reports a score. The server replays every ranked match from the player's inputs and counts only what it finds | [`server/matches.ts`](apps/web/src/server/matches.ts), [`game/ranked`](apps/web/src/game/ranked) |
+| **Matches anyone can check** | Each ranked match is written to our Move contract on Sui's testnet. Your browser can play it again and compare | [The contract](https://suiscan.xyz/testnet/object/0x0fc2ad17a6aa5a89f46e73dae640a3c58a32a72dc6b830425d9e44b7a9c6ed6a), [docs/PROOF.md](docs/PROOF.md) |
+| **Accounts on Sui, without a wallet** | A passkey is a Sui address. Your face or fingerprint signs you in: no app, no seed phrase, no fee | [docs/accounts.md](docs/accounts.md) |
+| **Getting ready for quantum computers** | Accounts can hold several kinds of key. A second, post-quantum one (ML-DSA-65) is built and checked against NIST's published values, and not switched on for players yet | [`server/accounts`](apps/web/src/server/accounts), [the plan](docs/plans/post-quantum.md) |
+| **Live DeepBook Predict markets** | Storm Calls: say whether Bitcoin settles above or below the line of a real market on Sui mainnet. For points only, with the market's own odds and its own settlement | [Try it on the hub](https://www.playblastoff.fun/hub), [`server/calls`](apps/web/src/server/calls), [the plan](docs/plans/deepbook-predict.md) |
+| **Bitcoin on Sui, with Hashi** | Link a Sui wallet that holds Hashi's Bitcoin and Lofi wears gold: a look, never an advantage. The Thaw follows a Hashi deposit on test networks | [`server/bitcoin`](apps/web/src/server/bitcoin), [`game/thaw`](apps/web/src/game/thaw), [the plan](docs/plans/hashi.md) |
+| **Our own engine** | Deterministic and whole-number: the same presses give the same match in every browser and on the server | [`packages/game-core`](packages/game-core) |
+| **Tested** | 1,717 automated tests, run with one command | [Tests](#tests) |
+| **Not our first** | Our previous game had 731 players and 2,810 battles started | [What we did before](docs/PREVIOUS-GAME.md) |
+
+## Check it in five minutes
+
+1. **Play.** Open [the hub](https://www.playblastoff.fun/hub) and start a 3v3 against the Snow Pups. It takes about two minutes, with no sign-in.
+2. **Get ranked.** Press "Sign in", create a passkey, and play one more. The results say "Checked by the server and counted", and you're on the board.
+3. **Check that match yourself.** Press "See the proof", then "Check it yourself". Your browser reads the record from Sui and plays the match again.
+4. **Make a Storm Call.** On the hub, signed in, pick "Call up" or "Call down". It settles within a minute or so, at the price the protocol records on Sui. If both buttons say "Closed", that line is as good as decided: wait for the next one.
+5. **Or stay in a terminal.** This checks a real recorded match against Sui, with no account:
+
+   ```sh
+   pnpm install
+   pnpm verify:match 3ba3bd4781f4b9cd716da697d4ac84d6 --file docs/sample-proof.json
+   ```
+
+   Change a digit in that file and it fails.
+
+[What's on Sui](#whats-on-sui) · [The story](#the-story) · [The hub](#the-hub) · [3v3 battles](#3v3-battles) ·
+[The Royale](#the-royale) · [The island](#the-island) · [Phones and controllers](#phones-and-controllers) ·
+[Signing in](#signing-in) · [Our previous game](#what-we-did-with-our-previous-game) · [Run it](#run-it) ·
+[Controls](#controls) · [How it is built](#how-it-is-built) · [Tests](#tests) · [Limits](#what-it-doesnt-do) · [Credits](#credits)
 
 More detail: [the 3v3's rules](docs/BATTLES.md) · [the Royale](docs/ROYALE.md) ·
 [a guide to the island](docs/ISLAND.md) · [how the code works](docs/ARCHITECTURE.md) ·
 [accounts](docs/accounts.md)
+
+## What's on Sui
+
+Players never pay, and never need a wallet or a coin. If Sui is down, all three games still work.
+
+| | Network | Where it's up to | Code |
+| --- | --- | --- | --- |
+| **Passkey accounts** | Any: a passkey is a Sui address, checked by our server | Live | [`server/accounts`](apps/web/src/server/accounts) |
+| **Proof of play** | Testnet: [package](https://suiscan.xyz/testnet/object/0x0fc2ad17a6aa5a89f46e73dae640a3c58a32a72dc6b830425d9e44b7a9c6ed6a), [board](https://suiscan.xyz/testnet/object/0x74dfc7d8164290ef836638b28782ebf0275f16cd132e8e5592ecd15fecb5a96b), [a recorded win](https://suiscan.xyz/testnet/tx/6BvuojqGGbnD3zsFW8riyMh9hNFxoCZg6eUmeEtMMuCb) | Live | [`contracts/lofi_proof`](contracts/lofi_proof), [`server/proof`](apps/web/src/server/proof) |
+| **Storm Calls**, on DeepBook Predict | Mainnet, read only | Live, for points | [`server/calls`](apps/web/src/server/calls) |
+| **The Miner**, for holders of Hashi's Bitcoin | Mainnet, read only | Live | [`server/bitcoin/holdings.ts`](apps/web/src/server/bitcoin/holdings.ts) |
+| **The Thaw**, a Hashi deposit | Testnet and Bitcoin's signet | Live up to deposits, with test money | [`game/thaw`](apps/web/src/game/thaw) |
+| **The second lock**, a post-quantum key | Sui's ML-DSA-65 signatures, checked by our server | Built and tested, switched off | [`signatures.ts`](apps/web/src/server/accounts/signatures.ts) |
+
+### Proof of play
+
+A leaderboard usually asks you to trust it. Here the server plays each ranked match again, then writes what it found on
+a public board on Sui, with fingerprints of the setup and of everything the player pressed. The contract has no way to
+change a record. Open a match's page, press "Check it yourself", and your own browser plays it again.
+A first ranked win also earns passkey players a badge that can't be sold or sent. [How it works, and what it can't prove](docs/PROOF.md).
+
+![A Royale match's proof page, with all four checks passed](docs/proof.jpg)
+
+### Storm Calls
+
+Will Bitcoin settle above the line? The lines, the odds and the settlements are DeepBook Predict's own, read live from
+Sui mainnet. You get 20 calls a day, and a right one pays more the less likely it was. It's for points on its own board:
+no orders, no money and nothing to win.
+
+![The hub, with Storm Calls showing a live Bitcoin market under the three games](docs/storm-calls.jpg)
+
+### The Miner and the Thaw
+
+Link a Sui wallet that holds Hashi's Bitcoin, in any amount, and Lofi can wear gold fur and a miner's lamp in all three
+games. It changes how he looks and not how he plays: a test shows the match comes out the same either way.
+[The Thaw](https://www.playblastoff.fun/thaw) follows a Hashi deposit from Bitcoin's test network to Sui's. The browser and our server
+each work out the deposit address, and the page hides it if they disagree.
+
+![Lofi as the Miner, in gold fur and a lamp, with his crew](docs/miner.jpg)
 
 ## The story
 
@@ -158,9 +227,22 @@ controllers work too, with rumble where the browser allows it.
 
 You can play everything without it. Sign in with a **passkey** or with **Google** and your island and your
 records follow you to your other devices, and you're on the leaderboard. A passkey is also a Sui address: your device signs a short
-message, and the server checks that signature by itself. There's no wallet to set up and no transaction.
+message, and the server checks that signature by itself. There's no wallet to set up and nothing to pay.
 
 How it works is in [docs/accounts.md](docs/accounts.md).
+
+## What we did with our previous game
+
+We built Blastoff, a crew battler on Sui, between September and November 2026, at this same address. From
+our own dashboard on 20 November 2026, with bots left out:
+
+| Players | Battles started | 3v3 battles | Royale drops | Accounts | Visits |
+| --- | --- | --- | --- | --- | --- |
+| **731** | **2,810** | **1,092** | **758** | **338** | **3,260** |
+
+Its eight Move packages, with about 2,300 Move tests behind them, are still on Sui mainnet. What it taught us
+shaped this game: play first and sign in later, rivals you can beat, scores nobody can fake, and nothing to
+buy. The contracts, the lessons and what we carried over are in [docs/PREVIOUS-GAME.md](docs/PREVIOUS-GAME.md).
 
 ## Run it
 
@@ -241,18 +323,32 @@ packages/game-core/src    the 3v3's engine
   royale                  the Royale: its island, guns, match and computer players
   campaign                the island itself: terrain, foes, bosses, quests, saves
 docs                      the guides and pictures
+contracts/lofi_proof      the Move contract behind proof of play
 scripts                   how the yetis, guns, clips, map and textures are made
 ```
 
 ## Tests
 
 ```sh
-pnpm test         # 574 tests for the engine, then 939 for the game
+pnpm test         # 574 tests for the engine, then 1,104 for the game
 pnpm typecheck
+cd contracts/lofi_proof && sui move test   # 39 for the contract; needs the Sui CLI
 ```
 
-They need no browser. `.github/workflows/ci.yml` runs the types, both sets of tests and a production build
+The first two need no browser. `.github/workflows/ci.yml` runs the types, both sets of tests and a production build
 on every push, each as its own check.
+
+## What it doesn't do
+
+- **You play against the computer.** Nobody else is in your match. The leaderboard is where players meet.
+- **A replay proves the result, not the person.** A program that plays well would still count. That's one reason there are no prizes.
+- **The island isn't ranked.** Hours of free play can't be replayed.
+- **The Thaw is test money, one way.** It follows deposits on Bitcoin's signet and Sui's testnet. Withdrawals aren't built, and we haven't yet sent a whole deposit through our own page.
+- **Storm Calls places no orders.** It reads DeepBook Predict's markets and never trades on them. We compared 21 markets in a row with the chain, and every line and settlement matched.
+- **Our server is the referee.** The proof shows a recorded match is true. It can't show that no match was left out.
+- **The proof board is on Sui's testnet**, which has no value and can be wiped.
+
+- **It hasn't been tried on every phone.** We test phone sizes in Chrome, and Safari's engine for the replay.
 
 ## Credits
 
@@ -271,8 +367,8 @@ Much of the art and sound was made with AI tools, then edited, packed and placed
 - The music and sounds are from ElevenLabs and from Higgsfield (Seed Audio and Sonilo), and a few
   effects are synthesized.
 
-The 3v3's rules, the Royale's engine and parts of the island's engine began in an earlier game by the same team. The yetis,
-the look, the snow guns, the arena, the snowy island and its foes were made for this one.
+What came from our previous game and what was made for this one is listed in
+[docs/PREVIOUS-GAME.md](docs/PREVIOUS-GAME.md#what-we-carried-over-and-whats-new).
 
 ## Licence
 
