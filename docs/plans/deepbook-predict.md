@@ -2,7 +2,7 @@
 
 **Build it for points first. Real stakes come later, behind a legal sign-off, and never between a player and a game.**
 
-**Status, 31 December 2026:** steps 1 and 2 are built, behind `STORM_CALLS`, which is off in production until the owner turns it on. Steps 3 and 4 are not started and there is no code for them. See [what was checked](#what-was-checked) and what's still open.
+**Status, 31 December 2026:** steps 1 and 2 are built and switched on (`STORM_CALLS=off` turns them off). Steps 3 and 4 are not started and there is no code for them. See [what was checked](#what-was-checked) and what's still open.
 
 DeepBook Predict is live on Sui mainnet: people call whether Bitcoin will be up, down or inside a range, from one minute to an hour from now. The game can use its live markets today without touching anyone's money. That version, **Storm Calls**, is worth shipping by itself. The version with real stakes is a betting product, and has to be treated as one.
 
@@ -154,7 +154,7 @@ Still open from "done when": the comparison is with the chain, not with the Deep
 
 ## Decisions for the owner
 
-1. Turn Storm Calls on: set `STORM_CALLS` to `on` in Vercel and deploy again.
+1. Storm Calls is on, listed in `server/settings.ts`. To turn it off, set `STORM_CALLS` to `off` in Vercel and deploy again.
 2. Is step 4 something you want to be in business for at all? The points game doesn't need it.
 3. Would you take a builder fee? I'd say no until the lawyer has answered.
 

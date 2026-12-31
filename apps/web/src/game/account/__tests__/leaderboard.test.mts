@@ -108,7 +108,7 @@ describe("the leaderboard", () => {
   });
 
   it("shows the calls board only where Storm Calls is on", () => {
-    expect(openBoards(settingsFromEnv({ VERCEL: "1" }))).toEqual(["royale", "battle"]);
+    expect(openBoards(settingsFromEnv({ VERCEL: "1", STORM_CALLS: "off" }))).toEqual(["royale", "battle"]);
     expect(openBoards(settingsFromEnv({ VERCEL: "1", STORM_CALLS: "on" }))).toEqual(["royale", "battle", "calls"]);
   });
 

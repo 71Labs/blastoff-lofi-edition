@@ -125,10 +125,11 @@ describe("the Thaw's route", () => {
     expect(((await (await send(DELETE, "DELETE")).json()) as ThawAnswer).deposit).toBeNull();
   });
 
-  it("is off in production until it's switched on, and answers our own pages only", async () => {
+  it("can be switched off in production, and answers our own pages only", async () => {
     expect((await send(PUT, "PUT", { txid }, { origin: "https://evil.example" })).status).toBe(403);
     expect((await GET(request("GET", "/api/thaw"))).status).toBe(401);
     vi.stubEnv("VERCEL", "1");
+    vi.stubEnv("HASHI_THAW", "off");
     for (const [handler, method] of [[GET, "GET"], [PUT, "PUT"], [DELETE, "DELETE"]] as const) expect((await send(handler, method)).status).toBe(404);
   });
 });

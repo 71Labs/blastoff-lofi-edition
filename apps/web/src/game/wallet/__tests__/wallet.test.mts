@@ -196,12 +196,13 @@ describe("linking a wallet", () => {
     expect((await b.link(first)).status).toBe(200);
   });
 
-  it("is off in production until it's switched on, and only for someone signed in, on our own pages", async () => {
+  it("can be switched off in production, and is only for someone signed in, on our own pages", async () => {
     const me = await player(1);
     await wrong(await GET(request("GET", "/api/wallet")), 401, "signed_out");
     await wrong(await me.send(DELETE, "DELETE", undefined, { origin: "https://evil.example" }), 403, "forbidden");
     await wrong(await me.send(CHALLENGE, "POST", undefined, { origin: "https://evil.example" }), 403, "forbidden");
     vi.stubEnv("VERCEL", "1");
+    vi.stubEnv("WALLET_LINK", "off");
     for (const [handler, method] of [[GET, "GET"], [POST, "POST"], [PATCH, "PATCH"], [DELETE, "DELETE"], [CHALLENGE, "POST"]] as const) await wrong(await me.send(handler, method), 404, "off");
   });
 });

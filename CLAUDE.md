@@ -29,8 +29,8 @@ The three features are built as far as the table says. Each plan has the design,
 | --- | --- | --- |
 | 1 | [Shared groundwork](docs/plans/README.md) | Done: `@mysten/sui` 3.2.0, and `server/settings.ts` for flags |
 | 2 | [Post-quantum readiness](docs/plans/post-quantum.md) | Steps 1 and 2 are built. The second lock is off until `SECOND_LOCK` is on, and needs trying on real phones first |
-| 3 | [DeepBook Predict](docs/plans/deepbook-predict.md) | Storm Calls, for points only: built, off in production until `STORM_CALLS` is on. Real orders: not started |
-| 4 | [Hashi](docs/plans/hashi.md) | Step 1 (wallet link, the Miner) is built, and step 2 (the Thaw, test networks only) up to deposits. Both off until `WALLET_LINK` and `HASHI_THAW` are on. No withdrawals yet, and no whole deposit has been made through our page |
+| 3 | [DeepBook Predict](docs/plans/deepbook-predict.md) | Storm Calls, for points only: built and switched on. Real orders: not started |
+| 4 | [Hashi](docs/plans/hashi.md) | Step 1 (wallet link, the Miner) is built, and step 2 (the Thaw, test networks only) up to deposits. Both are switched on. No withdrawals yet, and no whole deposit has been made through our page |
 
 After that:
 
