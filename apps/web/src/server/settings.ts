@@ -1,7 +1,7 @@
 /**
- * What's switched on, from the environment (apps/web/.env.example names each one). In production everything
- * is off until its variable says "on"; a dev server has it all on. Read it on the server only: a
- * page passes down what its parts need, and every route checks for itself.
+ * What's switched on. In production that's what LIVE lists; a dev server has everything. A variable
+ * (apps/web/.env.example names each one) wins over both: "on", or anything else for off. Read it on
+ * the server only: a page passes down what its parts need, and every route checks for itself.
  *
  * Real money isn't a setting. No flag here opens an order, a mainnet deposit or a payment.
  */
@@ -22,14 +22,17 @@ const VARIABLES = {
 } as const;
 
 export type Feature = keyof typeof VARIABLES;
+/** On in production. To turn one off there, set its variable to "off" and deploy again. */
+const LIVE: ReadonlySet<Feature> = new Set<Feature>(["calls", "miner", "thaw"]);
+
 export type Settings = Readonly<Record<Feature, boolean>>;
 
 export function settingsFromEnv(env: Env): Settings {
-  const on = (name: string) => {
+  const on = ([feature, name]: [Feature, string]): [Feature, boolean] => {
     const value = env[name]?.trim().toLowerCase();
-    return value ? value === "on" : !isProduction(env);
+    return [feature, value ? value === "on" : LIVE.has(feature) || !isProduction(env)];
   };
-  return Object.fromEntries(Object.entries(VARIABLES).map(([feature, name]) => [feature, on(name)])) as Record<Feature, boolean>;
+  return Object.fromEntries((Object.entries(VARIABLES) as [Feature, string][]).map(on)) as Record<Feature, boolean>;
 }
 
 export const settings = (): Settings => settingsFromEnv(process.env);

@@ -2,7 +2,7 @@
 
 **Start with a look for people who already hold Bitcoin on Sui. Add deposits on testnet. Wait for the SDK before touching mainnet.**
 
-**Status, 31 December 2026:** step 1 is built and tested. Step 2 is built up to deposits and works against the live test networks. Both are off until `WALLET_LINK` and `HASHI_THAW` are on. Not done: withdrawals, and a whole deposit made through our own page (it takes 1 signet Bitcoin, see below). Step 3 isn't started and has no code.
+**Status, 31 December 2026:** step 1 is built and tested. Step 2 is built up to deposits and works against the live test networks. Both are switched on (`WALLET_LINK=off` and `HASHI_THAW=off` turn them off). Not done: withdrawals, and a whole deposit made through our own page (it takes 1 signet Bitcoin, see below). Step 3 isn't started and has no code.
 
 Hashi lets someone lock native Bitcoin and hold it on Sui as a coin, with no company keeping it for them. The network is announced as live on mainnet, but the published SDK still says it isn't ready for production and refuses to run there. So the plan is built around that: useful now, safe now, and ready to switch on later.
 

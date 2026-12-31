@@ -2,10 +2,14 @@ import { describe, expect, it } from "vitest";
 import { requireFeature, settingsFromEnv } from "../../../server/settings";
 
 describe("what's switched on", () => {
-  it("is nothing in production until a variable says so", () => {
-    expect(Object.values(settingsFromEnv({ VERCEL: "1" }))).toEqual([false, false, false, false]);
-    expect(settingsFromEnv({ VERCEL: "1", STORM_CALLS: "on" })).toEqual({ calls: true, miner: false, thaw: false, secondLock: false });
-    for (const value of ["", " ", "true", "1", "yes"]) expect(settingsFromEnv({ NODE_ENV: "production", STORM_CALLS: value }).calls).toBe(false);
+  it("is what's live in production, and the rest only when a variable says so", () => {
+    expect(settingsFromEnv({ VERCEL: "1" })).toEqual({ calls: true, miner: true, thaw: true, secondLock: false });
+    expect(settingsFromEnv({ VERCEL: "1", SECOND_LOCK: "on" }).secondLock).toBe(true);
+    for (const value of ["", " ", "true", "1", "yes"]) expect(settingsFromEnv({ NODE_ENV: "production", SECOND_LOCK: value }).secondLock).toBe(false);
+  });
+
+  it("lets a variable turn off what's live", () => {
+    for (const value of ["off", "OFF", "0", "false"]) expect(settingsFromEnv({ VERCEL: "1", STORM_CALLS: value })).toEqual({ calls: false, miner: true, thaw: true, secondLock: false });
   });
 
   it("is everything on a dev server, unless one is turned off", () => {
@@ -14,7 +18,7 @@ describe("what's switched on", () => {
   });
 
   it("answers 404 for a feature that's off", () => {
-    expect(() => requireFeature("thaw", { VERCEL: "1" })).toThrow(expect.objectContaining({ status: 404, code: "off" }));
-    expect(() => requireFeature("thaw", { VERCEL: "1", HASHI_THAW: "ON" })).not.toThrow();
+    expect(() => requireFeature("secondLock", { VERCEL: "1" })).toThrow(expect.objectContaining({ status: 404, code: "off" }));
+    expect(() => requireFeature("secondLock", { VERCEL: "1", SECOND_LOCK: "ON" })).not.toThrow();
   });
 });
