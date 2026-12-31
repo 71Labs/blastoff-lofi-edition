@@ -375,6 +375,13 @@
   }
 }
 
+/* No room beside the name and the account. Every game has its own fullscreen button. */
+@media (max-width: 23rem) {
+  .top .fullscreen {
+    display: none;
+  }
+}
+
 @media (forced-colors: active) {
   .mode,
   .board {

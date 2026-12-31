@@ -37,7 +37,7 @@ export function Hub({ calls = false }: { calls?: boolean }) {
         </Link>
         <div className={styles.corner}>
           <AccountButton />
-          <FullscreenButton className="" />
+          <FullscreenButton className={styles.fullscreen} />
         </div>
       </header>
 
