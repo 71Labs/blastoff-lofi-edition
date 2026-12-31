@@ -188,6 +188,23 @@
   border-color: var(--color-status-danger);
 }
 
+/* In a line of text, with room round it for a thumb. */
+.proof {
+  display: inline-block;
+  padding-block: 0.625rem;
+  margin-block: -0.625rem;
+  border-radius: 8px;
+  color: inherit;
+  text-decoration: underline;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+.proof:focus-visible {
+  outline: 3px solid var(--color-focus-ring);
+  outline-offset: 2px;
+}
+
 @media (min-width: 26rem) {
   .pair {
     grid-template-columns: repeat(2, minmax(0, 1fr));

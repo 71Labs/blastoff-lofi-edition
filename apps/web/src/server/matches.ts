@@ -12,13 +12,9 @@
  * person from a program that plays well.
  */
 import { createHmac } from "node:crypto";
-import { parseStrategy, royale } from "@lofi/game-core";
-import type { CharacterId, Lineup } from "../game/contracts";
-import { HOUSE_CREWS, getHouseCrew } from "../game/data/house-crews";
-import { ROSTER } from "../game/data/roster";
-import { readInputLog } from "../game/ranked/input-log";
+import { NotAMatch, playAgain, readSetup } from "../game/ranked/play-again";
+import type { Played } from "../game/ranked/replay";
 import { RULES_VERSION } from "../game/ranked/rules-version";
-import { replayBattle, replayRoyale, type Played } from "../game/ranked/replay";
 import type { Account } from "./accounts/accounts";
 import { randomToken, tokensMatch } from "./cookies";
 import { HttpError, badRequest } from "./http";
@@ -30,7 +26,6 @@ export const MATCH_MAX_BYTES = 512 * 1024;
 /** How long a ticket is good for: a match can wait in the browser for a connection. */
 export const TICKET_TTL_MS = 24 * 3_600_000;
 const TICKS_PER_SECOND = 30;
-const MAX_TICKS: Record<Mode, number> = { battle: 5 * 60 * TICKS_PER_SECOND, royale: 20 * 60 * TICKS_PER_SECOND };
 /** Clocks and timers aren't exact. */
 const PACE = 0.95;
 const TICKET = /^([A-Za-z0-9_-]{20,400})\.([A-Za-z0-9_-]{43})$/;
@@ -72,29 +67,29 @@ function readTicket(secret: string, raw: unknown, accountId: string, nowMs: numb
   return ticket;
 }
 
-const isObject = (x: unknown): x is Record<string, unknown> => typeof x === "object" && x !== null && !Array.isArray(x);
+/** A match the server has played again, with everything its proof needs (server/proof). */
+export interface CheckedMatch {
+  ticketId: string;
+  mode: Mode;
+  seed: number;
+  rules: number;
+  played: Played;
+  /** The setup's text, as it's hashed. */
+  setup: string;
+  log: Uint8Array;
+}
 
-function replay(ticket: Ticket, setup: unknown, inputs: unknown): Played | null {
-  if (!isObject(setup) || typeof inputs !== "string") throw badRequest("A match needs its setup and inputs");
-  const frames = readInputLog(Buffer.from(inputs, "base64"), MAX_TICKS[ticket.mode]);
-  if (!frames) throw badRequest("inputs isn’t a log this game wrote");
-  if (ticket.mode === "royale") {
-    const { drop } = setup;
-    if (drop !== null && !(Number.isInteger(drop) && (drop as number) >= 0 && (drop as number) < royale.world().dropPoints.length)) throw badRequest("drop isn’t a place on the map");
-    return replayRoyale(ticket.seed, drop as number | null, frames);
-  }
-  const { lineup, strategy, opponent } = setup;
-  const known = (id: unknown): id is CharacterId => ROSTER.some((character) => character.id === id);
-  if (!Array.isArray(lineup) || lineup.length !== 3 || !lineup.every(known) || new Set(lineup).size !== 3) throw badRequest("lineup must be three yetis");
-  if (!HOUSE_CREWS.some((crew) => crew.id === opponent)) throw badRequest("opponent isn’t a crew in this game");
-  let plan;
+function check(ticket: Ticket, setup: unknown, inputs: unknown): CheckedMatch {
+  if (typeof inputs !== "string") throw badRequest("A match needs its setup and inputs");
   try {
-    plan = parseStrategy(strategy);
-  } catch {
-    throw badRequest("strategy isn’t one this game takes");
+    const log = new Uint8Array(Buffer.from(inputs, "base64"));
+    const read = readSetup(ticket.mode, setup);
+    const played = playAgain(ticket.mode, ticket.seed, read, log);
+    if (!played) throw refused("That match wasn’t finished.");
+    return { ticketId: ticket.id, mode: ticket.mode, seed: ticket.seed, rules: ticket.rules, played, setup: JSON.stringify(read), log };
+  } catch (error) {
+    throw error instanceof NotAMatch ? badRequest(error.message) : error;
   }
-  const squad = { id: "player", name: "Your crew", lineup: lineup as unknown as Lineup, strategy: plan };
-  return replayBattle({ seed: ticket.seed, playerTeam: 0, squads: [squad, getHouseCrew(opponent as string)], manual: { slot: 0 } }, frames);
 }
 
 /** Checks a finished match and puts it on the board. A ticket sent again answers `again`. */
@@ -104,14 +99,14 @@ export async function countMatch(
   account: Pick<Account, "id" | "createdAtMs">,
   body: Record<string, unknown>,
   nowMs: number,
-): Promise<{ counted: Played } | { again: true }> {
+): Promise<{ counted: CheckedMatch } | { again: { ticketId: string } }> {
   const ticket = readTicket(secret, body.ticket, account.id, nowMs);
   const used = `match-used/${Buffer.from(ticket.id).toString("hex")}`;
-  if (!(await store.putIfAbsent(used, 1, { ttlSeconds: TICKET_TTL_MS / 1000 + 3_600 }))) return { again: true };
-  let played: Played | null;
+  if (!(await store.putIfAbsent(used, 1, { ttlSeconds: TICKET_TTL_MS / 1000 + 3_600 }))) return { again: { ticketId: ticket.id } };
+  let checked: CheckedMatch;
   try {
-    played = replay(ticket, body.setup, body.inputs);
-    if (!played) throw refused("That match wasn’t finished.");
+    checked = check(ticket, body.setup, body.inputs);
+    const { played } = checked;
     const ms = (played.ticks / TICKS_PER_SECOND) * 1000 * PACE;
     if (nowMs - ticket.atMs < ms) throw refused("That match was over sooner than it can be played.");
     await addVerified(store, account, ticket.mode, played, ms, nowMs);
@@ -120,5 +115,5 @@ export async function countMatch(
     if (!(error instanceof HttpError) || error.status === 409) await store.delete(used).catch(() => undefined);
     throw error;
   }
-  return { counted: played };
+  return { counted: checked };
 }

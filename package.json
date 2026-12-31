@@ -10,7 +10,8 @@
     "build": "pnpm --filter @lofi/web build",
     "start": "pnpm --filter @lofi/web start",
     "test": "pnpm -r --if-present test",
-    "typecheck": "pnpm -r --if-present typecheck"
+    "typecheck": "pnpm -r --if-present typecheck",
+    "verify:match": "node scripts/proof/verify-match.mjs"
   },
   "engines": {
     "node": ">=22"

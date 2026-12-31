@@ -93,7 +93,7 @@ export const api = {
   standings: () => call<{ key: string; standings: Boards<Standing> }>("GET", "/api/leaderboard/me"),
   matchTicket: (mode: Mode, rules: number) => call<{ ticket: string; seed: number }>("POST", "/api/matches/ticket", { mode, rules }),
   /** The server plays it again before it answers. */
-  finishMatch: (body: { ticket: string; setup: object; inputs: string }) => call("POST", "/api/matches", body, false, 60_000),
+  finishMatch: (body: { ticket: string; setup: object; inputs: string }) => call<{ /** The match's page at /proof. */ proof?: string }>("POST", "/api/matches", body, false, 60_000),
   /** Storm Calls: the open lines, your calls, and making one (app/api/calls). */
   callLines: () => call<{ nowMs: number } & MarketsAnswer>("GET", "/api/calls", undefined, false, 10_000),
   yourCalls: () => call<{ nowMs: number; yours: YourCalls }>("GET", "/api/calls?yours"),

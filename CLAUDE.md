@@ -15,6 +15,8 @@ Done and live on `main`:
 - A leaderboard for the Royale and 3v3. The server plays every ranked match again before it counts
 - A fresh season (`lofi-s1`): accounts, scores and progress started from zero on 30 December
 
+Built, but not switched on: [proof of play](docs/PROOF.md), a public record of each ranked match on Sui's testnet that anyone can check. It needs `MATCH_PROOFS=on`, its referee let on the board, and testnet gas; the steps are at the end of that page. Don't call it live until those are done.
+
 In progress, with the owner:
 
 - The demo film. Its places for the three new features are empty until those are live and can be filmed

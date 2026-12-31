@@ -1,5 +1,6 @@
 "use client";
 /** On the results: whether the match you've just played is on the leaderboard. Nothing while you're signed out. */
+import styles from "./account.module.css";
 import { useAccountStore } from "./account-store";
 import { useRankedStore, type RankedState } from "./ranked";
 
@@ -17,6 +18,15 @@ export function RankedNote({ seed, className }: { seed: number; className?: stri
   return (
     <p role="status" className={className}>
       {state.is === "refused" ? `${state.why} It isn’t on the leaderboard.` : COPY[state.is]}
+      {state.is === "counted" && state.proof ? (
+        <>
+          {" "}
+          {/* In a tab of its own, so the results are still here after. */}
+          <a href={`/proof/${state.proof}`} target="_blank" className={styles.proof}>
+            See the proof
+          </a>
+        </>
+      ) : null}
     </p>
   );
 }
