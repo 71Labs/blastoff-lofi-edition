@@ -2,7 +2,7 @@
 
 **The traffic is already protected. The keys aren't yet: passkeys and wallets use signatures a large quantum computer could forge. First make keys easy to change, then give players a second lock.**
 
-**Status, 31 December 2026:** steps 1 and 2 are built and tested, not live yet. The second lock is off until `SECOND_LOCK` is on. How it works now is in [accounts.md](../accounts.md#the-second-lock). Steps 3 and 4 aren't started.
+**Status, 31 December 2026:** steps 1 and 2 are built, tested and switched on (`SECOND_LOCK=off` turns the second lock off). Not tried yet on real phones. How it works now is in [accounts.md](../accounts.md#the-second-lock). Steps 3 and 4 aren't started.
 
 Two different things break when quantum computers get big enough. Secrets sent today could be recorded now and read later, so that needs fixing early. Signatures can only be forged once the machine exists, so there's time, but moving keys takes a while.
 
