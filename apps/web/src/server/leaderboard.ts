@@ -1,15 +1,20 @@
 /**
  * The leaderboard (docs/accounts.md): one board a mode, at `verified/<mode>`, each a sorted set of
- * account ids. Both go by wins, then knockouts, kept as one score. Only matches the server has
- * played again get here (server/matches.ts). The island isn't ranked: hours of free play can't be
- * played again.
+ * account ids. Two numbers make a place, kept as one score: wins, then knockouts, and for Storm
+ * Calls points, then right calls. Only the server's own findings get here: matches it has played
+ * again (server/matches.ts) and calls it has settled (server/calls). The island isn't ranked: hours
+ * of free play can't be played again.
  */
 import { createHash } from "node:crypto";
 import { accountKey, boardName, type Account } from "./accounts/accounts";
+import type { Settings } from "./settings";
 import type { KeyValueStore } from "./store";
 
-export const BOARDS = ["royale", "battle"] as const;
+export const BOARDS = ["royale", "battle", "calls"] as const;
 export type Board = (typeof BOARDS)[number];
+/** The boards shown here: the calls board comes and goes with its feature. */
+export const openBoards = (settings: Settings): Board[] => BOARDS.filter((board) => board !== "calls" || settings.calls);
+export type Boards<T> = Partial<Record<Board, T>>;
 export type Tally = [first: number, second: number];
 
 export interface BoardRow {
@@ -38,19 +43,15 @@ async function readBoard(store: KeyValueStore, board: Board): Promise<BoardRow[]
   });
 }
 
-export async function readBoards(store: KeyValueStore): Promise<Record<Board, BoardRow[]>> {
-  const [royale, battle] = await Promise.all(BOARDS.map((board) => readBoard(store, board)));
-  return { royale: royale!, battle: battle! };
-}
+export const readBoards = (store: KeyValueStore, boards: readonly Board[]): Promise<Boards<BoardRow[]>> => each(boards, (board) => readBoard(store, board));
+
+const each = async <T>(boards: readonly Board[], read: (board: Board) => Promise<T>): Promise<Boards<T>> =>
+  Object.fromEntries(await Promise.all(boards.map(async (board) => [board, await read(board)] as const))) as Boards<T>;
 
 export type Standing = { place: number; tally: Tally } | null;
 
-export async function readStandings(store: KeyValueStore, accountId: string): Promise<Record<Board, Standing>> {
-  const [royale, battle] = await Promise.all(
-    BOARDS.map(async (board) => {
-      const at = await store.placeOf(boardKey(board), accountId);
-      return at && { place: at.place, tally: tallyOf(at.score) };
-    }),
-  );
-  return { royale: royale!, battle: battle! };
-}
+export const readStandings = (store: KeyValueStore, accountId: string, boards: readonly Board[]): Promise<Boards<Standing>> =>
+  each(boards, async (board) => {
+    const at = await store.placeOf(boardKey(board), accountId);
+    return at && { place: at.place, tally: tallyOf(at.score) };
+  });

@@ -78,7 +78,7 @@ A save that arrives while you're on the island isn't put under you: it waits unt
 
 ## The leaderboard
 
-The hub shows the top twenty of two boards (`GET /api/leaderboard`, `apps/web/src/server/leaderboard.ts`): the Royale and the 3v3, by wins, then knockouts. `GET /api/leaderboard/me` says where you are on each. The island isn't ranked: hours of free play can't be checked the way a match can. Its progress stays your own.
+The hub shows the top twenty of two boards (`GET /api/leaderboard`, `apps/web/src/server/leaderboard.ts`): the Royale and the 3v3, by wins, then knockouts. With Storm Calls on there's a third, by points, then right calls. `GET /api/leaderboard/me` says where you are on each. The island isn't ranked: hours of free play can't be checked the way a match can. Its progress stays your own.
 
 **Every score is checked.** The browser never says how a match went (`apps/web/src/server/matches.ts`, `apps/web/src/game/ranked`):
 
@@ -89,6 +89,8 @@ The hub shows the top twenty of two boards (`GET /api/leaderboard`, `apps/web/sr
 A ticket counts once, within a day, and no sooner than the match takes to play. An account can't have played for longer than it has existed. A match that can't be sent waits in the browser and goes later. Signed out, or with no ticket, a match isn't ranked; it still counts in your own record.
 
 **What that doesn't prove.** The inputs earn the result, but the server can't tell a person from a program that plays well. Bear that in mind before a prize ever hangs on a board.
+
+**Storm Calls.** The same holds for calls (`apps/web/src/server/calls`, [the plan](plans/deepbook-predict.md)): the browser sends a market and a side, and the server takes the time, reads the chance and reads the settlement from Sui. Points can't be won twice or moved, and nothing is given for them.
 
 **When you change the rules.** Anything that changes how a match plays needs `RULES_VERSION` raised (`game/ranked/rules-version.ts`), or matches started before a release are checked against the rules after it. `game/ranked/__tests__/replay.test.mts` fails until you do.
 
@@ -116,6 +118,10 @@ Redis over Upstash's REST API, every key under the season's prefix, `lofi-s1/`. 
 | `wallets/by-address/<address>` | which account a wallet is linked to |
 | `holdings/<address>` | whether it holds Hashi's Bitcoin, for ten minutes |
 | `thaw/<id>` | the test deposit an account is following |
+| `calls/<id>/<day>/<0 to 19>` | one of a day's Storm Calls, for 90 days |
+| `calls-days/<id>`, `calls-won/<id>` | sorted sets: the days with calls, and the points each right call earned |
+| `market/<market id>` | what a Bitcoin market settled at, for 90 days |
+| `calls-market/<id>/<market id>` | a market already called, for an hour |
 | `match-used/<ticket>` | a match that has been counted, for a day |
 | `passkey-used/…`, `wallet-used/…`, `progress-lock/…`, `wallet-lock/…`, `rate/…` | short-lived: used messages, one save at a time, rate limits (by keyed hash, never an address) |
 

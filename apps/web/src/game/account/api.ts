@@ -1,6 +1,8 @@
 /** The account routes (src/app/api), from the browser. A failure throws ApiError in words the player can read. */
+import type { Call, Side, YourCalls } from "@/server/calls/calls";
+import type { MarketsAnswer } from "@/server/calls/markets";
 import type { WrappedKey } from "./protocol";
-import type { Batch, Records } from "./records";
+import type { Batch, Mode, Records } from "./records";
 
 export interface Account {
   id: string;
@@ -29,8 +31,10 @@ export interface ProgressAnswer {
   kept: "yours" | "account" | null;
 }
 
-export type Board = "royale" | "battle";
-/** Wins, then knockouts. */
+/** "calls" is Storm Calls, there only when it’s switched on. */
+export type Board = Mode | "calls";
+export type Boards<T> = Partial<Record<Board, T>>;
+/** Wins, then knockouts; on the calls board points, then right calls. */
 export type Tally = [first: number, second: number];
 
 export interface BoardRow {
@@ -85,11 +89,15 @@ export const api = {
   lockChallenge: (change: { action: "add"; commitment: string } | { action: "remove" }) => call<{ message: string }>("POST", "/api/account/second-lock/challenge", change),
   changeLock: (body: { message: string; signature: string; secondSignature?: string; wrapped?: WrappedKey }) => call<{ account: Account }>("POST", "/api/account/second-lock", body),
   /** Null where accounts aren't set up. */
-  boards: () => call<{ boards: Record<Board, BoardRow[]> | null }>("GET", "/api/leaderboard").then((answer) => answer.boards),
-  standings: () => call<{ key: string; standings: Record<Board, Standing> }>("GET", "/api/leaderboard/me"),
-  matchTicket: (mode: Board, rules: number) => call<{ ticket: string; seed: number }>("POST", "/api/matches/ticket", { mode, rules }),
+  boards: () => call<{ boards: Boards<BoardRow[]> | null }>("GET", "/api/leaderboard").then((answer) => answer.boards),
+  standings: () => call<{ key: string; standings: Boards<Standing> }>("GET", "/api/leaderboard/me"),
+  matchTicket: (mode: Mode, rules: number) => call<{ ticket: string; seed: number }>("POST", "/api/matches/ticket", { mode, rules }),
   /** The server plays it again before it answers. */
   finishMatch: (body: { ticket: string; setup: object; inputs: string }) => call("POST", "/api/matches", body, false, 60_000),
+  /** Storm Calls: the open lines, your calls, and making one (app/api/calls). */
+  callLines: () => call<{ nowMs: number } & MarketsAnswer>("GET", "/api/calls", undefined, false, 10_000),
+  yourCalls: () => call<{ nowMs: number; yours: YourCalls }>("GET", "/api/calls?yours"),
+  makeCall: (market: string, side: Side) => call<{ nowMs: number; call: Call; yours: YourCalls }>("POST", "/api/calls", { market, side }),
   progress: () => call<ProgressAnswer>("GET", "/api/progress"),
   /** `leaving`: the page may be closing, so the request outlives it (browsers allow that up to 64 KB). */
   saveProgress: (body: { island?: unknown; baseRev?: number | null; restarted?: boolean; batch?: Batch }, leaving: boolean) =>
