@@ -1,0 +1,13 @@
+{
+  "network": "testnet",
+  "chainId": "69WiPg3DAQiwdxfncX6wYQ2siKwAe6L9BZthQea3JNMD",
+  "packageId": "0x0fc2ad17a6aa5a89f46e73dae640a3c58a32a72dc6b830425d9e44b7a9c6ed6a",
+  "boardId": "0x74dfc7d8164290ef836638b28782ebf0275f16cd132e8e5592ecd15fecb5a96b",
+  "matchesTableId": "0x3dd532413c7471f3a673f336b582096b4c6590249eed8ab7e63621496b1194d9",
+  "playersTableId": "0x56290cac72f7245685a72c0fc22bcde141ba24a4bd9bafe439cbbef2a022a7ed",
+  "adminCapId": "0x0395ea218dc869438467028e5fd11b84e36ceac35fd2cbac312c66e834eaf91a",
+  "upgradeCapId": "0x9eb56672eda5680fa9f6a121a56a3869cbc727423b61bac3cc698c18daa79a0c",
+  "badgeDisplayId": "0xcb4c2a285745b8949d7040b06f9443f407d6c649f734295feeb4d3552be8f4a3",
+  "publishDigest": "4a1rtRrzVy9LswLcbhVNSgnhTrBTMH7o2MyUmDqa5948",
+  "displayDigest": "6qJXaqoMHWypBLe1ANA4XSVrnBkuvsqb1GXHvQrsEn3J"
+}

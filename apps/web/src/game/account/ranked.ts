@@ -14,7 +14,7 @@ import { useAccountStore } from "./account-store";
 import type { Mode, RecordStorage } from "./records";
 
 /** How a match stands: "unranked" from the start, "checking", "waiting" for a connection, "counted", or "refused" (and why). */
-export type RankedState = { is: "unranked" | "checking" | "waiting" | "counted" } | { is: "refused"; why: string };
+export type RankedState = { is: "unranked" | "checking" | "waiting" } | { is: "counted"; /** Its page at /proof, where there is one. */ proof?: string } | { is: "refused"; why: string };
 
 /** The state of each match by its seed, and how many have been counted since the page opened. */
 export const useRankedStore = create<{ matches: Record<number, RankedState>; counted: number }>(() => ({ matches: {}, counted: 0 }));
@@ -135,8 +135,8 @@ async function send(also: Waiting | undefined): Promise<void> {
     if (match.account !== account) continue;
     let state: RankedState;
     try {
-      await api.finishMatch({ ticket: match.ticket, setup: match.setup, inputs: match.inputs });
-      state = { is: "counted" };
+      const { proof } = await api.finishMatch({ ticket: match.ticket, setup: match.setup, inputs: match.inputs });
+      state = { is: "counted", ...(proof ? { proof } : {}) };
     } catch (error) {
       const status = error instanceof ApiError ? error.status : 0;
       // It was read and turned down. Anything else is worth another try.

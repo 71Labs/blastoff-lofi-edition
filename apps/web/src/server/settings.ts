@@ -19,6 +19,8 @@ const VARIABLES = {
   thaw: "HASHI_THAW",
   /** A second, post-quantum key on a passkey account (docs/plans/post-quantum.md). */
   secondLock: "SECOND_LOCK",
+  /** Proof of play: each ranked match on a public board on Sui's testnet (docs/PROOF.md). */
+  proof: "MATCH_PROOFS",
 } as const;
 
 export type Feature = keyof typeof VARIABLES;
